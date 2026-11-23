@@ -101,8 +101,13 @@ export default function BottomNavDock() {
     { name: "Resources", href: "/resources", icon: Bookmark },
   ];
 
+  if (pathname === "/card") return null;
+
   return (
-    <div className="fixed bottom-8 left-1/2 z-50 -translate-x-1/2">
+    <div
+      data-dock
+      className="peer fixed bottom-8 left-1/2 z-50 -translate-x-1/2"
+    >
       <motion.div
         ref={containerRef}
         className="t-tabs border border-zinc-200/50 p-0.5 sm:p-1 shadow-lg backdrop-blur-md dark:border-zinc-800/50 flex items-center"
