@@ -1,37 +1,28 @@
 "use client";
 
-import GitHubCalendar from "react-github-calendar";
-import { useTheme } from "@/context/theme-context";
+import { ActivityCalendar } from "react-activity-calendar";
+import type { ContributionDay } from "@/lib/github-contributions";
 
-const CALENDAR_THEME = {
-  light: ["#e5e5e0", "#c4c4bd", "#8f8f8a", "#52524f", "#22221f"],
-  dark: ["#1c1c1a", "#3a3a37", "#62625e", "#a1a19e", "#e5e5e0"],
-};
+// CSS variables (app/globals.css) so the graph follows the theme class without
+// re-rendering, and the server-rendered HTML is already the right colours.
+const SCALE = [0, 1, 2, 3, 4].map((i) => `var(--contrib-${i})`);
 
-export default function ContributionGraph() {
-  const { theme } = useTheme();
-  const themeMode = theme === "dark" ? "dark" : "light";
-
+export default function ContributionGraph({ data }: { data: ContributionDay[] }) {
   return (
-    <div className="min-h-[194px] w-full pb-4 sm:min-h-[178px]">
-      <div
-        role="region"
-        aria-label="GitHub contribution calendar"
-        tabIndex={0}
-        className="min-h-[178px] overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-[162px]"
-      >
-        <GitHubCalendar
-          username="yaboidimsum"
-          blockSize={12}
-          blockMargin={4}
-          fontSize={12}
-          colorScheme={themeMode}
-          theme={CALENDAR_THEME}
-          labels={{
-            totalCount: "{{count}} contributions in the last year",
-          }}
-        />
-      </div>
+    <div
+      role="region"
+      aria-label="GitHub contribution calendar"
+      tabIndex={0}
+      className="min-h-[178px] overflow-x-auto rounded-md pb-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-[162px]"
+    >
+      <ActivityCalendar
+        data={data}
+        blockSize={12}
+        blockMargin={4}
+        fontSize={12}
+        theme={{ light: SCALE, dark: SCALE }}
+        labels={{ totalCount: "{{count}} contributions in the last year" }}
+      />
     </div>
   );
 }
