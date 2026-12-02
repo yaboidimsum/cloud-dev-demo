@@ -140,9 +140,7 @@ export async function generateMetadata({
     metadataBase: new URL("https://cloudev.netlify.app/"),
     title: `${frontmatter.title}`,
     description: `${frontmatter.abstract}`,
-    openGraph: {
-      images: `${frontmatter.src}`,
-    },
+    openGraph: frontmatter.src ? { images: frontmatter.src } : undefined,
   };
 }
 

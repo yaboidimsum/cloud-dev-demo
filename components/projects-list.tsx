@@ -10,7 +10,7 @@ interface Project {
   title: string;
   publishedOn: string;
   abstract: string;
-  src: string;
+  src?: string;
   category?: string;
   stack?: string[];
 }
@@ -146,14 +146,20 @@ export default function ProjectsList({ projects }: { projects: Project[] }) {
 function ProjectRow({ project: p }: { project: Project }) {
   return (
     <li className="relative -mx-2 flex items-center gap-4 rounded-lg px-2 py-2.5 transition-colors duration-150 hover:bg-secondary active:bg-secondary">
-      <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-md bg-muted">
-        <Image
-          src={p.src}
-          alt=""
-          fill
-          sizes="96px"
-          className="object-cover -outline-offset-1 outline-1 outline-black/10 dark:outline-white/10"
-        />
+      <div className="relative flex h-14 w-24 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">
+        {p.src ? (
+          <Image
+            src={p.src}
+            alt=""
+            fill
+            sizes="96px"
+            className="object-cover -outline-offset-1 outline-1 outline-black/10 dark:outline-white/10"
+          />
+        ) : (
+          <span aria-hidden="true" className="text-lg font-medium text-muted-foreground">
+            {p.title.replace(/^Challenge \d+:\s*/, "").charAt(0)}
+          </span>
+        )}
       </div>
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-sm font-medium text-foreground">
