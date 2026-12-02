@@ -20,7 +20,7 @@ export default async function Blogs() {
         <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" /> Back to Home
       </Link>
 
-      <h1 className="mb-8 text-3xl font-bold text-balance">Blogs</h1>
+      <h1 className="mb-8 text-3xl font-medium text-balance">Blogs</h1>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {blogPosts.map(({ slug, ...delegated }) => (

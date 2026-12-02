@@ -60,7 +60,7 @@ export default function Arts() {
         <Link
           href="/"
           aria-label="Close"
-          className="relative flex h-9 w-9 items-center justify-center rounded-md text-zinc-500 transition-[background-color,color,transform] duration-150 ease-out hover:bg-zinc-100 hover:text-zinc-900 active:scale-[0.96] before:absolute before:-inset-1 dark:text-muted-foreground dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+          className="relative flex h-9 w-9 items-center justify-center rounded-md text-zinc-500 transition-[background-color,color,scale] duration-150 ease-out hover:bg-zinc-100 hover:text-zinc-900 active:scale-[0.96] before:absolute before:-inset-1 dark:text-muted-foreground dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </Link>

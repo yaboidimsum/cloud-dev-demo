@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useMemo, useDeferredValue } from "react";
+import { useDeferredValue, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { Search, X } from "lucide-react";
-import ProjectCard from "@/components/project-card";
-import { motion, AnimatePresence } from "framer-motion";
 
 interface Project {
   slug: string;
@@ -11,207 +11,170 @@ interface Project {
   publishedOn: string;
   abstract: string;
   src: string;
-  tags: string[];
   category?: string;
+  stack?: string[];
 }
 
-interface ProjectsListProps {
-  projects: Project[];
-  route: string;
-}
-
-const CATEGORIES = [
-  "all",
-  "software-engineer",
-  "web",
-  "mobile",
-  "game",
+const SECTIONS = [
+  { key: "software-engineer", label: "Software" },
+  { key: "web", label: "Web" },
+  { key: "mobile", label: "Mobile" },
+  { key: "game", label: "Games" },
 ] as const;
-type Category = (typeof CATEGORIES)[number];
+type SectionKey = (typeof SECTIONS)[number]["key"];
+type Filter = "all" | SectionKey;
 
-const getCategoryLabel = (cat: Category) => {
-  switch (cat) {
-    case "all":
-      return "All";
-    case "software-engineer":
-      return "Software";
-    case "web":
-      return "Web";
-    case "mobile":
-      return "Mobile";
-    case "game":
-      return "Games";
-  }
-};
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-const exitAnimation = {
-  opacity: 0,
-  scale: 0.96,
-  transition: { duration: 0.15, ease: "easeIn" },
-} as const;
+function matchesQuery(p: Project, query: string) {
+  if (!query) return true;
+  return [p.title, p.abstract, ...(p.stack ?? [])].some((text) =>
+    text.toLowerCase().includes(query),
+  );
+}
 
-const layoutTransition = {
-  type: "spring",
-  stiffness: 260,
-  damping: 30,
-} as const;
+export default function ProjectsList({ projects }: { projects: Project[] }) {
+  const [filter, setFilter] = useState<Filter>("all");
+  const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query.trim().toLowerCase());
 
-export default function ProjectsList({ projects, route }: ProjectsListProps) {
-  const [filter, setFilter] = useState<Category>("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const deferredQuery = useDeferredValue(searchQuery);
+  const sections = SECTIONS.filter((s) => filter === "all" || filter === s.key)
+    .map((s) => ({
+      ...s,
+      items: projects.filter(
+        (p) => p.category === s.key && matchesQuery(p, deferredQuery),
+      ),
+    }))
+    .filter((s) => s.items.length > 0);
+  const total = sections.reduce((n, s) => n + s.items.length, 0);
 
-  const filteredProjects = useMemo(() => {
-    const query = deferredQuery.toLowerCase();
-
-    return projects.filter((p) => {
-      let matchesCategory = false;
-      if (filter === "all") {
-        matchesCategory = true;
-      } else if (p.category === filter) {
-        matchesCategory = true;
-      } else {
-        const pTags = (p.tags || []).map((t) => t.toLowerCase());
-        if (filter === "software-engineer") {
-          matchesCategory = pTags.some(
-            (t) =>
-              t.includes("software engineer") ||
-              t.includes("computer vision") ||
-              t.includes("generative ai") ||
-              t.includes("research") ||
-              t.includes("gin") ||
-              t.includes("gorm") ||
-              t.includes("backend") ||
-              t.includes("mysql")
-          );
-        } else if (filter === "web") {
-          matchesCategory =
-            pTags.some(
-              (t) =>
-                t.includes("web") ||
-                t.includes("frontend") ||
-                t.includes("react") ||
-                t.includes("nextjs") ||
-                t.includes("ui/ux") ||
-                t.includes("3d") ||
-                t.includes("user experience") ||
-                t.includes("user interface")
-            ) || !p.category;
-        } else if (filter === "mobile") {
-          matchesCategory = pTags.some(
-            (t) =>
-              t.includes("mobile") ||
-              t.includes("ios") ||
-              t.includes("swift") ||
-              t.includes("react native") ||
-              t.includes("android") ||
-              t.includes("flutter")
-          );
-        } else if (filter === "game") {
-          matchesCategory = pTags.some(
-            (t) =>
-              t === "game" ||
-              t.includes("game jam") ||
-              t.includes("game design") ||
-              t.includes("unity") ||
-              t.includes("godot")
-          );
-        }
-      }
-
-      const matchesSearch =
-        query === "" ||
-        p.title.toLowerCase().includes(query) ||
-        p.abstract.toLowerCase().includes(query) ||
-        (p.tags && p.tags.some((t) => t.toLowerCase().includes(query)));
-
-      return matchesCategory && matchesSearch;
-    });
-  }, [projects, filter, deferredQuery]);
+  const clear = () => {
+    setQuery("");
+    setFilter("all");
+  };
 
   return (
-    <div className="space-y-6">
-      <div className="relative w-full">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-3.5 z-10 flex items-center text-zinc-500"
-        >
-          <Search size={16} />
-        </span>
-        <input
-          type="search"
-          enterKeyHint="search"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search projects…"
-          aria-label="Search projects"
-          className="w-full rounded-full border border-zinc-200 bg-card py-2.5 pl-10 pr-12 text-base text-zinc-900 shadow-sm transition-[border-color,box-shadow] duration-150 ease-[var(--ease-smooth-out)] focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:border-zinc-800 dark:text-zinc-50 dark:focus-visible:ring-zinc-600 md:text-sm"
-        />
-        {searchQuery && (
-          <button
-            type="button"
-            onClick={() => setSearchQuery("")}
-            aria-label="Clear search"
-            className="absolute inset-y-0 right-1 z-10 flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full text-zinc-500 hover:text-zinc-900 dark:text-muted-foreground dark:hover:text-zinc-100"
-          >
-            <X size={16} aria-hidden="true" />
-          </button>
-        )}
-      </div>
-
-      <div className="mb-8 flex flex-wrap gap-2">
-        {CATEGORIES.map((cat) => (
-          <button
-            key={cat}
-            type="button"
-            onClick={() => setFilter(cat)}
-            aria-pressed={filter === cat}
-            className={`min-h-10 cursor-pointer rounded-md px-3.5 py-2 text-xs font-medium transition-[background-color,color,box-shadow,scale] duration-150 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
-              filter === cat
-                ? "bg-card text-foreground shadow-[var(--elevation-raised)]"
-                : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-            }`}
-          >
-            {getCategoryLabel(cat)}
-          </button>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <AnimatePresence mode="popLayout" initial={false}>
-          {filteredProjects.map((project, index) => (
-            <motion.div
-              layout
-              key={project.slug}
-              exit={exitAnimation}
-              transition={layoutTransition}
-              className="project-card-enter"
-              style={{ animationDelay: `${Math.min(index, 5) * 35}ms` }}
+    <div>
+      <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by type">
+          {[{ key: "all" as const, label: "All" }, ...SECTIONS].map(({ key, label }) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setFilter(key)}
+              aria-pressed={filter === key}
+              className={`min-h-11 cursor-pointer rounded-md px-3 sm:min-h-10 text-sm font-medium transition-[background-color,color,box-shadow,scale] duration-150 ease-out active:scale-[0.96] ${focusRing} ${
+                filter === key
+                  ? "bg-card text-foreground shadow-[var(--elevation-raised)]"
+                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+              }`}
             >
-              <ProjectCard route={route} {...project} />
-            </motion.div>
+              {label}
+            </button>
           ))}
-        </AnimatePresence>
+        </div>
+        <div className="relative sm:w-56">
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search projects or tech…"
+            aria-label="Search projects"
+            className="h-10 w-full rounded-md bg-card pr-10 pl-9 text-base text-foreground shadow-[var(--elevation-raised)] placeholder:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm [&::-webkit-search-cancel-button]:hidden"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="Clear search"
+              className="absolute top-1/2 right-0 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center text-muted-foreground transition-[color,scale] duration-150 ease-out hover:text-foreground active:scale-[0.96] sm:h-10 sm:w-10"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </div>
 
-      {filteredProjects.length === 0 && (
-        <div className="flex flex-col items-center gap-3 py-12 text-center">
+      <p className="sr-only" aria-live="polite">
+        {total} {total === 1 ? "project" : "projects"} shown
+      </p>
+
+      {total === 0 ? (
+        <div className="flex flex-col items-center gap-3 border-y border-border py-12 text-center">
           <p className="text-sm text-muted-foreground">
-            No projects match{deferredQuery ? <> &ldquo;{deferredQuery}&rdquo;</> : null}
-            {filter !== "all" ? <> in {getCategoryLabel(filter)}</> : null}.
+            No projects match{deferredQuery ? <> &ldquo;{query.trim()}&rdquo;</> : null}.
           </p>
           <button
             type="button"
-            onClick={() => {
-              setSearchQuery("");
-              setFilter("all");
-            }}
-            className="inline-flex min-h-11 cursor-pointer items-center rounded-md bg-secondary px-4 text-sm font-medium text-foreground transition-[background-color,scale] duration-150 ease-out hover:bg-[color-mix(in_oklch,var(--secondary)_90%,var(--foreground))] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            onClick={clear}
+            className={`inline-flex min-h-11 cursor-pointer items-center rounded-md bg-secondary px-4 text-sm font-medium text-foreground transition-transform duration-150 active:scale-[0.96] ${focusRing}`}
           >
             Clear filters
           </button>
         </div>
+      ) : (
+        <div className="space-y-10">
+          {sections.map((section) => (
+            <section key={section.key} aria-labelledby={`section-${section.key}`}>
+              <h2
+                id={`section-${section.key}`}
+                className="mb-3 flex items-baseline gap-2 text-sm font-semibold text-foreground"
+              >
+                {section.label}
+                <span className="text-xs font-normal tabular-nums text-muted-foreground">
+                  {section.items.length}
+                </span>
+              </h2>
+              <ul className="space-y-1">
+                {section.items.map((p) => (
+                  <ProjectRow key={p.slug} project={p} />
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       )}
     </div>
+  );
+}
+
+function ProjectRow({ project: p }: { project: Project }) {
+  return (
+    <li className="relative -mx-2 flex items-center gap-4 rounded-lg px-2 py-2.5 transition-colors duration-150 hover:bg-secondary active:bg-secondary">
+      <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-md bg-muted">
+        <Image
+          src={p.src}
+          alt=""
+          fill
+          sizes="96px"
+          className="object-cover -outline-offset-1 outline-1 outline-black/10 dark:outline-white/10"
+        />
+      </div>
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate text-sm font-medium text-foreground">
+          <Link
+            href={`/projects/${p.slug}`}
+            className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring"
+          >
+            {p.title}
+          </Link>
+        </h3>
+        <p className="truncate text-sm text-muted-foreground">{p.abstract}</p>
+        {p.stack?.length ? (
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+            <span className="sr-only">Built with </span>
+            {p.stack.join(" · ")}
+          </p>
+        ) : null}
+      </div>
+      <span className="shrink-0 self-start text-sm tabular-nums text-muted-foreground">
+        {p.publishedOn.slice(0, 4)}
+      </span>
+    </li>
   );
 }

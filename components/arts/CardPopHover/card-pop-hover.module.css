@@ -13,9 +13,14 @@
   overflow: hidden;
 }
 
-.card:hover .cardDescription,
 .card:focus-visible .cardDescription {
   transform: translateY(0%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .cardDescription {
+    transform: translateY(0%);
+  }
 }
 
 .cardDescription {

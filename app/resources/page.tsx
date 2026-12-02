@@ -3,16 +3,6 @@
 import { useState } from "react";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import Link from "next/link";
-import {
-  SiThreedotjs,
-  SiFramer,
-  SiCss3,
-  SiApple,
-  SiTailwindcss,
-  SiFigma,
-  SiLinear,
-} from "react-icons/si";
-import type { IconType } from "react-icons";
 
 type ResourceCategory = "all" | "learn" | "use" | "ui" | "interesting-design";
 
@@ -27,15 +17,15 @@ const CATEGORIES: readonly ResourceCategory[] = [
 const getCategoryLabel = (cat: ResourceCategory) => {
   switch (cat) {
     case "all":
-      return "📚 All";
+      return "All";
     case "learn":
-      return "📖 Learn";
+      return "Learn";
     case "use":
-      return "📝 Docs";
+      return "Docs";
     case "ui":
-      return "💻 Library";
+      return "Libraries";
     case "interesting-design":
-      return "💡 Design Company";
+      return "Studios";
   }
 };
 
@@ -45,8 +35,8 @@ interface Resource {
   url: string;
   category: Exclude<ResourceCategory, "all">;
   tags: string[];
-  icon: IconType;
-  color: string;
+  // Site has no favicon; render a monogram instead.
+  noFavicon?: boolean;
 }
 
 const RESOURCES: Resource[] = [
@@ -57,8 +47,6 @@ const RESOURCES: Resource[] = [
     url: "https://threejs-journey.com/",
     category: "learn",
     tags: ["WebGL", "3D", "Three.js"],
-    icon: SiThreedotjs,
-    color: "#6366F1",
   },
   {
     title: "animations.dev",
@@ -67,8 +55,6 @@ const RESOURCES: Resource[] = [
     url: "https://animations.dev/",
     category: "learn",
     tags: ["Animations", "React", "Design-Engineer"],
-    icon: SiFramer,
-    color: "#FF00C5",
   },
   {
     title: "aiforui.dev",
@@ -77,8 +63,6 @@ const RESOURCES: Resource[] = [
     url: "https://aiforui.dev/",
     category: "learn",
     tags: ["AI-UI", "Aesthetics", "Design-Engineer"],
-    icon: SiFramer,
-    color: "#0082FB",
   },
   {
     title: "Apple Human Interface Guidelines",
@@ -87,8 +71,6 @@ const RESOURCES: Resource[] = [
     url: "https://developer.apple.com/design/human-interface-guidelines/",
     category: "learn",
     tags: ["Design-System", "A11y", "Apple"],
-    icon: SiApple,
-    color: "#0066cc",
   },
   {
     title: "Refactoring UI",
@@ -97,8 +79,6 @@ const RESOURCES: Resource[] = [
     url: "https://www.refactoringui.com/",
     category: "learn",
     tags: ["UI-Design", "Aesthetics", "Colors"],
-    icon: SiFigma,
-    color: "#F6AD55",
   },
   {
     title: "The Linear Method",
@@ -107,8 +87,6 @@ const RESOURCES: Resource[] = [
     url: "https://linear.app/method",
     category: "learn",
     tags: ["Productivity", "DX", "Execution"],
-    icon: SiLinear,
-    color: "#5E6AD2",
   },
   {
     title: "Devanuj Nath",
@@ -117,8 +95,6 @@ const RESOURCES: Resource[] = [
     url: "https://www.devanujnath.com/",
     category: "learn",
     tags: ["Brand-Design", "Aesthetics", "Inspiration"],
-    icon: SiFigma,
-    color: "#FF4B2B",
   },
   {
     title: "Interface Craft",
@@ -127,8 +103,6 @@ const RESOURCES: Resource[] = [
     url: "https://interfacecraft.dev",
     category: "learn",
     tags: ["Interactions", "Motion", "Components"],
-    icon: SiFramer,
-    color: "#6366F1",
   },
   {
     title: "Devouring Details",
@@ -137,8 +111,6 @@ const RESOURCES: Resource[] = [
     url: "https://devouringdetails.com",
     category: "learn",
     tags: ["Microinteractions", "UI-Details", "Aesthetics"],
-    icon: SiCss3,
-    color: "#F59E0B",
   },
   {
     title: "Framer Motion Docs",
@@ -147,8 +119,6 @@ const RESOURCES: Resource[] = [
     url: "https://framer.com/motion/",
     category: "use",
     tags: ["React", "Spring-Physics", "Library"],
-    icon: SiFramer,
-    color: "#0055FF",
   },
   {
     title: "Tailwind CSS Reference",
@@ -157,8 +127,6 @@ const RESOURCES: Resource[] = [
     url: "https://tailwindcss.com/",
     category: "use",
     tags: ["CSS", "Framework", "Utility"],
-    icon: SiTailwindcss,
-    color: "#06B6D4",
   },
   {
     title: "SF Pro Typography Spec",
@@ -167,8 +135,6 @@ const RESOURCES: Resource[] = [
     url: "https://developer.apple.com/fonts/",
     category: "use",
     tags: ["Fonts", "Typography", "SF-Pro"],
-    icon: SiApple,
-    color: "#8E8E93",
   },
   {
     title: "transitions.dev",
@@ -177,8 +143,6 @@ const RESOURCES: Resource[] = [
     url: "https://transitions.dev/",
     category: "ui",
     tags: ["CSS", "Motion-Tokens", "Easing"],
-    icon: SiCss3,
-    color: "#10B981",
   },
   {
     title: "Arlan's Vault",
@@ -187,8 +151,6 @@ const RESOURCES: Resource[] = [
     url: "https://www.arlan.me/vault",
     category: "ui",
     tags: ["UI-Design", "Interaction", "Creative-Coding"],
-    icon: SiFramer,
-    color: "#FF3366",
   },
   {
     title: "Canvas UI",
@@ -197,8 +159,6 @@ const RESOURCES: Resource[] = [
     url: "https://canvasui.dev",
     category: "ui",
     tags: ["WebGL", "Shaders", "HTML"],
-    icon: SiThreedotjs,
-    color: "#0EA5E9",
   },
   {
     title: "Border Beam",
@@ -207,8 +167,6 @@ const RESOURCES: Resource[] = [
     url: "https://beam.jakubantalik.com",
     category: "ui",
     tags: ["Border-Beam", "Glow-Effect", "Card"],
-    icon: SiCss3,
-    color: "#FF0077",
   },
   {
     title: "Origin UI",
@@ -217,8 +175,6 @@ const RESOURCES: Resource[] = [
     url: "https://originkit.dev",
     category: "ui",
     tags: ["React", "TailwindCSS", "Components"],
-    icon: SiTailwindcss,
-    color: "#38BDF8",
   },
   {
     title: "AI CSS",
@@ -227,8 +183,6 @@ const RESOURCES: Resource[] = [
     url: "https://aicss.dev",
     category: "ui",
     tags: ["AI-UI", "Chat-UX", "TailwindCSS"],
-    icon: SiCss3,
-    color: "#A855F7",
   },
   {
     title: "Liquid Metal",
@@ -237,8 +191,6 @@ const RESOURCES: Resource[] = [
     url: "https://metal.jakubantalik.com",
     category: "ui",
     tags: ["WebGL", "Button-FX", "Shaders"],
-    icon: SiThreedotjs,
-    color: "#94A3B8",
   },
   {
     title: "AI Agent UI (Beautiful UI)",
@@ -247,8 +199,6 @@ const RESOURCES: Resource[] = [
     url: "https://beautiful-ui-five.vercel.app/",
     category: "ui",
     tags: ["AI-Agent-UI", "Primitives", "TailwindCSS"],
-    icon: SiFigma,
-    color: "#E11D48",
   },
   {
     title: "Agentation",
@@ -257,8 +207,6 @@ const RESOURCES: Resource[] = [
     url: "https://agentation.com",
     category: "ui",
     tags: ["Coding-Agent", "Annotate", "Design-Ops"],
-    icon: SiLinear,
-    color: "#0EA5E9",
   },
   {
     title: "Thinking Orbs",
@@ -267,8 +215,6 @@ const RESOURCES: Resource[] = [
     url: "https://orbs.jakubantalik.com",
     category: "ui",
     tags: ["AI-Indicator", "Animation", "Orbs"],
-    icon: SiFramer,
-    color: "#8B5CF6",
   },
   {
     title: "Gooey",
@@ -277,8 +223,7 @@ const RESOURCES: Resource[] = [
     url: "https://gooey.jakubantalik.com/",
     category: "ui",
     tags: ["SVG-Filter", "Gooey-Effect", "Liquid-FX"],
-    icon: SiCss3,
-    color: "#10B981",
+    noFavicon: true,
   },
   {
     title: "Motion Primitives",
@@ -287,8 +232,6 @@ const RESOURCES: Resource[] = [
     url: "https://motion-primitives.com",
     category: "ui",
     tags: ["Primitives", "Motion", "React"],
-    icon: SiFramer,
-    color: "#EC4899",
   },
   {
     title: "React Bits",
@@ -297,8 +240,6 @@ const RESOURCES: Resource[] = [
     url: "https://reactbits.dev",
     category: "ui",
     tags: ["React", "Animations", "Shaders"],
-    icon: SiFramer,
-    color: "#10B981",
   },
   {
     title: "Motion",
@@ -307,8 +248,6 @@ const RESOURCES: Resource[] = [
     url: "https://motion.dev",
     category: "ui",
     tags: ["Animations", "JavaScript", "React"],
-    icon: SiFramer,
-    color: "#FF0055",
   },
   {
     title: "Backgrounds Supply",
@@ -317,8 +256,6 @@ const RESOURCES: Resource[] = [
     url: "https://backgrounds.supply",
     category: "ui",
     tags: ["Backgrounds", "SVG", "Textures"],
-    icon: SiCss3,
-    color: "#3B82F6",
   },
   {
     title: "Konvert",
@@ -327,8 +264,6 @@ const RESOURCES: Resource[] = [
     url: "https://konvert.design/",
     category: "interesting-design",
     tags: ["Studio", "Aesthetics", "Inspiration"],
-    icon: SiFigma,
-    color: "#8B5CF6",
   },
   {
     title: "Blissful Studio",
@@ -337,8 +272,6 @@ const RESOURCES: Resource[] = [
     url: "https://blissful-studio.com/",
     category: "interesting-design",
     tags: ["Studio", "Branding", "SaaS"],
-    icon: SiFigma,
-    color: "#64748B",
   },
   {
     title: "Kargul Studio",
@@ -347,8 +280,6 @@ const RESOURCES: Resource[] = [
     url: "https://kargul.studio/",
     category: "interesting-design",
     tags: ["Studio", "UI/UX", "Illustration"],
-    icon: SiFigma,
-    color: "#71717A",
   },
 ];
 
@@ -360,101 +291,92 @@ function formatHost(url: string) {
   }
 }
 
-function ResourceCard({ res }: { res: Resource }) {
-  const IconComp = res.icon;
+const GROUP_ORDER: Exclude<ResourceCategory, "all">[] = [
+  "learn",
+  "use",
+  "ui",
+  "interesting-design",
+];
+
+function Favicon({ res }: { res: Resource }) {
   const host = formatHost(res.url);
-
   return (
-    <article className="group relative h-full transition-[translate,scale] duration-200 ease-[var(--ease-smooth-out)] motion-safe:hover:-translate-y-1.5 active:scale-[0.98]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-lg opacity-0 shadow-[var(--elevation-raised-hover)] transition-opacity duration-200 ease-[var(--ease-smooth-out)] group-hover:opacity-100"
-      />
-      <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-lg bg-card text-card-foreground shadow-[var(--elevation-raised)]">
-        <div
-          className="relative flex aspect-video items-center justify-center overflow-hidden border-b border-border bg-zinc-50 dark:bg-zinc-900/80"
-          style={{
-            backgroundImage: `radial-gradient(circle at 50% 40%, ${res.color}1f 0%, transparent 70%)`,
-          }}
+    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-card shadow-[var(--elevation-raised)]">
+      {res.noFavicon ? (
+        <span
+          aria-hidden="true"
+          className="text-sm font-semibold text-muted-foreground"
         >
-          <div className="flex flex-col items-center gap-2.5">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/90 shadow-[var(--elevation-raised)] transition-transform duration-200 ease-out group-hover:scale-105 dark:bg-zinc-950/90">
-              <IconComp
-                className="h-6 w-6"
-                style={{ color: res.color }}
-                aria-hidden="true"
-              />
-            </div>
-            <span className="rounded-full bg-background/80 px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
-              {host}
-            </span>
-          </div>
-        </div>
+          {res.title.charAt(0)}
+        </span>
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element -- 16px static favicon, no optimisation needed
+        <img
+          src={`/resources/favicons/${host}.png`}
+          alt=""
+          width={16}
+          height={16}
+          loading="lazy"
+          decoding="async"
+          className="h-4 w-4 rounded-[3px]"
+        />
+      )}
+    </div>
+  );
+}
 
-        <div className="flex flex-grow flex-col justify-between p-5">
-          <div>
-            <div className="mb-3 flex items-center justify-between">
-              <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                {getCategoryLabel(res.category)}
-              </span>
-            </div>
-
-            <h2 className="mb-1 text-base font-semibold text-zinc-900 dark:text-zinc-50">
-              <a
-                href={res.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 transition-colors duration-150 after:absolute after:inset-0 group-hover:text-blue-600 focus-visible:outline-none focus-visible:underline dark:group-hover:text-white"
-              >
-                {res.title}
-                <ExternalLink
-                  className="h-3.5 w-3.5 opacity-60 transition-opacity duration-150 group-hover:opacity-100"
-                  aria-hidden="true"
-                />
-              </a>
-            </h2>
-            <p className="mb-4 text-xs leading-relaxed text-pretty text-muted-foreground">
-              {res.description}
-            </p>
-          </div>
-
-          <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
-            {res.tags.map((tag) => (
-              <span
-                key={tag}
-                className="rounded-full bg-zinc-100/70 px-2 py-0.5 text-xs font-medium text-zinc-600 dark:bg-zinc-800/70 dark:text-zinc-300"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        </div>
+function ResourceRow({ res }: { res: Resource }) {
+  return (
+    <li className="group relative flex min-h-14 items-center gap-3 border-b border-border py-3">
+      <Favicon res={res} />
+      <div className="min-w-0 flex-1">
+        <h3 className="text-sm font-semibold text-foreground">
+          <a
+            href={res.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="decoration-zinc-300 underline-offset-4 transition-colors duration-150 after:absolute after:inset-0 group-hover:underline focus-visible:underline focus-visible:outline-none dark:decoration-zinc-600"
+          >
+            {res.title}
+            <span className="sr-only"> (opens in new tab)</span>
+          </a>
+        </h3>
+        <p className="truncate text-sm text-muted-foreground" title={res.description}>
+          {res.description}
+        </p>
       </div>
-    </article>
+      <span className="hidden shrink-0 font-mono text-xs text-muted-foreground sm:inline">
+        {formatHost(res.url)}
+      </span>
+      <ExternalLink
+        className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-colors duration-150 group-hover:text-foreground"
+        aria-hidden="true"
+      />
+    </li>
   );
 }
 
 export default function Resources() {
   const [filter, setFilter] = useState<ResourceCategory>("all");
 
-  const filteredResources =
-    filter === "all"
-      ? RESOURCES
-      : RESOURCES.filter((r) => r.category === filter);
+  const groups = GROUP_ORDER.filter((cat) => filter === "all" || filter === cat)
+    .map((cat) => ({
+      cat,
+      rows: RESOURCES.filter((r) => r.category === cat),
+    }))
+    .filter((g) => g.rows.length > 0);
 
   return (
     <div className="pt-8">
       <Link
         href="/"
-        className="mb-8 inline-flex min-h-11 w-fit items-center text-zinc-500 transition-colors duration-150 ease-out hover:text-zinc-900 dark:text-muted-foreground dark:hover:text-white"
+        className="mb-8 inline-flex min-h-11 w-fit items-center text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground"
       >
         <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" /> Back to Home
       </Link>
 
       <div className="mb-12">
-        <h1 className="mb-2 text-3xl font-medium text-zinc-900 dark:text-zinc-50">
-          Resources
-        </h1>
+        <h1 className="mb-2 text-3xl font-medium text-foreground">Resources</h1>
         <p className="mb-8 max-w-[41rem] text-sm text-pretty text-muted-foreground">
           A curated collection of design guidelines, courses, and utilities that
           I learn from and use in daily engineering work.
@@ -467,10 +389,10 @@ export default function Resources() {
               type="button"
               onClick={() => setFilter(cat)}
               aria-pressed={filter === cat}
-              className={`min-h-10 cursor-pointer rounded-md px-3.5 py-2 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.98] ${
+              className={`min-h-10 cursor-pointer rounded-md px-3.5 py-2 text-xs font-medium transition-[background-color,color,box-shadow,scale] duration-150 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
                 filter === cat
-                  ? "bg-zinc-900 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900"
-                  : "bg-zinc-100/80 text-zinc-700 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                  ? "bg-card text-foreground shadow-[var(--elevation-raised)]"
+                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
             >
               {getCategoryLabel(cat)}
@@ -478,9 +400,24 @@ export default function Resources() {
           ))}
         </div>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          {filteredResources.map((res) => (
-            <ResourceCard res={res} key={res.title} />
+        <div className="space-y-10">
+          {groups.map(({ cat, rows }) => (
+            <section key={cat} aria-labelledby={`resources-${cat}`}>
+              <h2
+                id={`resources-${cat}`}
+                className="mb-2 flex items-baseline gap-2 text-sm font-semibold text-foreground"
+              >
+                {getCategoryLabel(cat)}
+                <span className="text-xs font-normal tabular-nums text-muted-foreground">
+                  {rows.length}
+                </span>
+              </h2>
+              <ul className="border-t border-border">
+                {rows.map((res) => (
+                  <ResourceRow key={res.title} res={res} />
+                ))}
+              </ul>
+            </section>
           ))}
         </div>
       </div>

@@ -18,12 +18,23 @@ type ThemeContextType = {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+// Matches the themeColor values in app/layout.tsx. The app themes by class, so the
+// OS-media theme-color tags are wrong whenever the user's choice differs from the OS.
+const THEME_COLOR: Record<Theme, string> = { light: "#fafaf8", dark: "#0e0e0d" };
+
+function syncThemeColor(theme: Theme) {
+  document
+    .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+    .forEach((meta) => meta.setAttribute("content", THEME_COLOR[theme]));
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("light");
 
   useEffect(() => {
-    const isDark = document.documentElement.classList.contains("dark");
-    setThemeState(isDark ? "dark" : "light");
+    const initial = document.documentElement.classList.contains("dark") ? "dark" : "light";
+    setThemeState(initial);
+    syncThemeColor(initial);
   }, []);
 
   const setTheme = useCallback((nextTheme: Theme) => {
@@ -39,6 +50,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
 
     Cookie.set("color-theme", nextTheme, { expires: 365 });
+    syncThemeColor(nextTheme);
     setThemeState(nextTheme);
 
     requestAnimationFrame(() => {

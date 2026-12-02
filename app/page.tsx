@@ -1,18 +1,17 @@
-import { ArrowRight, Github, FileText, Linkedin, Mail } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FileText, Github, Linkedin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import type React from "react";
 import AvailabilityIndicator from "@/components/availability-indicator";
-import ExperienceSection from "@/components/experience-section";
+import ExperienceTimeline from "@/components/experience-timeline";
 import HomeContributions from "@/components/home-contributions";
-import ProjectCard from "@/components/project-card";
 import { getBlogPostList } from "@/app/helpers/file-helpers";
+import experienceData from "@/data/experience.json";
 
-const SECONDARY_LINKS = [
-  {
-    label: "GitHub",
-    href: "https://github.com/yaboidimsum",
-    icon: Github,
-  },
+const EMAIL = "dprihadisetiawan@gmail.com";
+
+const PROFILES = [
+  { label: "GitHub", href: "https://github.com/yaboidimsum", icon: Github },
   {
     label: "LinkedIn",
     href: "https://www.linkedin.com/in/dimas-prihady-setyawan-47a66821a/",
@@ -25,126 +24,218 @@ const SECONDARY_LINKS = [
   },
 ] as const;
 
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+function publishedYear(iso: string) {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? "" : String(date.getFullYear());
+}
+
+// "Aug 2021 - Aug 2025" → "2021–2025", "Feb 2026 - Present" → "2026–Now"
+function yearRange(period: string) {
+  const [from, to] = period.split(/\s+-\s+/);
+  const start = from?.match(/\d{4}/)?.[0];
+  const end = to && /present/i.test(to) ? "Now" : to?.match(/\d{4}/)?.[0];
+  if (!end || start === end) return start ?? period;
+  return `${start}–${end}`;
+}
+
+function SectionHeading({
+  id,
+  children,
+  aside,
+}: {
+  id: string;
+  children: React.ReactNode;
+  aside?: React.ReactNode;
+}) {
+  return (
+    <div className="mb-3 flex items-baseline justify-between gap-4">
+      <h2 id={id} className="text-sm font-semibold text-foreground">
+        {children}
+      </h2>
+      {aside}
+    </div>
+  );
+}
+
 export default async function Home() {
   const projects = await getBlogPostList("projects");
-  const featured = projects.filter((p) => p.featured).slice(0, 4);
+  const featured = projects
+    .filter((p) => typeof p.featured === "number")
+    .toSorted((a, b) => (a.featured ?? 0) - (b.featured ?? 0))
+    .slice(0, 4);
 
   return (
-    <div className="pt-8 pb-12">
+    <div className="pt-10 pb-16">
       <header className="mb-10">
-        <div className="mb-4 flex items-center gap-3">
-          <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-[var(--elevation-raised)] select-none dark:bg-zinc-950">
-            <Image
-              src="/kumo.svg"
-              alt=""
-              width={48}
-              height={48}
-              priority
-              className="h-full w-full rounded-full object-contain"
-            />
-          </div>
+        <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-medium text-foreground">Awan</h1>
-            <p className="text-sm text-muted-foreground">
-              Design Engineer · Surabaya, Indonesia
+            <div className="flex items-center gap-2.5">
+              <div className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full bg-white shadow-[var(--elevation-raised)] select-none dark:bg-zinc-950">
+                <Image
+                  src="/kumo.svg"
+                  alt=""
+                  width={28}
+                  height={28}
+                  priority
+                  className="h-full w-full object-contain"
+                />
+              </div>
+              <h1 className="text-xl font-medium text-foreground">Awan</h1>
+            </div>
+            <p className="mt-1 text-sm text-muted-foreground">
+              iOS &amp; Design Engineer · Surabaya
             </p>
           </div>
+
+          <nav aria-label="Profiles" className="-mt-2 -mr-2.5 flex">
+            {PROFILES.map(({ label, href, icon: Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${label} (opens in new tab)`}
+                title={label}
+                className={`inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-[color,background-color,scale] duration-150 ease-out hover:bg-secondary hover:text-foreground active:scale-[0.96] ${focusRing}`}
+              >
+                <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+              </a>
+            ))}
+          </nav>
         </div>
 
-        <div className="max-w-[65ch] space-y-4 text-pretty text-muted-foreground">
-          <p>
-            I design and build interfaces for the web and iOS, working across
-            Figma, React and SwiftUI. Right now I&apos;m shipping native apps at
-            the Apple Developer Academy.
-          </p>
-          <p>
-            I care about the details people feel but rarely name: motion,
-            type and states. Outside work I listen to dream pop and midwest
-            emo, and make digital art.
-          </p>
-        </div>
+        <p className="mt-4 max-w-[60ch] text-pretty text-muted-foreground">
+          I design and build native iOS apps in SwiftUI, from Figma prototype to
+          TestFlight. Right now I&apos;m shipping apps at the Apple Developer
+          Academy. Before that I built design systems and web products in React
+          at Avalon AI.
+        </p>
 
-        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <a
-            href="mailto:dprihadisetiawan@gmail.com"
-            className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-[color-mix(in_oklch,var(--primary)_85%,var(--background))] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            <Mail className="h-4 w-4" aria-hidden="true" />
-            Email me
-          </a>
-          {SECONDARY_LINKS.map(({ label, href, icon: Icon }) => (
-            <a
-              key={label}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              {label}
-            </a>
-          ))}
-        </div>
-
-        <div className="mt-4">
-          <AvailabilityIndicator available={true} />
-        </div>
+        <a
+          href={`mailto:${EMAIL}`}
+          className={`group mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-foreground ${focusRing}`}
+        >
+          <span className="underline decoration-foreground/30 underline-offset-4 transition-colors duration-150 group-hover:decoration-foreground">
+            {EMAIL}
+          </span>
+          <ArrowUpRight
+            className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-150 ease-out motion-safe:group-hover:translate-x-px motion-safe:group-hover:-translate-y-px"
+            aria-hidden="true"
+          />
+        </a>
       </header>
 
+      <section aria-labelledby="now-heading" className="mb-12">
+        <h2 id="now-heading" className="sr-only">
+          Now
+        </h2>
+        <dl className="grid grid-cols-[5.5rem_1fr] gap-x-4 gap-y-2.5 border-y border-border py-4 text-sm">
+          <dt className="text-muted-foreground">Status</dt>
+          <dd>
+            <AvailabilityIndicator available={true} />
+          </dd>
+        </dl>
+      </section>
+
       {featured.length > 0 && (
-        <section aria-labelledby="featured-heading" className="mb-12">
-          <div className="mb-4 flex items-baseline justify-between gap-4">
-            <h2 id="featured-heading" className="text-xl font-medium">
-              Selected work
-            </h2>
-            <Link
-              href="/projects"
-              className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              All projects
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+        <section aria-labelledby="work-heading" className="mb-12">
+          <SectionHeading
+            id="work-heading"
+            aside={
+              <Link
+                href="/projects"
+                className={`inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground ${focusRing}`}
+              >
+                All projects
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            }
+          >
+            Selected work
+          </SectionHeading>
+          <ul className="space-y-1">
             {featured.map((p) => (
-              <ProjectCard
+              <li
                 key={p.slug}
-                slug={p.slug}
-                title={p.title}
-                publishedOn={p.publishedOn}
-                abstract={p.abstract}
-                src={p.src}
-                tags={p.tags.slice(0, 3)}
-                route="projects"
-              />
+                className="group relative -mx-2 flex items-center gap-4 rounded-lg px-2 py-2.5 transition-colors duration-150 hover:bg-secondary active:bg-secondary"
+              >
+                <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-md bg-muted">
+                  <Image
+                    src={p.src}
+                    alt=""
+                    fill
+                    sizes="80px"
+                    className="object-cover -outline-offset-1 outline-1 outline-black/10 dark:outline-white/10"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate text-sm font-medium text-foreground">
+                    <Link
+                      href={`/projects/${p.slug}`}
+                      className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring"
+                    >
+                      {p.title}
+                    </Link>
+                  </h3>
+                  <p className="truncate text-sm text-muted-foreground">
+                    {p.abstract}
+                  </p>
+                </div>
+                <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
+                  {publishedYear(p.publishedOn)}
+                </span>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       )}
 
-      <ExperienceSection />
+      <section aria-labelledby="experience-heading" className="mb-12">
+        <SectionHeading id="experience-heading">Experience</SectionHeading>
+        <ExperienceTimeline />
+      </section>
 
-      <p className="mt-6 text-sm text-muted-foreground">
-        More:{" "}
-        <Link
-          href="/skills"
-          className="text-foreground underline decoration-border underline-offset-4 transition-colors duration-150 hover:decoration-foreground"
-        >
-          Skills
-        </Link>
-        {" · "}
-        <Link
-          href="/certificate"
-          className="text-foreground underline decoration-border underline-offset-4 transition-colors duration-150 hover:decoration-foreground"
-        >
-          Certificates
-        </Link>
-      </p>
+      <section aria-labelledby="education-heading" className="mb-12">
+        <SectionHeading id="education-heading">Education</SectionHeading>
+        <ul className="border-t border-border">
+          {experienceData.education.slice(0, 2).map((school) => (
+            <li
+              key={`${school.institution}-${school.period}`}
+              className="grid grid-cols-[4.5rem_1fr] gap-x-4 border-b border-border py-3 sm:grid-cols-[6rem_1fr]"
+            >
+              <span className="pt-px text-sm tabular-nums text-muted-foreground">
+                {yearRange(school.period)}
+              </span>
+              <div className="min-w-0">
+                <h3 className="text-sm font-medium text-foreground">{school.degree}</h3>
+                <p className="text-sm text-muted-foreground">{school.institution}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-sm text-muted-foreground">
+          More:{" "}
+          <Link
+            href="/skills"
+            className={`inline-flex min-h-11 items-center text-foreground underline decoration-border underline-offset-4 transition-colors duration-150 hover:decoration-foreground ${focusRing}`}
+          >
+            Skills
+          </Link>
+          {" · "}
+          <Link
+            href="/certificate"
+            className={`inline-flex min-h-11 items-center text-foreground underline decoration-border underline-offset-4 transition-colors duration-150 hover:decoration-foreground ${focusRing}`}
+          >
+            Certificates
+          </Link>
+        </p>
+      </section>
 
-      <section aria-labelledby="activity-heading" className="mt-12">
-        <h2 id="activity-heading" className="mb-4 text-xl font-medium">
-          GitHub activity
-        </h2>
+      <section aria-labelledby="activity-heading">
+        <SectionHeading id="activity-heading">GitHub activity</SectionHeading>
         <HomeContributions />
       </section>
     </div>

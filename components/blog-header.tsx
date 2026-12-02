@@ -3,7 +3,7 @@
 import React from "react";
 import { format } from "date-fns";
 import Image from "next/image";
-import { Eye, Clock, Heart } from "lucide-react";
+import { Eye } from "lucide-react";
 import { useViewCounter } from "@/hooks/useViewCounter";
 
 interface BlogHeaderProps {
@@ -29,7 +29,7 @@ function BlogHeader({
   return (
     <header>
       <div>
-        <h1 className="mb-4 mt-6 text-2xl font-bold text-balance lg:text-5xl">
+        <h1 className="mb-4 mt-6 text-3xl font-medium text-balance lg:text-4xl">
           {title}
         </h1>
         <div className="flex flex-col">
@@ -58,7 +58,7 @@ function BlogHeader({
           </div>
           <div className="flex flex-col gap-4">
             <hr className="border-0 border-t-[var(--border-hairline)] border-zinc-200 dark:border-zinc-800" />
-            <div className="flex flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
               <div className="flex items-center gap-2 tabular-nums">
                 <Eye size={16} aria-hidden="true" />
                 <span className="inline-flex items-baseline gap-1">
@@ -72,16 +72,6 @@ function BlogHeader({
                   </span>
                   <span>Views</span>
                 </span>
-              </div>
-              <div className="flex gap-4">
-                <div className="flex items-center gap-2">
-                  <Clock size={16} aria-hidden="true" />
-                  <span>~10 Minutes</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Heart size={16} aria-hidden="true" />
-                  <span className="tabular-nums">0 Likes</span>
-                </div>
               </div>
             </div>
             <hr className="border-0 border-t-[var(--border-hairline)] border-zinc-200 dark:border-zinc-800" />

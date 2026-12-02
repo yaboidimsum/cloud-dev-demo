@@ -10,7 +10,7 @@ import { Drawer } from "vaul";
 const Giscus = dynamic(() => import("@giscus/react"), {
   ssr: false,
   loading: () => (
-    <div className="my-8 h-[340px] w-full animate-pulse rounded-lg bg-zinc-100 dark:bg-zinc-900" />
+    <div className="my-8 h-[340px] w-full motion-safe:animate-pulse rounded-lg bg-zinc-100 dark:bg-zinc-900" />
   ),
 });
 
@@ -23,11 +23,16 @@ interface Heading {
 interface ClientBlogContentProps {
   children: React.ReactNode;
   headings: Heading[];
+  articleClassName?: string;
 }
+
+const PROSE_ARTICLE =
+  "prose w-full max-w-[41rem] dark:prose-invert prose-headings:scroll-mt-20 prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-pre:bg-transparent prose-pre:p-0";
 
 export default function ClientBlogContent({
   children,
   headings,
+  articleClassName = PROSE_ARTICLE,
 }: ClientBlogContentProps) {
   const { theme } = useTheme();
 
@@ -44,7 +49,7 @@ export default function ClientBlogContent({
     if (!container || headings.length === 0) return;
 
     const headingElements =
-      container.querySelectorAll<HTMLHeadingElement>("h1, h2, h3");
+      container.querySelectorAll<HTMLHeadingElement>("h1, h2, h3, h4");
     const headingMap = new Map<Element, string>();
 
     headingElements.forEach((element) => {
@@ -72,7 +77,7 @@ export default function ClientBlogContent({
           element.id = matchingHeading.id;
           headingMap.set(element, matchingHeading.id);
         }
-      } else {
+      } else if (headings.some((h) => h.id === element.id)) {
         headingMap.set(element, element.id);
       }
     });
@@ -135,7 +140,7 @@ export default function ClientBlogContent({
       <div className="relative w-full">
         <article
           ref={contentRef}
-          className="prose w-full max-w-[41rem] dark:prose-invert prose-headings:scroll-mt-20 prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-pre:bg-transparent prose-pre:p-0"
+          className={articleClassName}
         >
           {children}
         </article>
@@ -152,7 +157,7 @@ export default function ClientBlogContent({
               <Drawer.Trigger asChild>
                 <button
                   type="button"
-                  className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] z-40 flex min-h-11 items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg transition-[background-color,transform] duration-150 ease-out hover:bg-zinc-800 active:scale-[0.96] xl:hidden"
+                  className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] z-40 flex min-h-11 items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg transition-[background-color,scale] duration-150 ease-out hover:bg-zinc-800 active:scale-[0.96] xl:hidden"
                 >
                   Contents
                 </button>

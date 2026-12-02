@@ -15,7 +15,8 @@ type BlogPostFrontmatter = {
   authorName: string;
   tags: Array<string>;
   category?: string;
-  featured?: boolean;
+  stack?: Array<string>;
+  featured?: number;
 };
 
 type BlogPost = BlogPostFrontmatter & {

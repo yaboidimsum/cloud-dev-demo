@@ -26,20 +26,17 @@ export default function TableOfContents({
 
   return (
     <nav className="relative pl-1 select-none">
-      {/* Header matching screenshot prefix list icon */}
       <div className="mb-3 flex items-center gap-2 text-xs font-medium text-muted-foreground">
-        <List className="h-3.5 w-3.5" />
+        <List className="h-3.5 w-3.5" aria-hidden="true" />
         <span>On this page</span>
       </div>
 
-      {/* Left thin border track */}
       <div className="relative border-l border-zinc-200 dark:border-zinc-800/80">
-        <ul className="space-y-3 text-xs">
+        <ul className="space-y-3 text-xs pointer-coarse:space-y-0 pointer-coarse:text-sm">
           {headings.map((heading) => {
             const isActive = currentId === heading.id;
             const cleanTitle = heading.title.replace(/^(👉|--)\s*/, "").trim();
 
-            // Indent based on depth (H2/H1 = pl-3, H3/H4 = pl-6)
             const pl = heading.level === 3 ? "pl-6" : "pl-3";
 
             return (
@@ -60,9 +57,9 @@ export default function TableOfContents({
                     if (onItemClick) onItemClick();
                   }}
                   className={cn(
-                    "block w-full py-0.5 transition-colors duration-200 truncate max-w-full text-left font-sans",
+                    "block w-full py-0.5 transition-colors duration-200 truncate max-w-full text-left font-sans pointer-coarse:py-2.5",
                     isActive
-                      ? "text-zinc-950 dark:text-zinc-50 font-medium"
+                      ? "text-zinc-950 dark:text-zinc-50"
                       : "text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-300"
                   )}
                   title={cleanTitle}

@@ -1,37 +1,44 @@
 "use client";
 
-import {
-  Home,
-  PencilRuler,
-  PaintBucket,
-  Sun,
-  Moon,
-  Bookmark,
-} from "lucide-react";
+import { useState } from "react";
+import { Bookmark, Home, LayoutGrid, Moon, Palette, Sun } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
 import { useTheme } from "@/context/theme-context";
-import type React from "react";
 
 const NAV_ITEMS = [
   { name: "Home", href: "/", icon: Home },
-  { name: "Projects", href: "/projects", icon: PencilRuler },
-  { name: "Art", href: "/art", icon: PaintBucket },
+  { name: "Projects", href: "/projects", icon: LayoutGrid },
+  { name: "Art", href: "/art", icon: Palette },
   { name: "Resources", href: "/resources", icon: Bookmark },
 ] as const;
+
+const itemClass =
+  "t-tab group relative flex h-11 w-11 items-center justify-center rounded-full active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+// Mouse hover waits 300ms so passing over the dock doesn't flash every label;
+// keyboard focus shows it immediately. Touch never sees it (labels are aria-label).
+// Esc hides labels until the pointer or focus leaves the dock (WCAG 1.4.13).
+function Tooltip({ children }: { children: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-md bg-foreground px-2 py-1 text-xs font-medium whitespace-nowrap text-background opacity-0 transition-opacity duration-150 group-focus-visible:opacity-100 in-data-tips-hidden:hidden [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-hover:delay-300"
+    >
+      {children}
+    </span>
+  );
+}
 
 export default function BottomNavDock() {
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
+  const [tipsHidden, setTipsHidden] = useState(false);
 
   if (pathname === "/card") return null;
 
-  const activeIndex = NAV_ITEMS.findIndex(
-    (item) =>
-      pathname === item.href ||
-      (item.href !== "/" && pathname.startsWith(item.href))
-  );
+  const nextTheme = theme === "light" ? "dark" : "light";
+  const ThemeIcon = theme === "light" ? Moon : Sun;
 
   return (
     <div
@@ -40,61 +47,48 @@ export default function BottomNavDock() {
     >
       <nav
         aria-label="Primary"
-        className="t-tabs flex items-center p-1 shadow-[var(--elevation-raised)]"
+        className="t-tabs flex items-center shadow-[var(--elevation-raised)]"
+        data-tips-hidden={tipsHidden || undefined}
+        onKeyDown={(e) => e.key === "Escape" && setTipsHidden(true)}
+        onPointerLeave={() => setTipsHidden(false)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setTipsHidden(false);
+        }}
       >
-        <span
-          aria-hidden="true"
-          className={cn(
-            "t-tabs-pill w-11 sm:w-16",
-            activeIndex === -1 && "opacity-0"
-          )}
-          style={
-            activeIndex >= 0
-              ? ({
-                  transform: `translateX(calc(${activeIndex} * (100% + 4px)))`,
-                } as React.CSSProperties)
-              : undefined
-          }
-        />
-
-        {NAV_ITEMS.map((item, index) => {
-          const isActive = index === activeIndex;
+        {NAV_ITEMS.map((item) => {
+          const isActive =
+            pathname === item.href ||
+            (item.href !== "/" && pathname.startsWith(item.href));
           return (
             <Link
               key={item.name}
               href={item.href}
               aria-current={isActive ? "page" : undefined}
               aria-label={item.name}
-              className={cn(
-                "t-tab relative flex h-11 w-11 flex-col items-center justify-center rounded-full text-xs font-medium transition-[color,transform] duration-150 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:w-16",
-                !isActive && "text-muted-foreground"
-              )}
+              className={itemClass}
             >
-              <item.icon className="h-4 w-4 sm:mb-0.5" aria-hidden="true" />
-              <span className="hidden text-xs leading-none sm:inline">
-                {item.name}
-              </span>
+              <item.icon className="h-[18px] w-[18px]" aria-hidden="true" />
+              <span
+                aria-hidden="true"
+                className={`absolute bottom-1 h-1 w-1 rounded-full bg-current transition-opacity duration-150 ${
+                  isActive ? "opacity-100" : "opacity-0"
+                }`}
+              />
+              <Tooltip>{item.name}</Tooltip>
             </Link>
           );
         })}
 
-        <div
-          aria-hidden="true"
-          className="z-10 mx-1 h-6 w-[var(--border-hairline)] bg-zinc-200 dark:bg-zinc-800 sm:mx-1.5"
-        />
+        <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-border" />
 
         <button
           type="button"
-          onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-          className="relative z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-zinc-500 transition-[color,transform] duration-150 ease-out hover:text-zinc-900 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:text-muted-foreground dark:hover:text-zinc-100"
-          title={`Switch to ${theme === "light" ? "Dark" : "Light"} Mode`}
-          aria-label={`Switch to ${theme === "light" ? "Dark" : "Light"} Mode`}
+          onClick={() => setTheme(nextTheme)}
+          aria-label={`Switch to ${nextTheme} mode`}
+          className={`${itemClass} cursor-pointer`}
         >
-          {theme === "light" ? (
-            <Moon className="h-4 w-4" aria-hidden="true" />
-          ) : (
-            <Sun className="h-4 w-4" aria-hidden="true" />
-          )}
+          <ThemeIcon className="h-[18px] w-[18px]" aria-hidden="true" />
+          <Tooltip>{nextTheme === "dark" ? "Dark mode" : "Light mode"}</Tooltip>
         </button>
       </nav>
     </div>

@@ -10,7 +10,7 @@ const ContributionGraph = dynamic(
       <div className="min-h-[194px] w-full pb-4 sm:min-h-[178px]">
         <div
           aria-hidden="true"
-          className="h-[178px] w-full animate-pulse rounded-lg bg-zinc-100 dark:bg-zinc-900 sm:h-[162px]"
+          className="h-[178px] w-full motion-safe:animate-pulse rounded-lg bg-zinc-100 dark:bg-zinc-900 sm:h-[162px]"
         />
       </div>
     ),

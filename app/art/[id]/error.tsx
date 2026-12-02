@@ -17,7 +17,7 @@ export default function ArtDetailError({
   }, [error]);
 
   return (
-    <div className="mx-auto max-w-2xl px-6 sm:px-4 pt-24 pb-24 flex flex-col items-center justify-center text-center animate-fade-in">
+    <div className="mx-auto max-w-2xl px-6 sm:px-4 pt-24 pb-24 flex flex-col items-center justify-center text-center">
       <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 dark:bg-red-950/30 text-red-500 mb-4 border border-red-200/50 dark:border-red-900/30">
         <AlertCircle className="h-6 w-6" />
       </div>
@@ -34,7 +34,7 @@ export default function ArtDetailError({
         <button
           type="button"
           onClick={() => reset()}
-          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 shadow-sm transition-[background-color,color,transform] duration-150 ease-out hover:bg-zinc-50 active:scale-[0.98] dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900"
+          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 shadow-sm transition-[background-color,color,scale] duration-150 ease-out hover:bg-zinc-50 active:scale-[0.96] dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Retry Loading</span>
@@ -42,7 +42,7 @@ export default function ArtDetailError({
 
         <Link
           href="/art"
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-zinc-900 px-3 text-xs font-medium text-zinc-50 shadow-sm transition-[background-color,color,transform] duration-150 ease-out hover:bg-zinc-800 active:scale-[0.98] dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-zinc-900 px-3 text-xs font-medium text-zinc-50 shadow-sm transition-[background-color,color,scale] duration-150 ease-out hover:bg-zinc-800 active:scale-[0.96] dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Back to Art Vault</span>

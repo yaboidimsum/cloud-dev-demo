@@ -28,21 +28,21 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://cloudev.netlify.app/"),
   title: {
-    default: "Awan · Design Engineer",
+    default: "Awan · iOS & Design Engineer",
     template: "%s · Awan",
   },
-  description: "Design engineer building interfaces for the web and iOS.",
+  description: "iOS and design engineer building native apps in SwiftUI and interfaces in React.",
   icons: {
     icon: "/favicon_io/favicon.ico",
   },
   openGraph: {
-    title: "Awan · Design Engineer",
-    description: "Design engineer building interfaces for the web and iOS.",
+    title: "Awan · iOS & Design Engineer",
+    description: "iOS and design engineer building native apps in SwiftUI and interfaces in React.",
     images: {
       url: "/open-graph.png",
       width: 1200,
       height: 630,
-      alt: "Awan, Design Engineer",
+      alt: "Awan, iOS and Design Engineer",
     },
     type: "website",
   },

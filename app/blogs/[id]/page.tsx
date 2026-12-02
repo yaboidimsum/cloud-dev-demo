@@ -19,10 +19,10 @@ const route = "blogs";
 
 const components = {
   h1: (props: React.HTMLAttributes<HTMLHeadingElement>) => (
-    <h1 className="mb-4 mt-6 text-2xl font-semibold text-balance" {...props} />
+    <h1 className="mb-4 mt-6 text-2xl font-medium text-balance" {...props} />
   ),
   h2: (props: React.HTMLAttributes<HTMLHeadingElement>) => (
-    <h2 className="mb-3 mt-5 text-xl font-semibold text-balance" {...props} />
+    <h2 className="mb-3 mt-5 text-xl font-medium text-balance" {...props} />
   ),
   h3: (props: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h3 className="mb-2 mt-4 text-lg font-semibold text-balance" {...props} />

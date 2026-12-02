@@ -44,7 +44,7 @@ export default function Skills() {
   return (
     <div className="mx-auto max-w-4xl pt-8">
       <div className="mb-12">
-        <h1 className="mb-2 text-center text-3xl font-medium">Skills</h1>
+        <h1 className="mb-2 text-3xl font-medium">Skills</h1>
         <p className="mb-12 text-center text-sm text-muted-foreground">
           which I use day-to-day
         </p>

@@ -3,6 +3,7 @@
     {
       "title": "Product Development Engineer (iOS)",
       "company": "Apple Developer Academy @ UCJ",
+      "logo": "/experience/logos/apple-developer-academy.png",
       "location": "Jakarta, Indonesia",
       "period": "Feb 2026 - Present",
       "workType": "Part-time",
@@ -17,6 +18,7 @@
     {
       "title": "Design Engineer",
       "company": "Avalon AI",
+      "logo": "/experience/logos/avalon-ai.png",
       "location": "Surabaya, Indonesia",
       "period": "Dec 2025 - Mar 2026",
       "workType": "Contract",
@@ -28,6 +30,7 @@
     {
       "title": "Web Designer",
       "company": "Engramind",
+      "logo": "/experience/logos/engramind.png",
       "location": "Jakarta, Indonesia",
       "period": "May 2025 - Jul 2025",
       "workType": "Part-time",
@@ -39,6 +42,7 @@
     {
       "title": "Web Developer",
       "company": "Software House TC",
+      "logo": "/experience/logos/its.png",
       "location": "Surabaya, East Java, Indonesia",
       "period": "May 2024 - Jul 2025",
       "workType": "Contract",
@@ -50,6 +54,7 @@
     {
       "title": "UI/UX Designer – Design System",
       "company": "Astra Insurance",
+      "logo": "/experience/logos/astra-insurance.png",
       "location": "Jakarta, Indonesia (Remote)",
       "period": "Aug 2024 - Feb 2025",
       "workType": "Internship",
@@ -61,6 +66,7 @@
     {
       "title": "Software Engineer, AI",
       "company": "Smart City and Cyber Security Laboratory (KCKS)",
+      "logo": "/experience/logos/its.png",
       "location": "Surabaya, Indonesia",
       "period": "Aug 2024 - Dec 2024",
       "workType": "Contract",
@@ -72,6 +78,7 @@
     {
       "title": "Software Engineer, Frontend",
       "company": "Information Intelligent Management Laboratory (MCI)",
+      "logo": "/experience/logos/its.png",
       "location": "Surabaya, Indonesia",
       "period": "Apr 2024 - Aug 2024",
       "workType": "Contract",
@@ -83,6 +90,7 @@
     {
       "title": "Machine Learning Cohort",
       "company": "Bangkit Academy led by Google, Tokopedia, Gojek, & Traveloka",
+      "logo": "/experience/logos/bangkit.png",
       "location": "Surabaya, East Java, Indonesia",
       "period": "Feb 2024 - Jul 2024",
       "workType": "Seasonal",
@@ -97,6 +105,7 @@
     {
       "title": "Frontend Developer",
       "company": "Alpha Academy",
+      "logo": "/experience/logos/alpha-academy.png",
       "location": "Surabaya, East Java, Indonesia",
       "period": "Jan 2024 - Apr 2024",
       "workType": "Contract",
@@ -111,6 +120,7 @@
     {
       "title": "Ruangguru Engineering Academy AI Mastery Bootcamp Batch 1",
       "company": "Skill Academy by Ruangguru",
+      "logo": "/experience/logos/skill-academy.png",
       "location": "Surabaya, East Java, Indonesia",
       "period": "Aug 2023 - Oct 2023",
       "workType": "Apprenticeship",
@@ -125,6 +135,7 @@
     {
       "title": "User Experience Designer",
       "company": "Alpha Academy",
+      "logo": "/experience/logos/alpha-academy.png",
       "location": "Surabaya, East Java, Indonesia",
       "period": "Oct 2022 - Jan 2023",
       "workType": "Contract",
@@ -139,6 +150,7 @@
     {
       "title": "Internal Affairs Intern",
       "company": "Himpunan Mahasiswa Teknik Computer-Informatika ITS",
+      "logo": "/experience/logos/hmtc-its.png",
       "location": "Surabaya, Indonesia",
       "period": "Nov 2022 - Dec 2022",
       "workType": "Internship",
@@ -152,6 +164,7 @@
     {
       "title": "User Experience Academy",
       "company": "COMPFEST",
+      "logo": "/experience/logos/compfest.png",
       "location": "Jakarta, Indonesia",
       "period": "Aug 2022 - Sep 2022",
       "workType": "Apprenticeship",

@@ -51,7 +51,7 @@ export default function CopyablePre({
           onClick={handleCopy}
           title="Copy code"
           aria-label="Copy code"
-          className="relative inline-grid h-8 cursor-pointer place-items-center whitespace-nowrap rounded-md bg-white/95 px-2.5 text-xs font-medium text-zinc-600 shadow-[var(--elevation-raised)] transition-[color,background-color,transform] duration-150 ease-out hover:bg-zinc-100 hover:text-zinc-900 active:scale-[0.96] before:absolute before:-inset-1.5 dark:bg-zinc-900/95 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+          className="relative inline-grid h-8 cursor-pointer place-items-center whitespace-nowrap rounded-md bg-white/95 px-2.5 text-xs font-medium text-zinc-600 shadow-[var(--elevation-raised)] transition-[color,background-color,scale] duration-150 ease-out hover:bg-zinc-100 hover:text-zinc-900 active:scale-[0.96] before:absolute before:-inset-1.5 dark:bg-zinc-900/95 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
         >
           <span
             aria-hidden={!copied}
