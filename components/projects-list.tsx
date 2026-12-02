@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import { useDeferredValue, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { Search, X } from "lucide-react";
-import ProjectCard from "@/components/project-card";
-import { motion, AnimatePresence } from "framer-motion";
-import { cn } from "@/lib/utils";
 
 interface Project {
   slug: string;
@@ -12,177 +11,170 @@ interface Project {
   publishedOn: string;
   abstract: string;
   src: string;
-  tags: string[];
+  category?: string;
+  stack?: string[];
 }
 
-interface ProjectsListProps {
-  projects: Project[];
-  route: string;
+const SECTIONS = [
+  { key: "software-engineer", label: "Software" },
+  { key: "web", label: "Web" },
+  { key: "mobile", label: "Mobile" },
+  { key: "game", label: "Games" },
+] as const;
+type SectionKey = (typeof SECTIONS)[number]["key"];
+type Filter = "all" | SectionKey;
+
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+function matchesQuery(p: Project, query: string) {
+  if (!query) return true;
+  return [p.title, p.abstract, ...(p.stack ?? [])].some((text) =>
+    text.toLowerCase().includes(query),
+  );
 }
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.05,
-    },
-  },
-};
+export default function ProjectsList({ projects }: { projects: Project[] }) {
+  const [filter, setFilter] = useState<Filter>("all");
+  const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query.trim().toLowerCase());
 
-const itemVariants = {
-  hidden: { opacity: 0, scale: 0.96, y: 12 },
-  show: {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    transition: {
-      type: "spring",
-      stiffness: 260,
-      damping: 22,
-    },
-  },
-  exit: {
-    opacity: 0,
-    scale: 0.96,
-    y: 8,
-    transition: {
-      duration: 0.15,
-      ease: "easeIn",
-    },
-  },
-};
+  const sections = SECTIONS.filter((s) => filter === "all" || filter === s.key)
+    .map((s) => ({
+      ...s,
+      items: projects.filter(
+        (p) => p.category === s.key && matchesQuery(p, deferredQuery),
+      ),
+    }))
+    .filter((s) => s.items.length > 0);
+  const total = sections.reduce((n, s) => n + s.items.length, 0);
 
-export default function ProjectsList({ projects, route }: ProjectsListProps) {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
-
-  // Extract all unique tags dynamically
-  const allTags = useMemo(() => {
-    const tags = new Set<string>();
-    projects.forEach((p) => {
-      if (p.tags) p.tags.forEach((t) => tags.add(t));
-    });
-    return Array.from(tags).sort();
-  }, [projects]);
-
-  // Toggle selected tags
-  const toggleTag = (tag: string) => {
-    setSelectedTags((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
-    );
+  const clear = () => {
+    setQuery("");
+    setFilter("all");
   };
 
-  // Filter projects based on query and selected tags (matches all selected tags)
-  const filteredProjects = useMemo(() => {
-    return projects.filter((p) => {
-      const matchesSearch =
-        p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.abstract.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (p.tags && p.tags.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase())));
-
-      const matchesTags =
-        selectedTags.length === 0 ||
-        (p.tags && selectedTags.every((t) => p.tags.includes(t)));
-
-      return matchesSearch && matchesTags;
-    });
-  }, [projects, searchQuery, selectedTags]);
-
   return (
-    <div className="space-y-8">
-      {/* Search & Tag filter layout */}
-      <div className="space-y-4">
-        {/* Search Input */}
-        <div className="relative w-full">
-          {/* z-10 and pointer-events-none overlay fixed the covered icon bug */}
-          <span className="absolute inset-y-0 left-3.5 z-10 flex items-center text-zinc-400 pointer-events-none">
-            <Search size={16} />
-          </span>
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search projects..."
-            className="w-full pl-10 pr-10 py-2.5 text-sm rounded-full border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/70 shadow-sm backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-smooth-out)] text-zinc-900 dark:text-zinc-50"
-          />
-          {searchQuery && (
+    <div>
+      <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by type">
+          {[{ key: "all" as const, label: "All" }, ...SECTIONS].map(({ key, label }) => (
             <button
-              onClick={() => setSearchQuery("")}
-              className="absolute inset-y-0 right-3.5 z-10 flex items-center text-zinc-450 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200 cursor-pointer"
+              key={key}
+              type="button"
+              onClick={() => setFilter(key)}
+              aria-pressed={filter === key}
+              className={`min-h-11 cursor-pointer rounded-md px-3 sm:min-h-10 text-sm font-medium transition-[background-color,color,box-shadow,scale] duration-150 ease-out active:scale-[0.96] ${focusRing} ${
+                filter === key
+                  ? "bg-card text-foreground shadow-[var(--elevation-raised)]"
+                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+              }`}
             >
-              <X size={16} />
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="relative sm:w-56">
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search projects or tech…"
+            aria-label="Search projects"
+            className="h-10 w-full rounded-md bg-card pr-10 pl-9 text-base text-foreground shadow-[var(--elevation-raised)] placeholder:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm [&::-webkit-search-cancel-button]:hidden"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="Clear search"
+              className="absolute top-1/2 right-0 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center text-muted-foreground transition-[color,scale] duration-150 ease-out hover:text-foreground active:scale-[0.96] sm:h-10 sm:w-10"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
         </div>
-
-        {/* Tags badges */}
-        <div className="flex flex-wrap gap-2 items-center select-none">
-          <button
-            onClick={() => setSelectedTags([])}
-            className={cn(
-              "px-3 py-1 text-xs rounded-full border transition-[border-color,background-color,color] duration-150 ease-[var(--ease-smooth-out)] cursor-pointer",
-              selectedTags.length === 0
-                ? "bg-zinc-900 border-zinc-900 text-white dark:bg-zinc-100 dark:border-zinc-100 dark:text-zinc-950 font-medium"
-                : "border-zinc-200 bg-white text-zinc-650 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-700"
-            )}
-          >
-            All
-          </button>
-          {allTags.map((tag) => {
-            const isSelected = selectedTags.includes(tag);
-            return (
-              <button
-                key={tag}
-                onClick={() => toggleTag(tag)}
-                className={cn(
-                  "px-3 py-1 text-xs rounded-full border transition-[border-color,background-color,color] duration-150 ease-[var(--ease-smooth-out)] cursor-pointer",
-                  isSelected
-                    ? "bg-zinc-900 border-zinc-900 text-white dark:bg-zinc-100 dark:border-zinc-100 dark:text-zinc-950 font-medium"
-                    : "border-zinc-200 bg-white text-zinc-650 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-700"
-                )}
-              >
-                {tag}
-              </button>
-            );
-          })}
-        </div>
       </div>
 
-      {/* Grid of Projects */}
-      <motion.div
-        layout
-        variants={containerVariants}
-        initial="hidden"
-        animate="show"
-        className="grid grid-cols-1 gap-6 md:grid-cols-2"
-      >
-        <AnimatePresence mode="popLayout">
-          {filteredProjects.map((project) => (
-            <motion.div
-              layout
-              key={project.slug}
-              variants={itemVariants}
-              initial="hidden"
-              animate="show"
-              exit="exit"
-            >
-              <ProjectCard route={route} {...project} />
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </motion.div>
+      <p className="sr-only" aria-live="polite">
+        {total} {total === 1 ? "project" : "projects"} shown
+      </p>
 
-      {/* Empty fallback */}
-      {filteredProjects.length === 0 && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="text-center py-12 text-zinc-500 dark:text-zinc-400 font-sans"
-        >
-          No projects found matching current queries. 🔍
-        </motion.div>
+      {total === 0 ? (
+        <div className="flex flex-col items-center gap-3 border-y border-border py-12 text-center">
+          <p className="text-sm text-muted-foreground">
+            No projects match{deferredQuery ? <> &ldquo;{query.trim()}&rdquo;</> : null}.
+          </p>
+          <button
+            type="button"
+            onClick={clear}
+            className={`inline-flex min-h-11 cursor-pointer items-center rounded-md bg-secondary px-4 text-sm font-medium text-foreground transition-transform duration-150 active:scale-[0.96] ${focusRing}`}
+          >
+            Clear filters
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-10">
+          {sections.map((section) => (
+            <section key={section.key} aria-labelledby={`section-${section.key}`}>
+              <h2
+                id={`section-${section.key}`}
+                className="mb-3 flex items-baseline gap-2 text-sm font-semibold text-foreground"
+              >
+                {section.label}
+                <span className="text-xs font-normal tabular-nums text-muted-foreground">
+                  {section.items.length}
+                </span>
+              </h2>
+              <ul className="space-y-1">
+                {section.items.map((p) => (
+                  <ProjectRow key={p.slug} project={p} />
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       )}
     </div>
+  );
+}
+
+function ProjectRow({ project: p }: { project: Project }) {
+  return (
+    <li className="relative -mx-2 flex items-center gap-4 rounded-lg px-2 py-2.5 transition-colors duration-150 hover:bg-secondary active:bg-secondary">
+      <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-md bg-muted">
+        <Image
+          src={p.src}
+          alt=""
+          fill
+          sizes="96px"
+          className="object-cover -outline-offset-1 outline-1 outline-black/10 dark:outline-white/10"
+        />
+      </div>
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate text-sm font-medium text-foreground">
+          <Link
+            href={`/projects/${p.slug}`}
+            className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring"
+          >
+            {p.title}
+          </Link>
+        </h3>
+        <p className="truncate text-sm text-muted-foreground">{p.abstract}</p>
+        {p.stack?.length ? (
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+            <span className="sr-only">Built with </span>
+            {p.stack.join(" · ")}
+          </p>
+        ) : null}
+      </div>
+      <span className="shrink-0 self-start text-sm tabular-nums text-muted-foreground">
+        {p.publishedOn.slice(0, 4)}
+      </span>
+    </li>
   );
 }

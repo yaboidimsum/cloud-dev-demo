@@ -61,8 +61,8 @@ export default function SpotifyTimelineCard({
                 src={profileImage}
                 alt={artist}
                 fill
+                sizes="100px"
                 className="rounded-full object-cover"
-                priority
               />
             </div>
 
@@ -161,19 +161,16 @@ export default function SpotifyTimelineCard({
             <motion.div
               key="album-container"
               className="absolute inset-0"
-              initial={{ opacity: 0, filter: "blur(4px)" }}
+              initial={{ opacity: 0 }}
               animate={{
                 opacity: 1,
-                filter: "blur(0px)",
                 transition: { delay: 0.05 },
               }}
               exit={{
                 opacity: 0,
-                filter: "blur(12px)",
               }}
               transition={{ duration: 0.2, ease: "easeOut" }}
             >
-              {/* Gradient overlay for album fade */}
               <motion.div
                 key="gradient-2"
                 className="pointer-events-none absolute inset-0 z-[5]"
@@ -182,15 +179,14 @@ export default function SpotifyTimelineCard({
                 }}
               />
 
-              {/* Album image */}
               <motion.div key="album" className="absolute inset-0">
                 <Image
                   src={albumImage}
                   alt={album}
                   fill
+                  sizes="540px"
                   className="object-cover"
                   style={{ objectPosition: "center 50%" }}
-                  priority
                 />
               </motion.div>
             </motion.div>

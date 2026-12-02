@@ -129,10 +129,13 @@ export default function FeedbackPopOver() {
                   className={`${FeedbackPopOverStyle.feedbackForm}`}
                 >
                   <textarea
-                    autoFocus
+                    autoFocus={
+                      typeof window !== "undefined" &&
+                      !window.matchMedia("(pointer: coarse)").matches
+                    }
                     placeholder="Feedback"
                     onChange={(e) => setFeedback(e.target.value)}
-                    className={`${FeedbackPopOverStyle.textarea} text-zinc-800`}
+                    className={`${FeedbackPopOverStyle.textarea} text-base text-zinc-800 md:text-sm`}
                     required
                   />
                   <div className={`${FeedbackPopOverStyle.feedbackFooter}`}>
@@ -158,7 +161,7 @@ export default function FeedbackPopOver() {
                         fill="none"
                         xmlns="http://www.w3.org/2000/svg"
                       >
-                        <g clipPath="url(#clip0_2029_22)">
+                        <g clipPath="url(#clip0_2029_22_left)">
                           <path
                             d="M0 2C0.656613 2 1.30679 2.10346 1.91341 2.30448C2.52005 2.5055 3.07124 2.80014 3.53554 3.17157C3.99982 3.54301 4.36812 3.98396 4.6194 4.46927C4.87067 4.95457 5 5.47471 5 6C5 6.52529 4.87067 7.04543 4.6194 7.53073C4.36812 8.01604 3.99982 8.45699 3.53554 8.82843C3.07124 9.19986 2.52005 9.4945 1.91341 9.69552C1.30679 9.89654 0.656613 10 0 10V6V2Z"
                             fill="#F5F6F7"
@@ -171,7 +174,7 @@ export default function FeedbackPopOver() {
                           />
                         </g>
                         <defs>
-                          <clipPath id="clip0_2029_22">
+                          <clipPath id="clip0_2029_22_left">
                             <rect width="6" height="12" fill="white" />
                           </clipPath>
                         </defs>
@@ -186,7 +189,7 @@ export default function FeedbackPopOver() {
                         fill="none"
                         xmlns="http://www.w3.org/2000/svg"
                       >
-                        <g clipPath="url(#clip0_2029_22)">
+                        <g clipPath="url(#clip0_2029_22_right)">
                           <path
                             d="M0 2C0.656613 2 1.30679 2.10346 1.91341 2.30448C2.52005 2.5055 3.07124 2.80014 3.53554 3.17157C3.99982 3.54301 4.36812 3.98396 4.6194 4.46927C4.87067 4.95457 5 5.47471 5 6C5 6.52529 4.87067 7.04543 4.6194 7.53073C4.36812 8.01604 3.99982 8.45699 3.53554 8.82843C3.07124 9.19986 2.52005 9.4945 1.91341 9.69552C1.30679 9.89654 0.656613 10 0 10V6V2Z"
                             fill="#F5F6F7"
@@ -199,7 +202,7 @@ export default function FeedbackPopOver() {
                           />
                         </g>
                         <defs>
-                          <clipPath id="clip0_2029_22">
+                          <clipPath id="clip0_2029_22_right">
                             <rect width="6" height="12" fill="white" />
                           </clipPath>
                         </defs>

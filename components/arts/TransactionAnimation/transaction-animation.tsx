@@ -109,9 +109,8 @@ export default function MergeCards() {
         </AnimatePresence>
       </motion.div>
 
-      {/* --- Card Wrapper --- */}
       <motion.div
-        className="pointer-events-none relative flex flex-col items-center transition-all will-change-transform duration-300"
+        className="pointer-events-none relative flex flex-col items-center"
         style={{ backgroundColor: "transparent", overflow: "visible" }}
         animate={{
           boxShadow: merged
@@ -120,13 +119,12 @@ export default function MergeCards() {
           borderRadius: merged ? 12 : 0,
         }}
         transition={{
-          boxShadow: { delay: merged ? 0.25 : 0, duration: 0.35 },
-          borderRadius: { duration: 0.3 },
+          boxShadow: { delay: merged ? 0.25 : 0, duration: 0.3 },
+          borderRadius: { duration: 0.25 },
         }}
       >
-        {/* --- Top Card --- */}
         <motion.div
-          className={`relative w-[340px] bg-white p-4 transition-all will-change-transform duration-300 ${
+          className={`relative w-[340px] bg-white p-4 ${
             showBorder ? "border-b border-zinc-200" : ""
           }`}
           initial={{
@@ -163,13 +161,13 @@ export default function MergeCards() {
                     />
                   </g>
                 </svg>
-                <p className="font-semibold tracking-tighter">PayPal</p>
+                <p className="font-semibold ">PayPal</p>
 
                 <div className="flex h-4 w-4"></div>
               </div>
-              <p className="text-xs tracking-tighter text-gray-400">10:07 AM (UTC-8)</p>
+              <p className="text-xs  text-gray-400">10:07 AM (UTC-8)</p>
             </div>
-            <p className="font-semibold tracking-tighter">-$15.00</p>
+            <p className="font-semibold ">-$15.00</p>
           </div>
         </motion.div>
 
@@ -186,9 +184,8 @@ export default function MergeCards() {
           }}
         />
 
-        {/* --- Bottom Card --- */}
         <motion.div
-          className={`relative w-[340px] bg-white p-4 transition-all will-change-transform duration-300 ${
+          className={`relative w-[340px] bg-white p-4 ${
             showBorder ? "border-t border-zinc-200" : ""
           }`}
           initial={{
@@ -234,12 +231,12 @@ export default function MergeCards() {
                     </g>
                   </g>
                 </svg>
-                <p className="font-semibold tracking-tighter">Gopay</p>
+                <p className="font-semibold ">Gopay</p>
               </div>
 
-              <p className="text-xs tracking-tighter text-gray-400">12:07 AM (UTC+7)</p>
+              <p className="text-xs  text-gray-400">12:07 AM (UTC+7)</p>
             </div>
-            <p className="font-semibold tracking-tighter text-green-600">+Rp249.885,00</p>
+            <p className="font-semibold  text-green-600">+Rp249.885,00</p>
           </div>
         </motion.div>
       </motion.div>

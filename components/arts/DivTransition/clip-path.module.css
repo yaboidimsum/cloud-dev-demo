@@ -44,3 +44,12 @@
     clip-path: inset(100% 0 0 0);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .imageReveal,
+  .button,
+  .holdOverlay {
+    animation: none;
+    transition: none;
+  }
+}

@@ -2,12 +2,17 @@
 
 import type React from "react";
 import { useRef, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import TableOfContents from "@/components/table-of-content";
-import Giscus from "@giscus/react";
 import { useTheme } from "@/context/theme-context";
-import { motion } from "framer-motion";
 import { Drawer } from "vaul";
 
+const Giscus = dynamic(() => import("@giscus/react"), {
+  ssr: false,
+  loading: () => (
+    <div className="my-8 h-[340px] w-full motion-safe:animate-pulse rounded-lg bg-zinc-100 dark:bg-zinc-900" />
+  ),
+});
 
 interface Heading {
   id: string;
@@ -18,44 +23,47 @@ interface Heading {
 interface ClientBlogContentProps {
   children: React.ReactNode;
   headings: Heading[];
+  articleClassName?: string;
 }
+
+const PROSE_ARTICLE =
+  "prose w-full max-w-[41rem] dark:prose-invert prose-headings:scroll-mt-20 prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-pre:bg-transparent prose-pre:p-0";
 
 export default function ClientBlogContent({
   children,
   headings,
+  articleClassName = PROSE_ARTICLE,
 }: ClientBlogContentProps) {
   const { theme } = useTheme();
 
   const contentRef = useRef<HTMLDivElement>(null);
+  const commentsRef = useRef<HTMLDivElement>(null);
   const [currentId, setCurrentId] = useState<string | null>(
     headings.length > 0 ? headings[0].id : null
-  ); // Initialize with the first heading ID or null
+  );
   const [showTOC, setShowTOC] = useState(false);
+  const [mountComments, setMountComments] = useState(false);
 
-  // console.log(currentId);
-
-  // Add IDs to headings if missing and observe them
   useEffect(() => {
-    if (!contentRef.current) return;
+    const container = contentRef.current;
+    if (!container || headings.length === 0) return;
 
     const headingElements =
-      contentRef.current.querySelectorAll<HTMLHeadingElement>("h1, h2, h3");
-    const headingMap = new Map<Element, string>(); // Map element to its ID
+      container.querySelectorAll<HTMLHeadingElement>("h1, h2, h3, h4");
+    const headingMap = new Map<Element, string>();
 
-    // Ensure headings have IDs and populate the map
     headingElements.forEach((element) => {
       if (!element.id) {
         const headingText = element.textContent?.trim() || "";
-        // Improved matching logic (case-insensitive, handles prefixes/suffixes better)
         const matchingHeading = headings.find((h) => {
           const cleanTitle = h.title
             .replace(/^(👉|--)\s*/, "")
-            .replace(/\s*\.\.\.$/, "")
+            .replace(/\s*(?:\.\.\.|…)$/, "")
             .trim()
             .toLowerCase();
           const cleanText = headingText
             .replace(/^(👉|--)\s*/, "")
-            .replace(/\s*\.\.\.$/, "")
+            .replace(/\s*(?:\.\.\.|…)$/, "")
             .trim()
             .toLowerCase();
           return (
@@ -69,98 +77,99 @@ export default function ClientBlogContent({
           element.id = matchingHeading.id;
           headingMap.set(element, matchingHeading.id);
         }
-      } else {
+      } else if (headings.some((h) => h.id === element.id)) {
         headingMap.set(element, element.id);
       }
     });
 
-    // Intersection Observer setup
-    const observerOptions = {
-      rootMargin: "-100px 0px -66% 0px", // Adjust top/bottom margin: top offset, trigger when heading is ~1/3 down the screen
-      threshold: 0, // Trigger as soon as the element enters the rootMargin bounds
-    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        let topmostVisibleId: string | null = null;
+        let minTop = Infinity;
 
-    const observerCallback: IntersectionObserverCallback = (entries) => {
-      let topmostVisibleId: string | null = null;
-      let minTop = Infinity;
-
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const id = headingMap.get(entry.target);
-          const rect = entry.target.getBoundingClientRect();
-          // Find the topmost visible heading within the intersection area
-          if (id && rect.top >= 0 && rect.top < minTop) {
-            minTop = rect.top;
-            topmostVisibleId = id;
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const id = headingMap.get(entry.target);
+            const top = entry.boundingClientRect.top;
+            if (id && top >= 0 && top < minTop) {
+              minTop = top;
+              topmostVisibleId = id;
+            }
           }
         }
-      });
 
-      // Update state only if a new topmost heading is found
-      if (topmostVisibleId) {
-        setCurrentId(topmostVisibleId);
-      } else {
-        // Optional: If nothing is intersecting in the target zone, maybe revert to the first known ID or keep the last one?
-        // For now, we keep the last known ID if nothing new is intersecting.
-        // If you want it to clear when scrolling past the last heading, you might need additional logic.
+        if (topmostVisibleId) {
+          setCurrentId(topmostVisibleId);
+        }
+      },
+      {
+        rootMargin: "-100px 0px -66% 0px",
+        threshold: 0,
       }
-    };
-
-    const observer = new IntersectionObserver(
-      observerCallback,
-      observerOptions
     );
 
     headingElements.forEach((element) => {
       if (headingMap.has(element)) {
-        // Only observe elements that have a corresponding ID
         observer.observe(element);
       }
     });
 
-    // Cleanup function
-    return () => {
-      observer.disconnect();
-    };
-  }, [headings, children]); // Rerun if headings or children change
+    return () => observer.disconnect();
+  }, [headings]);
+
+  useEffect(() => {
+    const target = commentsRef.current;
+    if (!target || mountComments) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setMountComments(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "300px 0px" }
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [mountComments]);
 
   return (
     <>
-      <div className="flex w-full items-start gap-4">
+      <div className="relative w-full">
         <article
           ref={contentRef}
-          className="prose prose-invert max-w-none flex-1 min-w-0 prose-headings:scroll-mt-20 prose-headings:text-white prose-a:text-blue-400 prose-strong:text-white prose-code:text-white prose-pre:bg-zinc-800"
+          className={articleClassName}
         >
           {children}
         </article>
-        {/* Ensure TOC only renders if there are headings */}
+
         {headings.length > 0 && (
           <>
-            <div className="hidden w-56 lg:sticky lg:top-24 lg:mt-10 lg:block">
-              {/* Adjusted top offset, hide on smaller screens */}
-              <TableOfContents
-                headings={headings}
-                currentId={currentId} // Pass the current heading ID
-              />
+            <div className="pointer-events-none absolute -top-10 left-full ml-12 hidden h-full w-56 xl:block 2xl:w-64">
+              <div className="pointer-events-auto sticky top-24 mt-10">
+                <TableOfContents headings={headings} currentId={currentId} />
+              </div>
             </div>
 
             <Drawer.Root open={showTOC} onOpenChange={setShowTOC}>
               <Drawer.Trigger asChild>
-                <motion.button
-                  className="fixed bottom-20 right-6 z-40 flex items-center gap-1.5 rounded-full bg-zinc-900/95 px-4 py-2.5 text-xs font-medium tracking-tight text-white shadow-lg backdrop-blur-md border border-zinc-800/80 hover:bg-zinc-800 active:scale-95 lg:hidden"
-                  whileTap={{ scale: 0.95 }}
+                <button
+                  type="button"
+                  className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] z-40 flex min-h-11 items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg transition-[background-color,scale] duration-150 ease-out hover:bg-zinc-800 active:scale-[0.96] xl:hidden"
                 >
-                  📖 Table of Contents
-                </motion.button>
+                  Contents
+                </button>
               </Drawer.Trigger>
               <Drawer.Portal>
-                <Drawer.Overlay className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm" />
-                <Drawer.Content className="fixed bottom-0 left-0 right-0 z-50 mt-24 flex flex-col rounded-t-[32px] bg-zinc-50 dark:bg-zinc-950 p-6 border-t border-zinc-200 dark:border-zinc-900 max-h-[82vh] outline-none">
+                <Drawer.Overlay className="fixed inset-0 z-40 bg-black/50" />
+                <Drawer.Content className="fixed right-0 bottom-0 left-0 z-50 mt-24 flex max-h-[82dvh] flex-col rounded-t-[24px] border-t border-zinc-200 bg-zinc-50 p-6 outline-none dark:border-zinc-900 dark:bg-zinc-950">
                   <div className="mx-auto mb-4 h-1.5 w-12 shrink-0 rounded-full bg-zinc-300 dark:bg-zinc-800" />
                   <Drawer.Title className="mb-4 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
                     Table of Contents
                   </Drawer.Title>
-                  <div className="overflow-y-auto pb-8">
+                  <div className="overflow-y-auto overscroll-contain pb-[calc(2rem+env(safe-area-inset-bottom,0px))]">
                     <TableOfContents
                       headings={headings}
                       currentId={currentId}
@@ -173,23 +182,28 @@ export default function ClientBlogContent({
           </>
         )}
       </div>
-      <Giscus
-        id="comments"
-        repo="yaboidimsum/cloud-dev-demo"
-        repoId="R_kgDOOkIpzw"
-        category="General"
-        categoryId="DIC_kwDOOkIpz84CpzVS"
-        mapping="pathname"
-        strict="0"
-        term="Welcome to @giscus/react component!"
-        reactionsEnabled="1"
-        emitMetadata="0"
-        inputPosition="bottom"
-        theme={theme}
-        lang="en"
-        loading="lazy"
-      />
-      <div className="mb-32"></div>
+
+      <div ref={commentsRef} className="mt-12 min-h-[340px]">
+        {mountComments && (
+          <Giscus
+            id="comments"
+            repo="yaboidimsum/cloud-dev-demo"
+            repoId="R_kgDOOkIpzw"
+            category="General"
+            categoryId="DIC_kwDOOkIpz84CpzVS"
+            mapping="pathname"
+            strict="0"
+            term="Welcome to @giscus/react component!"
+            reactionsEnabled="1"
+            emitMetadata="0"
+            inputPosition="bottom"
+            theme={theme}
+            lang="en"
+            loading="lazy"
+          />
+        )}
+      </div>
+      <div className="mb-32" />
     </>
   );
 }

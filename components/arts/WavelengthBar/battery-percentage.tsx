@@ -66,13 +66,12 @@ export default function BatteryIndicator() {
 
         {/* Battery shape */}
         <div className="relative flex items-center">
-          {/* Main body */}
           <div className="relative h-5 w-10 overflow-hidden rounded-md bg-white/10">
             <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${batteryLevel}%` }}
-              transition={{ duration: 0.6, ease: "easeInOut" }}
-              className={`absolute left-0 top-0 h-full ${fillColor}`}
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: batteryLevel / 100 }}
+              transition={{ duration: 0.4, ease: "easeOut" }}
+              className={`absolute inset-0 origin-left ${fillColor}`}
             />
           </div>
 

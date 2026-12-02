@@ -1,22 +1,40 @@
-// Maximum length for heading titles before truncation
+import { isValidElement, type ReactNode } from "react";
+
 const MAX_HEADING_LENGTH = 25;
 
-/**
- * Truncates text and adds ellipsis if it exceeds the maximum length
- */
 function truncateWithEllipsis(
   text: string,
   maxLength: number = MAX_HEADING_LENGTH
 ): string {
   if (text.length <= maxLength) return text;
-  return text.substring(0, maxLength) + "...";
+  return text.substring(0, maxLength) + "…";
 }
 
-/**
- * Extracts headings from MDX content with proper formatting
- * - Truncates long headings with ellipsis
- * - Adds depth indicators based on heading level
- */
+// Anchor id for a heading. Rendered MDX headings and the TOC must both use this.
+export function headingId(text: string) {
+  return text
+    .trim()
+    .toLowerCase()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/\s+/g, "-");
+}
+
+export function nodeText(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(nodeText).join("");
+  if (isValidElement<{ children?: ReactNode }>(node)) return nodeText(node.props.children);
+  return "";
+}
+
+// ~220 words per minute; inline JSX tags in the MDX don't count as words.
+export function readingMinutes(content: string) {
+  const words = content
+    .replace(/<[^>]+>/g, " ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+  return Math.max(1, Math.round(words / 220));
+}
+
 export function extractHeadings(content: string) {
   const headingRegex = /^(#{1,3})\s+(.+)$/gm;
   const headings = [];
@@ -26,26 +44,9 @@ export function extractHeadings(content: string) {
     const level = match[1].length;
     const rawTitle = match[2].trim();
 
-    // Create ID from the original title (before any modifications)
-    const id = rawTitle
-      .toLowerCase()
-      .replace(/[^\w\s-]/g, "")
-      .replace(/\s+/g, "-");
-
-    // Add depth indicators based on level and truncate if needed
-    let displayTitle = rawTitle;
-    if (level === 2) {
-      displayTitle = "" + displayTitle;
-    } else if (level === 3) {
-      displayTitle = "" + displayTitle;
-    }
-
-    // Truncate title if it's too long
-    const truncatedTitle = truncateWithEllipsis(displayTitle);
-
     headings.push({
-      id,
-      title: truncatedTitle,
+      id: headingId(rawTitle),
+      title: truncateWithEllipsis(rawTitle),
       level,
     });
   }

@@ -1,25 +1,28 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import React from "react";
 import { getBlogPostList } from "@/app/helpers/file-helpers";
 import { ArrowLeft } from "lucide-react";
-import CertificateCard, { CertificateGrid } from "@/components/certificate-card";
+import CertificateCard, {
+  CertificateGrid,
+} from "@/components/certificate-card";
+
+export const metadata: Metadata = { title: "Certificates" };
 
 export default async function Certificates() {
-  const route = `certificate`;
+  const route = "certificate";
   const certificatePost = await getBlogPostList(route);
-
-  // console.log(certificatePost);
 
   return (
     <div className="mx-auto max-w-4xl pt-8">
       <Link
         href="/"
-        className="mb-8 inline-flex items-center tracking-tighter text-zinc-400 transition duration-150 ease-in-out hover:text-zinc-600 dark:hover:text-white"
+        className="mb-8 inline-flex min-h-11 w-fit items-center text-zinc-500 transition-colors duration-150 ease-out hover:text-zinc-900 dark:text-muted-foreground dark:hover:text-white"
       >
-        <ArrowLeft className="mr-2 h-4 w-4" /> Back to Home
+        <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" /> Back to Home
       </Link>
       <div className="mb-8 flex items-center gap-2">
-        <h1 className="text-3xl font-medium tracking-tighter">Certificates</h1>
+        <h1 className="text-3xl font-medium text-balance">Certificates</h1>
       </div>
 
       <CertificateGrid>

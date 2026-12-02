@@ -1,67 +1,112 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { projectViews, blogViews } from "@/db/schema/views";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
+
+function resolveTable(type: string | null) {
+  if (type === "project") return projectViews;
+  if (type === "blog") return blogViews;
+  return null;
+}
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const slug = searchParams.get("slug");
-  const type = searchParams.get("type"); // "project" or "blog"
+  const table = resolveTable(searchParams.get("type"));
 
-  if (!slug || !type) {
-    return NextResponse.json({ error: "Missing slug or type parameter" }, { status: 400 });
+  if (!table) {
+    return NextResponse.json(
+      { error: "Invalid or missing type parameter" },
+      { status: 400 }
+    );
   }
 
   try {
-    const table = type === "project" ? projectViews : blogViews;
-    const result = await db.select().from(table).where(eq(table.slug, slug));
-    
-    if (result.length === 0) {
-      return NextResponse.json({ views: 0 });
+    const db = getDb();
+
+    if (!slug) {
+      const rows = await db
+        .select({ slug: table.slug, views: table.views })
+        .from(table);
+
+      const viewsMap: Record<string, number> = {};
+      for (const row of rows) {
+        viewsMap[row.slug] = row.views;
+      }
+
+      return NextResponse.json(
+        { views: viewsMap },
+        {
+          headers: {
+            "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+          },
+        }
+      );
     }
-    
-    return NextResponse.json({ views: result[0].views });
+
+    const result = await db
+      .select({ views: table.views })
+      .from(table)
+      .where(eq(table.slug, slug))
+      .limit(1);
+
+    const count = result.length > 0 ? result[0].views : 0;
+    return NextResponse.json(
+      { views: count },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120",
+        },
+      }
+    );
   } catch (error) {
     console.error("Error fetching views:", error);
-    return NextResponse.json({ views: 0 }); // Return 0 instead of error for better UX
+    return NextResponse.json(
+      { error: "Failed to fetch views" },
+      { status: 500 }
+    );
   }
 }
 
 export async function POST(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const slug = searchParams.get("slug");
-  const type = searchParams.get("type"); // "project" or "blog"
+  const table = resolveTable(searchParams.get("type"));
 
-  if (!slug || !type) {
-    return NextResponse.json({ error: "Missing slug or type parameter" }, { status: 400 });
+  if (!slug || !table) {
+    return NextResponse.json(
+      { error: "Missing or invalid slug/type parameter" },
+      { status: 400 }
+    );
   }
 
   try {
-    const table = type === "project" ? projectViews : blogViews;
-    const existingRecord = await db.select().from(table).where(eq(table.slug, slug));
-    
-    if (existingRecord.length === 0) {
-      // Create new record
-      await db.insert(table).values({
-        slug,
-        views: 1,
-      });
-      return NextResponse.json({ views: 1 });
-    } else {
-      // Update existing record
-      const newViews = existingRecord[0].views + 1;
-      await db
-        .update(table)
-        .set({ 
-          views: newViews,
-          lastUpdated: new Date()
-        })
-        .where(eq(table.slug, slug));
-      
-      return NextResponse.json({ views: newViews });
+    const db = getDb();
+
+    const updated = await db
+      .update(table)
+      .set({
+        views: sql`${table.views} + 1`,
+        lastUpdated: new Date(),
+      })
+      .where(eq(table.slug, slug))
+      .returning({ views: table.views });
+
+    if (updated.length > 0) {
+      return NextResponse.json({ views: updated[0].views });
     }
+
+    const inserted = await db
+      .insert(table)
+      .values({ slug, views: 1 })
+      .returning({ views: table.views });
+
+    return NextResponse.json({ views: inserted[0]?.views ?? 1 });
   } catch (error) {
     console.error("Error updating views:", error);
-    return NextResponse.json({ views: 0 }); // Return 0 instead of error for better UX
+    return NextResponse.json(
+      { error: "Failed to update views" },
+      { status: 500 }
+    );
   }
 }

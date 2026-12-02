@@ -1,61 +1,50 @@
-import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
-export default function BlogsLoading() {
+const block = "motion-safe:animate-pulse rounded bg-muted";
+
+// Mirrors app/projects/page.tsx + ProjectsList so nothing shifts when it lands.
+export default function ProjectsLoading() {
   return (
-    <div className="mx-auto max-w-4xl pt-8">
-      <Link
-        href="/"
-        className="mb-8 inline-flex items-center tracking-tighter text-zinc-400 transition duration-150 ease-in-out hover:text-zinc-600 dark:hover:text-white"
-      >
-        <ArrowLeft className="mr-2 h-4 w-4 " /> Back to Home
-      </Link>
+    <div aria-hidden="true" className="pt-8">
+      <div className="mb-8 inline-flex min-h-11 items-center text-muted-foreground">
+        <ArrowLeft className="mr-2 h-4 w-4" /> Back to Home
+      </div>
 
-      <h1 className="mb-8 text-3xl font-medium tracking-tighter">Projects</h1>
+      <div className="mb-12">
+        <h1 className="mb-2 text-3xl font-medium text-foreground">Projects</h1>
+        <p className="mb-8 text-sm text-muted-foreground">
+          iOS apps, web interfaces, ML research and game-jam entries, newest first in each group.
+        </p>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        {/* Generate 6 skeleton cards matching ProjectCard layout */}
-        {[...Array(6)].map((_, index) => (
-          <div
-            key={index}
-            className="overflow-hidden rounded-lg border border-zinc-300 dark:border-zinc-800 bg-white dark:bg-zinc-950"
-          >
-            {/* Image placeholder (aspect-video) */}
-            <div className="relative aspect-video w-full animate-pulse bg-zinc-200 dark:bg-zinc-900" />
+        <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap gap-1.5">
+            {[40, 76, 52, 64, 64].map((w, i) => (
+              <div key={i} className={`h-11 sm:h-10 ${block}`} style={{ width: w }} />
+            ))}
+          </div>
+          <div className={`h-10 sm:w-56 ${block}`} />
+        </div>
 
-            {/* Content area */}
-            <div className="p-4">
-              {/* Tags placeholder (at the top) */}
-              <div className="mb-4 flex flex-wrap gap-2">
-                <div className="h-5 w-12 animate-pulse rounded-full bg-zinc-100 dark:bg-zinc-900" />
-                <div className="h-5 w-16 animate-pulse rounded-full bg-zinc-100 dark:bg-zinc-900" />
-                <div className="h-5 w-14 animate-pulse rounded-full bg-zinc-100 dark:bg-zinc-900" />
-              </div>
-
-              {/* Title placeholder */}
-              <div className="mb-1 h-6 w-3/4 animate-pulse rounded bg-zinc-200 dark:bg-zinc-900" />
-
-              {/* Date placeholder */}
-              <div className="mb-4 h-4 w-1/3 animate-pulse rounded bg-zinc-200 dark:bg-zinc-900" />
-
-              {/* Description/Abstract placeholder (line-clamp-2 shape) */}
-              <div className="mb-4 space-y-2">
-                <div className="h-4 w-full animate-pulse rounded bg-zinc-200 dark:bg-zinc-900" />
-                <div className="h-4 w-5/6 animate-pulse rounded bg-zinc-200 dark:bg-zinc-900" />
-              </div>
-
-              <hr className="border-zinc-200 dark:border-zinc-800 my-4" />
-
-              {/* Footer views/likes placeholder */}
-              <div className="flex justify-between">
-                <div className="flex gap-8">
-                  <div className="h-4 w-16 animate-pulse rounded bg-zinc-200 dark:bg-zinc-900" />
-                  <div className="h-4 w-14 animate-pulse rounded bg-zinc-200 dark:bg-zinc-900" />
-                </div>
+        <div className="space-y-10">
+          {[3, 4].map((rows, s) => (
+            <div key={s}>
+              <div className={`mb-3 h-5 w-20 ${block}`} />
+              <div className="space-y-1">
+                {Array.from({ length: rows }, (_, i) => (
+                  <div key={i} className="flex items-center gap-4 py-2.5">
+                    <div className={`h-14 w-24 shrink-0 rounded-md ${block}`} />
+                    {/* Line boxes match the row: 20px title, 20px abstract, 2px gap + 16px stack. */}
+                    <div className="flex-1">
+                      <div className="flex h-5 items-center"><div className={`h-3.5 w-48 ${block}`} /></div>
+                      <div className="flex h-5 items-center"><div className={`h-3.5 w-full max-w-sm ${block}`} /></div>
+                      <div className="mt-0.5 flex h-4 items-center"><div className={`h-3 w-32 ${block}`} /></div>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );
