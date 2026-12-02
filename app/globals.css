@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -8,8 +9,6 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter), "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: "SF Mono", SFMono-Regular, Consolas, "Liberation Mono", Menlo, Courier, monospace;
-  --letter-spacing-tighter: -0.005em;
-  --letter-spacing-tight: -0.015em;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -58,36 +57,41 @@
 }
 
 :root {
-  /* transitions.dev Motion Tokens */
-  --duration-stagger: 40ms;
+  --duration-stagger: 35ms;
   --duration-micro: 80ms;
   --duration-quick: 150ms;
-  --duration-fast: 250ms;
-  --duration-medium: 350ms;
-  --duration-slow: 400ms;
-  --duration-very-slow: 500ms;
+  --duration-fast: 220ms;
+  --duration-medium: 280ms;
+  --duration-slow: 320ms;
+  --duration-very-slow: 400ms;
 
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: ease-in-out;
   --ease-out: ease-out;
   --ease-linear: linear;
   --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
-  --ease-bounce-strong: cubic-bezier(0.34, 3.85, 0.64, 1);
 
   --distance-micro: 4px;
   --distance-small: 6px;
   --distance-base: 8px;
   --distance-medium: 12px;
-  --distance-large: 30px;
+  --distance-large: 24px;
 
   --scale-large: 0.96;
   --scale-medium: 0.97;
   --scale-small: 0.98;
   --scale-tiny: 0.99;
 
-  --blur-small: 2px;
-  --blur-medium: 3px;
-  --blur-large: 8px;
+  --border-hairline: 1px;
+
+  --elevation-raised:
+    0 0 0 1px rgb(0 0 0 / 0.05),
+    0 1px 3px rgb(0 0 0 / 0.05),
+    0 4px 10px -4px rgb(0 0 0 / 0.05);
+  --elevation-raised-hover:
+    0 0 0 1px rgb(0 0 0 / 0.07),
+    0 4px 12px -2px rgb(0 0 0 / 0.07),
+    0 12px 24px -6px rgb(0 0 0 / 0.08);
 
   --radius: 0.625rem;
   --background: oklch(0.98 0.002 96.0);
@@ -101,7 +105,7 @@
   --secondary: oklch(0.94 0.002 96.0);
   --secondary-foreground: oklch(0.16 0.002 96.0);
   --muted: oklch(0.94 0.002 96.0);
-  --muted-foreground: oklch(0.52 0.002 96.0);
+  --muted-foreground: oklch(0.45 0.002 96.0);
   --accent: oklch(0.94 0.002 96.0);
   --accent-foreground: oklch(0.16 0.002 96.0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -123,7 +127,17 @@
   --sidebar-ring: oklch(0.60 0.002 96.0);
 }
 
+@media only screen and (min-device-pixel-ratio: 2),
+  only screen and (min-resolution: 192dpi) {
+  :root {
+    --border-hairline: 0.5px;
+  }
+}
+
 .dark {
+  --elevation-raised: 0 0 0 1px rgb(255 255 255 / 0.09);
+  --elevation-raised-hover: 0 0 0 1px rgb(255 255 255 / 0.16);
+
   --background: oklch(0.13 0.002 96.0);
   --foreground: #DBDBDA;
   --card: oklch(0.14 0.001 96.0);
@@ -135,7 +149,7 @@
   --secondary: oklch(0.18 0.001 96.0);
   --secondary-foreground: #DBDBDA;
   --muted: oklch(0.18 0.001 96.0);
-  --muted-foreground: #B5B3AC;
+  --muted-foreground: #8f8f8a;
   --accent: oklch(0.18 0.001 96.0);
   --accent-foreground: #DBDBDA;
   --destructive: oklch(0.704 0.191 22.216);
@@ -157,15 +171,70 @@
   --sidebar-ring: oklch(0.552 0.016 285.938);
 }
 
+/* Disable transitions during theme swap so colors flip in one frame */
+.no-transitions,
+.no-transitions * {
+  transition: none !important;
+}
+
 @layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    font-synthesis: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+
+  button,
+  a,
+  input,
+  textarea,
+  select,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html {
+    /* Keep keyboard-focused elements clear of the fixed bottom dock */
+    scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  [id] {
+    scroll-margin-top: 5rem;
+  }
+
+  ::selection {
+    background-color: oklch(0.88 0.04 250);
+    color: oklch(0.16 0.002 96.0);
+  }
+
+  .dark ::selection {
+    background-color: oklch(0.36 0.07 250);
+    color: oklch(0.98 0.002 96.0);
+  }
+
   h1, h2, h3, h4, h5, h6 {
     @apply font-semibold;
+    text-wrap: balance;
   }
   h1 {
     letter-spacing: -0.015em;
@@ -274,20 +343,20 @@
   }
 }
 
-/* Transitions.dev — Tabs sliding */
+/* Sliding tabs pill — compositor transform only */
 :root {
-  --tabs-dur: 250ms;
+  --tabs-dur: 220ms;
   --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --tabs-text-muted: #71717a;
+  --tabs-text-muted: #52524f;
   --tabs-text-active: #09090b;
-  --tabs-bar-bg: rgba(255, 255, 255, 0.7);
+  --tabs-bar-bg: rgba(255, 255, 255, 0.88);
   --tabs-pill-bg: #e5e5e0;
 }
 
 .dark {
   --tabs-text-muted: #a1a19e;
   --tabs-text-active: #ededec;
-  --tabs-bar-bg: rgba(13, 13, 12, 0.7);
+  --tabs-bar-bg: rgba(18, 18, 17, 0.9);
   --tabs-pill-bg: #22221f;
 }
 
@@ -312,43 +381,47 @@
   transition: color var(--tabs-dur) var(--tabs-ease);
 }
 
-.t-tab:not([aria-selected="true"]):hover,
-.t-tab[aria-selected="true"] {
+@media (hover: hover) and (pointer: fine) {
+  .t-tab:not([aria-current="page"]):hover {
+    color: var(--tabs-text-active);
+  }
+}
+
+.t-tab[aria-current="page"] {
   color: var(--tabs-text-active);
 }
 
 .t-tabs-pill {
   position: absolute;
   top: 4px;
-  left: 0;
+  left: 4px;
   height: calc(100% - 8px);
-  width: 0;
   background: var(--tabs-pill-bg);
   border-radius: 9999px;
   transform: translateX(0);
-  transition:
-    transform var(--tabs-dur) var(--tabs-ease),
-    width     var(--tabs-dur) var(--tabs-ease);
-  will-change: transform, width;
+  transition: transform var(--tabs-dur) var(--tabs-ease);
   z-index: 0;
   pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .t-tabs-pill, .t-tab { transition: none !important; }
+  .t-tabs-pill,
+  .t-tab {
+    transition: none !important;
+  }
 }
 
-/* Transitions.dev — Skeleton loader and reveal */
+/* Skeleton loader and reveal — opacity-only on compositor (no blur filter) */
 :root {
   --pulse-dur: 1000ms;
-  --pulse-count: infinite;
   --pulse-min: 0.5;
-  --reveal-dur: 400ms;
-  --reveal-blur: 2px;
-  --reveal-ease: ease-in-out;
+  --reveal-dur: 180ms;
+  --reveal-ease: ease-out;
 }
 
-.t-skel { position: relative; }
+.t-skel {
+  position: relative;
+}
 .t-skel-skeleton,
 .t-skel-content {
   position: absolute;
@@ -358,47 +431,101 @@
 .t-skel-skeleton {
   z-index: 1;
   opacity: 1;
-  filter: blur(0);
-  transition:
-    opacity var(--reveal-dur) var(--reveal-ease),
-    filter  var(--reveal-dur) var(--reveal-ease);
+  transition: opacity var(--reveal-dur) var(--reveal-ease);
 }
 .t-skel-content {
   z-index: 2;
   opacity: 0;
-  filter: blur(var(--reveal-blur));
-  transition:
-    opacity var(--reveal-dur) var(--reveal-ease),
-    filter  var(--reveal-dur) var(--reveal-ease);
+  transition: opacity var(--reveal-dur) var(--reveal-ease);
 }
 .t-skel.is-revealed .t-skel-skeleton {
   opacity: 0;
-  filter: blur(var(--reveal-blur));
   pointer-events: none;
+  animation: none;
 }
 .t-skel.is-revealed .t-skel-content {
   opacity: 1;
-  filter: blur(0);
-}
-
-.t-skel.is-resetting .t-skel-skeleton,
-.t-skel.is-resetting .t-skel-content {
-  transition: none !important;
 }
 
 .t-skel-skeleton.is-pulsing {
   animation: t-skel-pulse var(--pulse-dur) ease-in-out infinite;
 }
 @keyframes t-skel-pulse {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: var(--pulse-min); }
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: var(--pulse-min);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .t-skel-skeleton, .t-skel-content {
+  .t-skel-skeleton,
+  .t-skel-content {
     transition: none !important;
   }
-  .t-skel-skeleton.is-pulsing { animation: none !important; }
+  .t-skel-skeleton.is-pulsing {
+    animation: none !important;
+  }
+}
+
+/* Project card entrance — compositor-only translate/scale/opacity */
+@keyframes project-card-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--distance-medium);
+    scale: var(--scale-large);
+  }
+}
+.project-card-enter {
+  animation: project-card-in var(--duration-fast) var(--ease-smooth-out) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-card-enter {
+    animation: none;
+  }
+}
+
+/* Animated beam dash travel — paused off-screen & disabled under reduced motion */
+@keyframes beam-travel {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes beam-travel-reverse {
+  from {
+    stroke-dashoffset: -100;
+  }
+  to {
+    stroke-dashoffset: 100;
+  }
+}
+
+.beam-pulse {
+  stroke-dasharray: 28 172;
+  animation: beam-travel var(--beam-dur, 4.5s) cubic-bezier(0.16, 1, 0.3, 1) var(--beam-delay, 0s) infinite;
+}
+
+.beam-pulse-reverse {
+  stroke-dasharray: 28 172;
+  animation: beam-travel-reverse var(--beam-dur, 4.5s) cubic-bezier(0.16, 1, 0.3, 1) var(--beam-delay, 0s) infinite;
+}
+
+.beam-paused .beam-pulse,
+.beam-paused .beam-pulse-reverse {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beam-pulse,
+  .beam-pulse-reverse {
+    animation: none;
+    opacity: 0;
+  }
 }
 
 /* Theme-Aware Syntax Highlighting Rules for CopyablePre */

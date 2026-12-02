@@ -7,36 +7,63 @@ interface FireFieldProps {
   reduced?: boolean;
 }
 
-export default function FireFieldComponent({ reduced = false }: FireFieldProps) {
+export default function FireFieldComponent({ reduced }: FireFieldProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const engineRef = useRef<FireField | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    // Initialize the engine
-    const engine = new FireField(container, { reduced });
-    engineRef.current = engine;
-    engine.start();
+    const prefersReduced =
+      reduced ??
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // Resize handler
-    const handleResize = () => {
-      engine.resize();
+    const engine = new FireField(container, { reduced: prefersReduced });
+    let isIntersecting = true;
+
+    const syncRunState = () => {
+      if (isIntersecting && !document.hidden) {
+        engine.start();
+      } else {
+        engine.stop();
+      }
     };
-    window.addEventListener("resize", handleResize);
+
+    const resizeObserver = new ResizeObserver(() => {
+      engine.resize();
+    });
+    resizeObserver.observe(container);
+
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        isIntersecting = entry.isIntersecting;
+        syncRunState();
+      },
+      { threshold: 0.05 }
+    );
+    intersectionObserver.observe(container);
+
+    const handleVisibility = () => syncRunState();
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    syncRunState();
 
     return () => {
-      window.removeEventListener("resize", handleResize);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      intersectionObserver.disconnect();
+      resizeObserver.disconnect();
       engine.destroy();
-      engineRef.current = null;
     };
   }, [reduced]);
 
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full min-h-[220px] bg-zinc-950 flex items-center justify-center cursor-crosshair overflow-hidden rounded-[10px]"
+      role="img"
+      aria-label="Interactive pixel fire canvas"
+      className="relative flex h-full min-h-[220px] w-full cursor-crosshair items-center justify-center overflow-hidden rounded-[10px] bg-zinc-950"
     />
   );
 }

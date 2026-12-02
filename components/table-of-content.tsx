@@ -27,7 +27,7 @@ export default function TableOfContents({
   return (
     <nav className="relative pl-1 select-none">
       {/* Header matching screenshot prefix list icon */}
-      <div className="mb-3 flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+      <div className="mb-3 flex items-center gap-2 text-xs font-medium text-muted-foreground">
         <List className="h-3.5 w-3.5" />
         <span>On this page</span>
       </div>

@@ -2,6 +2,7 @@ import type React from "react";
 import { Trash } from "lucide-react";
 import dynamic from "next/dynamic";
 import CopyablePre from "@/components/copyable-pre";
+import { FIRE_FIELD_PROMPT } from "@/data/art-prompts";
 
 const LazyClipPathButton = dynamic(() => import("@/components/arts/ClipPathButton/clip-path-button"));
 const LazyDivClipPathButton = dynamic(() => import("@/components/arts/DivTransition/div-transition"));
@@ -27,149 +28,6 @@ interface ArtItem {
   explanation: React.ReactNode;
 }
 
-const MINECRAFT_FIRE_PROMPT = `Build this: Minecraft fire on a 2D canvas: a 16x16, 32-frame flipbook drawn as crisp blocks, with a live mutable pixel buffer the cursor can physically edit (shoving lit pixels around and heating them) that heals back toward the animation over time.
-
-The complete, self-contained implementation follows, one file per block. It is framework-agnostic core logic — wire it into your own component and mount it on an element.
-
-### fire-field/engine.ts
-\`\`\`ts
-import { isMuted } from "../../lib/sound";
-
-const N = 16;
-const FRAMES = 32;
-const FPS = 18;
-
-const BURN_RADIUS = 2.8;
-const HEAL_RATE = 6.0;
-const SWAY_MAX = 2.0;
-
-const FIRE_FRAC = 0.6;
-
-function decodeSheet(img: HTMLImageElement): ImageData[] {
-  const c = document.createElement("canvas");
-  c.width = N;
-  c.height = N * FRAMES;
-  const ctx = c.getContext("2d")!;
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(img, 0, 0);
-  const out: ImageData[] = [];
-  for (let f = 0; f < FRAMES; f++) out.push(ctx.getImageData(0, f * N, N, N));
-  return out;
-}
-
-function loadImage(url: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    img.src = url;
-  });
-}
-
-export type FireFieldOptions = {
-  reduced?: boolean;
-};
-
-export class FireField {
-  private stage: HTMLElement;
-  private canvas: HTMLCanvasElement;
-  private ctx: CanvasRenderingContext2D;
-  private reduced: boolean;
-
-  private fireSnd: HTMLAudioElement | null = null;
-  private fizzSnd: HTMLAudioElement | null = null;
-  private fireWanted = false;
-  private lastFizz = 0;
-
-  private off: HTMLCanvasElement;
-  private offCtx: CanvasRenderingContext2D;
-  private buf: ImageData;
-
-  private grid = new Float32Array(N * N * 4);
-  private scratch = new Float32Array(N * N * 4);
-
-  private dist = new Float32Array(N * N);
-  private primed = false;
-
-  private swayX = 0;
-  private swayTarget = 0;
-
-  private vel = { x: 0, y: 0 };
-  private blobPhase = 0;
-
-  private frames: ImageData[] | null = null;
-  private netherrack: HTMLImageElement | null = null;
-
-  private box = { x: 0, y: 0, size: 0, dpr: 1 };
-
-  private pcell: { x: number; y: number } | null = null;
-  private prevP: { x: number; y: number } | null = null;
-
-  private hovering = false;
-  private raf = 0;
-  private wantRun = false;
-  private last = 0;
-  private acc = 0;
-  private dead = false;
-
-  constructor(stage: HTMLElement, opts: FireFieldOptions = {}) {
-    this.stage = stage;
-    this.reduced = !!opts.reduced;
-
-    this.canvas = document.createElement("canvas");
-    this.canvas.style.imageRendering = "pixelated";
-    this.canvas.className = "pointer-events-none absolute inset-0 block h-full w-full";
-    this.ctx = this.canvas.getContext("2d")!;
-    this.stage.appendChild(this.canvas);
-
-    try {
-      this.fireSnd = new Audio("/vault/fire/fire.ogg");
-      this.fireSnd.loop = true;
-      this.fireSnd.volume = 0;
-      this.fizzSnd = new Audio("/vault/fire/fizz.ogg");
-      this.fizzSnd.volume = 0.18;
-    } catch {}
-
-    this.off = document.createElement("canvas");
-    this.off.width = N;
-    this.off.height = N;
-    this.offCtx = this.off.getContext("2d")!;
-    this.buf = this.offCtx.createImageData(N, N);
-
-    this.resize();
-
-    this.stage.addEventListener("pointermove", this.onMove, { passive: true });
-    this.stage.addEventListener("pointerenter", this.onEnter);
-    this.stage.addEventListener("pointerleave", this.onCardLeave);
-    this.stage.addEventListener("pointerdown", this.onTap, { passive: true });
-
-    loadImage("/vault/fire/netterack.png")
-      .then((img) => { if (!this.dead) this.netherrack = img; })
-      .catch(() => {});
-    loadImage("/vault/fire/fire_sheet.png")
-      .then((img) => {
-        if (this.dead) return;
-        this.frames = decodeSheet(img);
-        this.kick();
-      })
-      .catch((e) => console.warn("fire texture:", e));
-  }
-
-  destroy() {
-    this.dead = true;
-    this.stage.removeEventListener("pointermove", this.onMove);
-    this.stage.removeEventListener("pointerenter", this.onEnter);
-    this.stage.removeEventListener("pointerleave", this.onCardLeave);
-    this.stage.removeEventListener("pointerdown", this.onTap);
-    if (this.fireSnd) this.fireSnd.src = "";
-    if (this.fizzSnd) this.fizzSnd.src = "";
-    this.canvas.remove();
-  }
-}
-\`\`\`
-`;
-
 const ART_ITEMS: Record<string, ArtItem> = {
   "minecraft-fire": {
     title: "Minecraft Fire Canvas",
@@ -189,7 +47,7 @@ const ART_ITEMS: Record<string, ArtItem> = {
             Prompt:
           </h3>
           <CopyablePre language="markdown">
-            {MINECRAFT_FIRE_PROMPT}
+            {FIRE_FIELD_PROMPT}
           </CopyablePre>
         </div>
 
@@ -1286,4 +1144,4 @@ export default function NavSearchBar() {
   },
 };
 
-export { ART_ITEMS, type ArtItem, MINECRAFT_FIRE_PROMPT };
+export { ART_ITEMS, type ArtItem };

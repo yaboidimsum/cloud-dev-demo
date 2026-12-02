@@ -1,15 +1,11 @@
 "use client";
 
-import { useState } from "react";
-
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { format } from "date-fns";
 import { Eye } from "lucide-react";
 import { useViewCounter } from "@/hooks/useViewCounter";
-import { motion } from "framer-motion";
-
-import { useTheme } from "@/context/theme-context";
 
 interface ProjectCardProps {
   slug: string;
@@ -30,14 +26,17 @@ export default function ProjectCard({
   route,
   tags,
 }: ProjectCardProps) {
-  const href = `/${route}/${slug}/`;
-  const { views } = useViewCounter(slug, "project");
+  const href = `/${route}/${slug}`;
+  const viewType = route === "blogs" ? "blog" : "project";
+  const { views } = useViewCounter(slug, viewType);
   const [isLoaded, setIsLoaded] = useState(false);
-  const { theme } = useTheme();
+  const imgRef = useRef<HTMLImageElement | null>(null);
 
-  const hoverShadow = theme === "dark"
-    ? "0 0 0 1px rgba(255, 255, 255, 0.15)"
-    : "0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 10px 15px -3px rgba(0, 0, 0, 0.06), 0 20px 25px -5px rgba(0, 0, 0, 0.08)";
+  useEffect(() => {
+    if (imgRef.current?.complete) {
+      setIsLoaded(true);
+    }
+  }, []);
 
   let humanizedDate = "Unknown date";
   const parsedDate = new Date(publishedOn);
@@ -46,67 +45,83 @@ export default function ProjectCard({
   }
 
   return (
-    <Link prefetch={true} href={href} className="block group h-full">
-      <motion.div
-        whileHover={{
-          y: -10,
-          boxShadow: hoverShadow,
-          transition: { type: "spring", stiffness: 300, damping: 15 },
-        }}
-        whileTap={{ scale: 0.98 }}
-        className="overflow-hidden rounded-lg border border-border bg-card text-card-foreground transition-[border-color] duration-250 ease-[var(--ease-smooth-out)] hover:border-zinc-400 dark:hover:border-zinc-700 h-full flex flex-col justify-between"
-      >
-        <div className={`relative aspect-video bg-zinc-100 dark:bg-zinc-900 border-b border-border flex items-center justify-center overflow-hidden t-skel ${isLoaded ? "is-revealed" : ""}`}>
-          <div className="t-skel-skeleton is-pulsing bg-zinc-200 dark:bg-zinc-900 w-full h-full" />
-          <div className="t-skel-content w-full h-full">
-            <Image
-              src={src}
-              alt={title || "Project thumbnail"}
-              fill
-              sizes="(min-width: 768px) 50vw, 100vw"
-              onLoad={() => setIsLoaded(true)}
-              className="object-cover -outline-offset-1 outline-1 outline-black/10 dark:outline-white/10"
-            />
+    <article className="group relative h-full">
+      <div className="relative h-full transition-[translate,scale] duration-200 ease-[var(--ease-smooth-out)] motion-safe:group-hover:-translate-y-2 group-active:scale-[0.98]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-lg opacity-0 shadow-[var(--elevation-raised-hover)] transition-opacity duration-200 ease-[var(--ease-smooth-out)] group-hover:opacity-100"
+        />
+        <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-lg bg-card text-card-foreground shadow-[var(--elevation-raised)]">
+          <div
+            className={`t-skel relative flex aspect-video items-center justify-center overflow-hidden border-b border-border bg-zinc-100 dark:bg-zinc-900 ${
+              isLoaded ? "is-revealed" : ""
+            }`}
+          >
+            <div className="t-skel-skeleton is-pulsing h-full w-full bg-zinc-200 dark:bg-zinc-900" />
+            <div className="t-skel-content h-full w-full">
+              <Image
+                ref={imgRef}
+                src={src}
+                alt={title || "Project thumbnail"}
+                fill
+                sizes="(min-width: 640px) 360px, 100vw"
+                onLoad={() => setIsLoaded(true)}
+                className="object-cover -outline-offset-1 outline-1 outline-black/10 dark:outline-white/10"
+              />
+            </div>
           </div>
-        </div>
-        <div className="p-5 flex-grow flex flex-col justify-between">
-          <div>
-            {/* Top Meta */}
-            <div className="mb-4 flex items-center justify-between">
-              <time
-                className="text-[10px] font-medium  text-zinc-500"
-                dateTime={publishedOn}
-              >
-                {humanizedDate}
-              </time>
-              <div className="flex items-center gap-1 text-[10px] font-medium  text-zinc-500 tabular-nums">
-                <Eye size={10} />
-                <span>{views !== null ? views : "…"}</span>
+
+          <div className="flex flex-grow flex-col justify-between p-5">
+            <div>
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <time
+                  className="text-xs font-medium text-muted-foreground"
+                  dateTime={publishedOn}
+                >
+                  {humanizedDate}
+                </time>
+                <div className="flex items-center justify-end gap-1 text-xs font-medium tabular-nums text-muted-foreground">
+                  <Eye size={12} aria-hidden="true" className="shrink-0" />
+                  <span className="inline-grid justify-items-end">
+                    <span className="invisible [grid-area:1/1]" aria-hidden="true">
+                      0000
+                    </span>
+                    <span className="[grid-area:1/1]">
+                      {views !== null ? views : "…"}
+                    </span>
+                  </span>
+                </div>
               </div>
+
+              <h3 className="mb-1 text-base font-semibold text-zinc-900 dark:text-zinc-50">
+                <Link
+                  href={href}
+                  className="transition-colors duration-150 after:absolute after:inset-0 group-hover:underline decoration-zinc-300 underline-offset-4 dark:decoration-zinc-600 focus-visible:outline-none focus-visible:underline"
+                >
+                  {title}
+                </Link>
+              </h3>
+              <p
+                className="mb-4 line-clamp-2 text-sm leading-normal text-pretty text-muted-foreground"
+                title={abstract}
+              >
+                {abstract}
+              </p>
             </div>
 
-            {/* Title & Desc */}
-            <h3 className="mb-1 text-base font-semibold text-zinc-900 group-hover:text-[#0066cc] dark:text-zinc-50 dark:group-hover:text-white transition-colors duration-150 flex items-center gap-1.5">
-              {title}
-            </h3>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mb-4 pretty line-clamp-2" title={abstract}>
-              {abstract}
-            </p>
-          </div>
-
-          {/* Footer Tags */}
-          <div className="mt-auto pt-2 flex flex-wrap gap-1.5">
-            {tags?.map((tag) => (
-              <span
-                key={tag}
-                className="rounded-full bg-zinc-100/50 px-2 py-0.5 text-[10px] font-medium text-zinc-600 dark:bg-zinc-800/50 dark:text-zinc-300"
-              >
-                {tag}
-              </span>
-            ))}
+            <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
+              {tags?.map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-full bg-zinc-100/70 px-2 py-0.5 text-xs font-medium text-zinc-600 dark:bg-zinc-800/70 dark:text-zinc-300"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
-      </motion.div>
-    </Link>
+      </div>
+    </article>
   );
 }

@@ -29,8 +29,10 @@
   cursor: pointer;
 }
 
-.secondaryButton:hover:not(:disabled) {
-  color: black;
+@media (hover: hover) and (pointer: fine) {
+  .secondaryButton:hover:not(:disabled) {
+    color: black;
+  }
 }
 
 .primaryButton {

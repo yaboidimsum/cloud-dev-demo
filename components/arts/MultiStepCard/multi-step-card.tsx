@@ -116,33 +116,33 @@ export default function MultiStepComponent() {
   return (
     <MotionConfig transition={{ duration: 0.5, type: "spring", bounce: 0 }}>
       <motion.div
-        animate={{ height: bounds.height }}
+        initial={false}
+        animate={{ height: bounds.height > 0 ? bounds.height : "auto" }}
         className={`${MultiStepCardStyle.multiStepWrapper} scale-80 flex min-h-fit flex-col bg-white`}
       >
         <div
           className={`${MultiStepCardStyle.multiStepInner} text-zinc-800`}
           ref={ref}
         >
-          <AnimatePresence
-            custom={directionForward}
-            mode="popLayout"
-            initial={false}
-          >
-            <motion.div
-              key={currentStep}
+          <div className="min-h-[172px]">
+            <AnimatePresence
               custom={directionForward}
-              variants={variants}
-              initial="initial"
-              animate={{ x: 0, opacity: 1 }}
-              exit="exit"
+              mode="popLayout"
+              initial={false}
             >
-              {content}
-            </motion.div>
-          </AnimatePresence>
-          <motion.div
-            layout
-            className={`${MultiStepCardStyle.actions} scale-80`}
-          >
+              <motion.div
+                key={currentStep}
+                custom={directionForward}
+                variants={variants}
+                initial="initial"
+                animate={{ x: 0, opacity: 1 }}
+                exit="exit"
+              >
+                {content}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+          <div className={`${MultiStepCardStyle.actions} scale-80`}>
             <button
               className={`${MultiStepCardStyle.secondaryButton} ${MultiStepCardStyle.button} ease active:scale-97 transform cursor-pointer duration-150`}
               disabled={currentStep === 0}
@@ -171,7 +171,7 @@ export default function MultiStepComponent() {
             >
               Continue
             </button>
-          </motion.div>
+          </div>
         </div>
       </motion.div>
     </MotionConfig>

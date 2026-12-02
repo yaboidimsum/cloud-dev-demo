@@ -11,18 +11,31 @@ export default function DynamicDrawer() {
 
   return (
     <div
-      className={`flex flex-col items-center  justify-center gap-4 text-zinc-800`}
+      className="flex h-[212px] flex-col items-center justify-start gap-4 pt-3 text-zinc-800"
     >
       <button
-        className={`${DynamicDrawerStyle.button} active:scale-85 ease w-fit scale-90 cursor-pointer bg-zinc-200/50 font-semibold duration-150`}
+        type="button"
+        className={`${DynamicDrawerStyle.button} inline-grid place-items-center active:scale-85 ease w-fit scale-90 cursor-pointer bg-zinc-200/50 font-semibold duration-150`}
         onClick={() => setShowExtraContent((b) => !b)}
       >
-        {showExtraContent ? "Hide Extra" : " Show Extra"}
+        <span
+          aria-hidden={!showExtraContent}
+          className={`[grid-area:1/1] ${showExtraContent ? "opacity-100" : "invisible"}`}
+        >
+          Hide Extra
+        </span>
+        <span
+          aria-hidden={showExtraContent}
+          className={`[grid-area:1/1] ${showExtraContent ? "invisible" : "opacity-100"}`}
+        >
+          Show Extra
+        </span>
       </button>
       <motion.div
         layoutId="text-card"
         className={`${DynamicDrawerStyle.element} `}
-        animate={{ height: bounds.height ? bounds.height : "auto" }}
+        initial={false}
+        animate={{ height: bounds.height > 0 ? bounds.height : "auto" }}
         transition={{ type: "spring", duration: 0.25, bounce: 0.2 }}
       >
         <div ref={ref} className={`${DynamicDrawerStyle.inner}`}>

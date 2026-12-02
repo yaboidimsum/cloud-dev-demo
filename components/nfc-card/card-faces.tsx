@@ -1,4 +1,4 @@
-import { Schibsted_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import qr from "@/data/card-qr.json";
 import { contact } from "@/data/contact";
 import { cn } from "@/lib/utils";
@@ -6,7 +6,11 @@ import { ContactlessBeam } from "./contactless-beam";
 import { KumoMark } from "./kumo-mark";
 import styles from "./nfc-card.module.css";
 
-const grotesk = Schibsted_Grotesk({ subsets: ["latin"], display: "swap" });
+const grotesk = localFont({
+  src: "../../app/fonts/SchibstedGroteskVariable-latin.woff2",
+  weight: "400 900",
+  display: "swap",
+});
 
 const QUIET_ZONE = 4;
 const qrSide = qr.size + QUIET_ZONE * 2;

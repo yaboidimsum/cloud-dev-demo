@@ -26,24 +26,25 @@ export default function ArtDetailError({
         Error Loading Showcase
       </h2>
       
-      <p className="max-w-md text-sm text-zinc-500 dark:text-zinc-400 mb-8 leading-relaxed">
+      <p className="max-w-md text-sm text-muted-foreground mb-8 leading-relaxed">
         The interactive showcase encountered a runtime rendering exception. This can occur due to local audio hardware blockages, canvas context initializations, or browser sandbox constraints.
       </p>
 
       <div className="flex items-center gap-3">
         <button
+          type="button"
           onClick={() => reset()}
-          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-900 active:scale-[0.98] transition-all cursor-pointer shadow-sm"
+          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 shadow-sm transition-[background-color,color,transform] duration-150 ease-out hover:bg-zinc-50 active:scale-[0.98] dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900"
         >
-          <RotateCcw className="h-3.5 w-3.5" />
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Retry Loading</span>
         </button>
 
         <Link
           href="/art"
-          className="inline-flex h-8 items-center gap-1.5 rounded-md bg-zinc-900 dark:bg-zinc-100 px-3 text-xs font-medium text-zinc-50 dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.98] transition-all shadow-sm"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-zinc-900 px-3 text-xs font-medium text-zinc-50 shadow-sm transition-[background-color,color,transform] duration-150 ease-out hover:bg-zinc-800 active:scale-[0.98] dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Back to Art Vault</span>
         </Link>
       </div>

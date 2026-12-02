@@ -109,9 +109,8 @@ export default function MergeCards() {
         </AnimatePresence>
       </motion.div>
 
-      {/* --- Card Wrapper --- */}
       <motion.div
-        className="pointer-events-none relative flex flex-col items-center transition-all will-change-transform duration-300"
+        className="pointer-events-none relative flex flex-col items-center"
         style={{ backgroundColor: "transparent", overflow: "visible" }}
         animate={{
           boxShadow: merged
@@ -120,13 +119,12 @@ export default function MergeCards() {
           borderRadius: merged ? 12 : 0,
         }}
         transition={{
-          boxShadow: { delay: merged ? 0.25 : 0, duration: 0.35 },
-          borderRadius: { duration: 0.3 },
+          boxShadow: { delay: merged ? 0.25 : 0, duration: 0.3 },
+          borderRadius: { duration: 0.25 },
         }}
       >
-        {/* --- Top Card --- */}
         <motion.div
-          className={`relative w-[340px] bg-white p-4 transition-all will-change-transform duration-300 ${
+          className={`relative w-[340px] bg-white p-4 ${
             showBorder ? "border-b border-zinc-200" : ""
           }`}
           initial={{
@@ -186,9 +184,8 @@ export default function MergeCards() {
           }}
         />
 
-        {/* --- Bottom Card --- */}
         <motion.div
-          className={`relative w-[340px] bg-white p-4 transition-all will-change-transform duration-300 ${
+          className={`relative w-[340px] bg-white p-4 ${
             showBorder ? "border-t border-zinc-200" : ""
           }`}
           initial={{

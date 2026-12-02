@@ -29,53 +29,62 @@ function BlogHeader({
   return (
     <header>
       <div>
-        <h1 className="mb-4 mt-6 text-2xl font-bold  balance lg:text-5xl">
+        <h1 className="mb-4 mt-6 text-2xl font-bold text-balance lg:text-5xl">
           {title}
         </h1>
         <div className="flex flex-col">
-          <p className="mb-4 text-justify   text-gray-500">
+          <p className="mb-4 max-w-[41rem] text-start text-pretty text-muted-foreground">
             {abstract}
           </p>
-          <div className="my-6 flex gap-4">
-            <div className="h-12 w-12 object-fill">
-              <Image
-                src={authorPict}
-                width={192}
-                height={192}
-                alt="Author Profile"
-              />
-            </div>
-            <div className="flex flex-col ">
-              <p className="text-lg font-semibold  text-zinc-500 dark:text-zinc-50">
+          <div className="my-6 flex items-center gap-4">
+            <Image
+              src={authorPict}
+              width={48}
+              height={48}
+              alt="Author Profile"
+              className="h-12 w-12 shrink-0 rounded-full object-cover -outline-offset-1 outline-1 outline-black/10 dark:outline-white/10"
+            />
+            <div className="flex flex-col">
+              <p className="text-lg font-semibold text-zinc-800 dark:text-zinc-50">
                 Kumo
               </p>
               <time
-                className="text-base font-medium  text-zinc-500"
+                className="text-sm font-medium text-muted-foreground"
                 dateTime={publishedOn}
               >
                 {humanizedDate}
               </time>
             </div>
           </div>
-          <div className="flex flex-col gap-4 ">
-            <hr className="text-zinc-800 dark:text-zinc-50" />
-            <div className="flex justify-between">
-              <div className="flex items-center gap-2  ">
-                <Eye size={16} />
-                <span className="tabular-nums"> {views !== null ? views : "…"} Views</span>
+          <div className="flex flex-col gap-4">
+            <hr className="border-0 border-t-[var(--border-hairline)] border-zinc-200 dark:border-zinc-800" />
+            <div className="flex flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground">
+              <div className="flex items-center gap-2 tabular-nums">
+                <Eye size={16} aria-hidden="true" />
+                <span className="inline-flex items-baseline gap-1">
+                  <span className="inline-grid justify-items-end">
+                    <span className="invisible [grid-area:1/1]" aria-hidden="true">
+                      0000
+                    </span>
+                    <span className="[grid-area:1/1]">
+                      {views !== null ? views : "…"}
+                    </span>
+                  </span>
+                  <span>Views</span>
+                </span>
               </div>
               <div className="flex gap-4">
-                <div className="flex items-center gap-2 ">
-                  <Clock size={16} />
-                  <span> ~10 Minutes</span>
+                <div className="flex items-center gap-2">
+                  <Clock size={16} aria-hidden="true" />
+                  <span>~10 Minutes</span>
                 </div>
-                <div className="flex items-center gap-2 ">
-                  <Heart size={16} />
-                  <span> 0 Likes</span>
+                <div className="flex items-center gap-2">
+                  <Heart size={16} aria-hidden="true" />
+                  <span className="tabular-nums">0 Likes</span>
                 </div>
               </div>
             </div>
-            <hr className="text-zinc-800 dark:text-zinc-50" />
+            <hr className="border-0 border-t-[var(--border-hairline)] border-zinc-200 dark:border-zinc-800" />
           </div>
         </div>
       </div>

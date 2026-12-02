@@ -1,10 +1,9 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
-import { ReactNode, useState } from "react";
-import { Copy, Check } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { type ReactNode, useState } from "react";
+import { Copy, Check, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 
 interface ArtCardProps {
   title: string;
@@ -15,28 +14,6 @@ interface ArtCardProps {
   id?: string;
 }
 
-interface TextWithEllipsisProps {
-  text: string;
-  maxLength?: number;
-}
-
-export const TextWithEllipsis = ({
-  text,
-  maxLength,
-}: TextWithEllipsisProps) => {
-  const textStyle = {
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-    maxWidth: maxLength ? `${maxLength}px` : "100%", // Optional: limit text width
-  };
-  return (
-    <p style={textStyle} title={text}>
-      {text}
-    </p>
-  );
-};
-
 export default function ArtCard({
   title,
   publishedOn,
@@ -45,7 +22,6 @@ export default function ArtCard({
   id,
 }: ArtCardProps) {
   const [copied, setCopied] = useState(false);
-  const router = useRouter();
 
   let humanizedDate = "Unknown date";
   const parsedDate = new Date(publishedOn);
@@ -60,94 +36,79 @@ export default function ArtCard({
     try {
       await navigator.clipboard.writeText(promptText);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setTimeout(() => setCopied(false), 1500);
     } catch (err) {
       console.error("Failed to copy text: ", err);
     }
   };
 
-  const handleCardClick = (e: React.MouseEvent) => {
-    if (!id) return;
-    
-    // Check if the click target is interactive
-    const target = e.target as HTMLElement;
-    const isInteractive = target.closest("button, a, input, select, textarea, canvas, [role='button']");
-    
-    if (isInteractive) {
-      return;
-    }
-    
-    router.push(`/art/${id}`);
-  };
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: "spring", stiffness: 260, damping: 22 }}
-      className="w-full animate-fade-in"
-    >
-      <div 
-        onClick={handleCardClick}
-        className={`vault-card group block rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white dark:bg-zinc-950 p-2 transition-colors duration-150 ease-out hover:border-zinc-400 dark:hover:border-zinc-700 ${id ? 'cursor-pointer' : ''}`}
-      >
-        {/* Inner Preview Area */}
-        <div className="mx-auto w-full overflow-hidden rounded-[12px] border border-zinc-100 dark:border-zinc-900 bg-zinc-50/50 dark:bg-zinc-900/50 aspect-video flex items-center justify-center relative">
+    <article className="w-full">
+      <div className="vault-card group rounded-[20px] bg-white p-2 shadow-[var(--elevation-raised)] transition-shadow duration-150 ease-out hover:shadow-[var(--elevation-raised-hover)] dark:bg-zinc-950">
+        <div className="relative mx-auto flex aspect-video w-full items-center justify-center overflow-hidden rounded-[12px] border border-zinc-100 bg-zinc-50/50 dark:border-zinc-900 dark:bg-zinc-900/50">
           {src}
-          
+
           {promptText && (
-            <div className="absolute right-3 top-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-200 focus-within:opacity-100">
-              <motion.button
+            <div className="absolute right-3 top-3 z-20 opacity-100 transition-opacity duration-150 focus-within:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
+              <button
                 type="button"
                 onClick={handleCopy}
-                animate={{ width: copied ? 84 : 160 }}
-                transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="inline-flex h-7 items-center justify-center gap-1.5 rounded-md border border-zinc-200/60 dark:border-zinc-800/60 bg-white/80 dark:bg-zinc-900/80 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:text-zinc-950 dark:hover:text-zinc-50 active:scale-[0.96] transition-[color,background-color,border-color,transform] duration-200 ease-out cursor-pointer shadow-sm backdrop-blur-md hover:scale-[1.02] active:scale-[0.97] hover:border-zinc-300 dark:hover:border-zinc-700 overflow-hidden whitespace-nowrap"
+                aria-label="Copy prompt"
+                className="relative inline-grid h-8 cursor-pointer place-items-center whitespace-nowrap rounded-md bg-white/95 px-2.5 text-xs font-medium text-zinc-600 shadow-[var(--elevation-raised)] transition-[color,background-color,transform] duration-150 ease-out hover:bg-zinc-50 hover:text-zinc-950 active:scale-[0.96] before:absolute before:-inset-1.5 dark:bg-zinc-900/95 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
               >
-                <AnimatePresence mode="wait" initial={false}>
-                  {copied ? (
-                    <motion.span
-                      key="copied"
-                      initial={{ opacity: 0, y: 5 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -5 }}
-                      transition={{ duration: 0.15 }}
-                      className="flex items-center justify-center gap-1.5 w-full shrink-0"
-                    >
-                      <Check className="h-3.5 w-3.5 text-green-500" />
-                      <span className="text-green-600 dark:text-green-400">Copied!</span>
-                    </motion.span>
-                  ) : (
-                    <motion.span
-                      key="copy"
-                      initial={{ opacity: 0, y: 5 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -5 }}
-                      transition={{ duration: 0.15 }}
-                      className="flex items-center justify-center gap-1.5 w-full shrink-0"
-                    >
-                      <Copy className="h-3 w-3" />
-                      <span>Copy Prompt by Arlan</span>
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </motion.button>
+                <span
+                  aria-hidden={!copied}
+                  className={`inline-flex items-center gap-1.5 [grid-area:1/1] transition-opacity duration-150 ${
+                    copied ? "opacity-100" : "pointer-events-none opacity-0"
+                  }`}
+                >
+                  <Check
+                    className="h-3.5 w-3.5 text-green-600 dark:text-green-400"
+                    aria-hidden="true"
+                  />
+                  <span className="text-green-600 dark:text-green-400">
+                    Copied!
+                  </span>
+                </span>
+                <span
+                  aria-hidden={copied}
+                  className={`inline-flex items-center gap-1.5 [grid-area:1/1] transition-opacity duration-150 ${
+                    copied ? "pointer-events-none opacity-0" : "opacity-100"
+                  }`}
+                >
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Copy Prompt</span>
+                </span>
+              </button>
             </div>
           )}
         </div>
-        
-        {/* Metadata Footer */}
-        <div className="flex items-center justify-between gap-3 px-1 pt-2.5 pb-1">
-          <span className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-50">
-            {title}
-          </span>
-          <span className="shrink-0 text-xs tabular-nums text-zinc-400 dark:text-zinc-500">
+
+        <div className="flex items-center justify-between gap-3 px-2 pb-1 pt-2.5">
+          {id ? (
+            <Link
+              href={`/art/${id}`}
+              className="inline-flex min-h-9 items-center gap-1 truncate text-sm font-medium text-zinc-900 transition-colors duration-150 hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:text-zinc-50 dark:hover:text-zinc-200"
+            >
+              <span className="truncate">{title}</span>
+              <ArrowUpRight
+                className="h-3.5 w-3.5 shrink-0 opacity-50 transition-opacity group-hover:opacity-100"
+                aria-hidden="true"
+              />
+            </Link>
+          ) : (
+            <span className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-50">
+              {title}
+            </span>
+          )}
+          <time
+            dateTime={publishedOn}
+            className="shrink-0 text-xs tabular-nums text-muted-foreground"
+          >
             {humanizedDate}
-          </span>
+          </time>
         </div>
       </div>
-    </motion.div>
+    </article>
   );
 }
-
-

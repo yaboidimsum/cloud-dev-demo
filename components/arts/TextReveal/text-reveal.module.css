@@ -38,3 +38,9 @@
     transform: translateY(100%);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .h1 span {
+    animation: none;
+  }
+}

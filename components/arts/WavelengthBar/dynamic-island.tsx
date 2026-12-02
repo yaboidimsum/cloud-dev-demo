@@ -181,7 +181,7 @@ export default function DynamicIsland() {
   const animationCustom = ANIMATION_VARIANTS[variantKey] ?? {};
 
   return (
-    <div className=" h-[200px] pt-4">
+    <div className="h-[200px] w-full max-w-full px-3 pt-4">
       <div className="relative flex h-full w-full flex-col justify-between">
         <motion.div
           layout
@@ -191,7 +191,7 @@ export default function DynamicIsland() {
             bounce: bounceValue,
           }}
           style={{ borderRadius: 32 }}
-          className="mx-auto w-fit min-w-[100px] overflow-hidden rounded-full bg-black"
+          className="mx-auto w-fit max-w-full min-w-[100px] overflow-hidden rounded-full bg-black"
         >
           <motion.div
             transition={{
@@ -238,11 +238,11 @@ export default function DynamicIsland() {
             </motion.div>
           </AnimatePresence>
         </div>
-        <div className="scale-80 flex w-full flex-wrap justify-center gap-2">
+        <div className="scale-80 flex h-10 w-full shrink-0 flex-nowrap justify-center gap-1.5 sm:gap-2">
           {["idle", "music", "battery", "call", "call2"].map((v) => (
             <button
               type="button"
-              className="ease h-10 w-16 cursor-pointer rounded-full bg-white px-2.5 py-1.5 text-sm font-medium capitalize text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300/50 transition hover:bg-gray-50 active:scale-95"
+              className="h-10 min-w-0 flex-1 max-w-16 cursor-pointer rounded-full bg-white px-2 py-1.5 text-sm font-medium capitalize text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300/50 transition-[background-color,transform] duration-150 ease-out hover:bg-gray-50 active:scale-95"
               onClick={() => {
                 // Set the variant key to be 'oldView-newView'
                 setVariantKey(`${view}-${v}`);

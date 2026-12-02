@@ -10,6 +10,9 @@ export default function NavSearchBar() {
   const [isSearching, setIsSearching] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const activeTabElementRef = useRef<HTMLButtonElement | null>(null);
+  const isCoarsePointer =
+    typeof window !== "undefined" &&
+    window.matchMedia("(pointer: coarse)").matches;
 
   useEffect(() => {
     if (!containerRef.current || isSearching) return;
@@ -71,10 +74,7 @@ export default function NavSearchBar() {
   };
 
   return (
-    <nav
-      className="relative flex w-fit justify-center overflow-hidden rounded-full  bg-white py-2 will-change-transform
-    "
-    >
+    <nav className="relative flex w-fit justify-center overflow-hidden rounded-full bg-white py-2">
       <div className="relative flex items-center  scale-80">
         <motion.div
           layout
@@ -146,11 +146,12 @@ export default function NavSearchBar() {
                 className="w-full pl-2"
               >
                 <input
-                  type="text"
-                  placeholder="Search..."
+                  type="search"
+                  enterKeyHint="search"
+                  placeholder="Search…"
                   spellCheck="false"
-                  autoFocus
-                  className="w-full rounded-full px-4 focus:outline-none"
+                  autoFocus={!isCoarsePointer}
+                  className="w-full rounded-full px-4 text-base text-zinc-900 focus:outline-none md:text-sm"
                 />
               </motion.div>
             )}
@@ -159,8 +160,9 @@ export default function NavSearchBar() {
 
         <motion.button
           layout
+          type="button"
           onClick={() => setIsSearching(!isSearching)}
-          className="cursor-pointer rounded-full p-2 transition "
+          className="cursor-pointer rounded-full p-2 transition-[background-color,transform] duration-150 ease-out"
           aria-label={isSearching ? "Close search" : "Open search"}
         >
           <motion.div

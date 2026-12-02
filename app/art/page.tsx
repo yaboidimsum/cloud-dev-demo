@@ -1,46 +1,81 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { X, Trash } from "lucide-react";
 import ArtCard from "@/components/art-card";
-import ClipPathButton from "@/components/arts/ClipPathButton/clip-path-button";
-import DivClipPathButton from "@/components/arts/DivTransition/div-transition";
-import TextReveal from "@/components/arts/TextReveal/text-reveal";
-import CardPopHover from "@/components/arts/CardPopHover/card-pop-hover";
-import SmoothButton from "@/components/arts/BasicFramerButton/basic-framer-button";
-import Toaster from "@/components/arts/ToastPop/toast-pop";
-import DynamicDrawer from "@/components/arts/DynamicDrawer/dynamic-drawer";
-import FeedbackPopOver from "@/components/arts/FeedbackPopOver/feedback-pop-over";
-import MultiStepCard from "@/components/arts/MultiStepCard/multi-step-card";
-import InteractiveGraphAlt from "@/components/arts/InteractiveGraph/interactive-graph-alt";
-import TrashAnimation from "@/components/arts/TrashAnimation/trash-animation";
-import VaulDrawer from "@/components/arts/VaulDrawer/vaul-drawer";
-import DynamicIsland from "@/components/arts/WavelengthBar/dynamic-island";
-import FireField from "@/components/arts/FireField/fire-field";
-import NavSearchBar from "@/components/arts/NavSearchBar/nav-search-bar";
-
+import ArtViewportGate from "@/components/art-viewport-gate";
 import { FIRE_FIELD_PROMPT } from "@/data/art-prompts";
 
-export default async function Arts() {
+const FireField = dynamic(() => import("@/components/arts/FireField/fire-field"));
+const ClipPathButton = dynamic(
+  () => import("@/components/arts/ClipPathButton/clip-path-button")
+);
+const DivClipPathButton = dynamic(
+  () => import("@/components/arts/DivTransition/div-transition")
+);
+const TextReveal = dynamic(
+  () => import("@/components/arts/TextReveal/text-reveal")
+);
+const CardPopHover = dynamic(
+  () => import("@/components/arts/CardPopHover/card-pop-hover")
+);
+const SmoothButton = dynamic(
+  () => import("@/components/arts/BasicFramerButton/basic-framer-button")
+);
+const Toaster = dynamic(() => import("@/components/arts/ToastPop/toast-pop"));
+const DynamicDrawer = dynamic(
+  () => import("@/components/arts/DynamicDrawer/dynamic-drawer")
+);
+const FeedbackPopOver = dynamic(
+  () => import("@/components/arts/FeedbackPopOver/feedback-pop-over")
+);
+const MultiStepCard = dynamic(
+  () => import("@/components/arts/MultiStepCard/multi-step-card")
+);
+const InteractiveGraphAlt = dynamic(
+  () => import("@/components/arts/InteractiveGraph/interactive-graph-alt")
+);
+const TrashAnimation = dynamic(
+  () => import("@/components/arts/TrashAnimation/trash-animation")
+);
+const VaulDrawer = dynamic(
+  () => import("@/components/arts/VaulDrawer/vaul-drawer")
+);
+const DynamicIsland = dynamic(
+  () => import("@/components/arts/WavelengthBar/dynamic-island")
+);
+const NavSearchBar = dynamic(
+  () => import("@/components/arts/NavSearchBar/nav-search-bar")
+);
+
+export const metadata: Metadata = { title: "Art" };
+
+export default function Arts() {
   return (
-    <div className="mx-auto max-w-2xl px-6 sm:px-4 pt-12 pb-24">
-      {/* Vault-style Header */}
-      <header className="flex items-center justify-between gap-4 mb-8">
-        <h1 className="font-semibold text-base text-zinc-900 dark:text-zinc-50">Arts</h1>
+    <div className="mx-auto max-w-2xl px-6 pb-24 pt-12 sm:px-4">
+      <header className="mb-8 flex items-center justify-between gap-4">
+        <h1 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+          Arts
+        </h1>
         <Link
           href="/"
           aria-label="Close"
-          className="relative flex items-center justify-center rounded-md p-1.5 transition-[background-color,color,transform] duration-150 ease-out hover:bg-zinc-100 dark:hover:bg-zinc-900 active:scale-[0.96] text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+          className="relative flex h-9 w-9 items-center justify-center rounded-md text-zinc-500 transition-[background-color,color,transform] duration-150 ease-out hover:bg-zinc-100 hover:text-zinc-900 active:scale-[0.96] before:absolute before:-inset-1 dark:text-muted-foreground dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" aria-hidden="true" />
         </Link>
       </header>
 
-      {/* Single-Column Grid */}
       <div className="grid grid-cols-1 gap-y-6">
         <ArtCard
           id="minecraft-fire"
           publishedOn="2026-08-01T12:00:00-0400"
           title="Minecraft Fire Canvas"
-          src={<FireField />}
+          src={
+            <ArtViewportGate eager>
+              <FireField />
+            </ArtViewportGate>
+          }
           promptText={FIRE_FIELD_PROMPT}
         />
         <ArtCard
@@ -48,12 +83,14 @@ export default async function Arts() {
           publishedOn="2025-09-18T12:00:00-0400"
           title="Clip-path Animation"
           src={
-            <ClipPathButton
-              textBefore="Hold to Delete"
-              textAfter="Deleting Stuffs!"
-              logo={<Trash size={16} />}
-              variant="danger"
-            />
+            <ArtViewportGate eager>
+              <ClipPathButton
+                textBefore="Hold to Delete"
+                textAfter="Deleting Stuffs!"
+                logo={<Trash size={16} />}
+                variant="danger"
+              />
+            </ArtViewportGate>
           }
           tags={["css", "clip-path"]}
         />
@@ -61,91 +98,143 @@ export default async function Arts() {
           id="text-reveal"
           publishedOn="2025-09-23T12:00:00-0400"
           title="Text Reveal"
-          src={<TextReveal text="tvcarchase94" placeholder="Animation" />}
+          src={
+            <ArtViewportGate>
+              <TextReveal text="tvcarchase94" placeholder="Animation" />
+            </ArtViewportGate>
+          }
           tags={["css", "keyframes"]}
         />
         <ArtCard
           id="clip-path-transform"
           publishedOn="2025-09-23T12:00:00-0400"
           title="Clip-path with Transform"
-          src={<DivClipPathButton text="Peek a Boo! 👻" variant="primary" />}
+          src={
+            <ArtViewportGate>
+              <DivClipPathButton text="Peek a Boo! 👻" variant="primary" />
+            </ArtViewportGate>
+          }
           tags={["css", "clip-path"]}
         />
         <ArtCard
           id="card-hover"
           publishedOn="2025-09-24T12:00:00-0400"
           title="Card Hover"
-          src={<CardPopHover />}
+          src={
+            <ArtViewportGate>
+              <CardPopHover />
+            </ArtViewportGate>
+          }
           tags={["css", "transitions"]}
         />
         <ArtCard
           id="smooth-toast"
           publishedOn="2025-09-25T12:00:00-0400"
           title="Smooth Toast"
-          src={<Toaster />}
+          src={
+            <ArtViewportGate>
+              <Toaster />
+            </ArtViewportGate>
+          }
           tags={["css", "transitions"]}
         />
         <ArtCard
           id="smooth-button"
           publishedOn="2025-09-26T12:00:00-0400"
           title="Smooth Motion Button"
-          src={<SmoothButton />}
+          src={
+            <ArtViewportGate>
+              <SmoothButton />
+            </ArtViewportGate>
+          }
           tags={["spring-animation", "framer-motion"]}
         />
         <ArtCard
           id="dynamic-drawer"
           publishedOn="2025-09-27T12:00:00-0400"
           title="Dynamic Drawer"
-          src={<DynamicDrawer />}
+          src={
+            <ArtViewportGate>
+              <DynamicDrawer />
+            </ArtViewportGate>
+          }
           tags={["spring-animation", "framer-motion"]}
         />
         <ArtCard
           id="feedback-popover"
           publishedOn="2025-09-29T12:00:00-0400"
           title="Feedback Pop Over"
-          src={<FeedbackPopOver />}
+          src={
+            <ArtViewportGate>
+              <FeedbackPopOver />
+            </ArtViewportGate>
+          }
           tags={["spring-animation", "framer-motion", "animate-presence"]}
         />
         <ArtCard
           id="multi-step-card"
           publishedOn="2025-09-30T12:00:00-0400"
           title="Dynamic Multi-Step"
-          src={<MultiStepCard />}
+          src={
+            <ArtViewportGate>
+              <MultiStepCard />
+            </ArtViewportGate>
+          }
           tags={["spring-animation", "framer-motion"]}
         />
         <ArtCard
           id="interactive-graph"
           publishedOn="2025-10-01T12:00:00-0400"
           title="Interactive Graph"
-          src={<InteractiveGraphAlt />}
+          src={
+            <ArtViewportGate>
+              <InteractiveGraphAlt />
+            </ArtViewportGate>
+          }
           tags={["clip-path", "framer-motion"]}
         />
         <ArtCard
           id="interactable-trash"
           publishedOn="2025-10-07T12:00:00-0400"
           title="Interactable Trash"
-          src={<TrashAnimation />}
+          src={
+            <ArtViewportGate>
+              <TrashAnimation />
+            </ArtViewportGate>
+          }
           tags={["spring-animation", "framer-motion"]}
         />
         <ArtCard
           id="vaul-drawer"
           publishedOn="2025-10-08T12:00:00-0400"
-          title="Dynamic Drawer"
-          src={<VaulDrawer />}
+          title="Vaul Drawer"
+          src={
+            <ArtViewportGate>
+              <VaulDrawer />
+            </ArtViewportGate>
+          }
           tags={["spring-animation", "framer-motion"]}
         />
         <ArtCard
           id="dynamic-island"
           publishedOn="2025-10-29T12:00:00-0400"
           title="Dynamic Island"
-          src={<DynamicIsland />}
+          src={
+            <ArtViewportGate>
+              <DynamicIsland />
+            </ArtViewportGate>
+          }
           tags={["spring-animation", "framer-motion"]}
         />
         <ArtCard
           id="nav-searchbar"
           publishedOn="2025-10-29T12:00:00-0400"
           title="NavSearchBar"
-          src={<NavSearchBar />}
+          src={
+            <ArtViewportGate>
+              <NavSearchBar />
+            </ArtViewportGate>
+          }
           tags={["spring-animation", "framer-motion"]}
         />
       </div>

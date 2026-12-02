@@ -1,28 +1,28 @@
 {
   "workHistory": [
     {
-      "title": "Product Development Engineer & iOS Developer",
-      "company": "Apple Developer Academy @ UC, Jakarta",
+      "title": "Product Development Engineer (iOS)",
+      "company": "Apple Developer Academy @ UCJ",
       "location": "Jakarta, Indonesia",
       "period": "Feb 2026 - Present",
       "workType": "Part-time",
       "description": [
-        "Selected as 1 of 100 scholarship awardees for the 1st Cohort at the Apple Developer Academy @ UC Jakarta.",
-        "Hitch (iOS Developer): Designed Swift 6.2 MVVM architecture with MapKit, Contacts, and Dynamic Type accessibility.",
-        "OatsnNads (Product Engineer): Conducted user research using R.U.J.A.K framework and sliced reusable SwiftUI components.",
-        "Workit (iOS Developer): Applied Apple Human Interface Guidelines (HIG) and implemented NavigationStack views.",
-        "Xplore T9 (Researcher): Researched local tower challenges and developed multi-team solution concepts."
+        "Rapidly prototyped and shipped native SwiftUI interfaces with fluid micro-animations, MVVM, and a modular TCA app.",
+        "Applied Apple Human Interface Guidelines supporting 4 accessibility modes (Dynamic Type, Increase Contrast, Dark Mode, Differentiate Without Color).",
+        "Accelerated UI iteration via AI-assisted spec-driven workflows (Claude, Antigravity CLI, Codex, OpenCode), validated with XCTest and automated checks across 5 simulator generations (iPhone 13–17).",
+        "Translated user interviews and desk research into Figma/Sketch prototypes and reusable SwiftUI components via Git/GitHub.",
+        "Integrated Core ML, Foundation Models, MapKit, CloudKit, and Sign in with Apple into responsive, user-facing app flows."
       ]
     },
     {
       "title": "Design Engineer",
-      "company": "Avalon AI Group (PT. Automasi Visi Analitika Optima)",
+      "company": "Avalon AI",
       "location": "Surabaya, Indonesia",
-      "period": "May 2025 - Present",
-      "workType": "Part-time",
+      "period": "Dec 2025 - Mar 2026",
+      "workType": "Contract",
       "description": [
-        "Designed digital products for Avalon’s clients and internal systems.",
-        "Engineered digital products in collaboration with the research team."
+        "Developed and maintained Avalon’s internal design system with reusable UI components, states, and tokens in Figma and React.",
+        "Designed and shipped 2 client web products (including Matahari) and internal product Waggen AI in React, Next.js, and Python."
       ]
     },
     {
@@ -48,41 +48,36 @@
       ]
     },
     {
-      "title": "UI/UX Designer (Design System)",
-      "company": "Asuransi Astra",
-      "location": "Surabaya, East Java, Indonesia",
+      "title": "UI/UX Designer – Design System",
+      "company": "Astra Insurance",
+      "location": "Jakarta, Indonesia (Remote)",
       "period": "Aug 2024 - Feb 2025",
       "workType": "Internship",
       "description": [
-        "Enhanced and documented existing design systems of Astra Insurance.",
-        "Improved consistency and usability across platforms.",
-        "Created comprehensive guidelines and resources for team-wide reference."
+        "Built and documented 20 reusable, multi-state UI components in Figma and Zeroheight for the Astra Insurance design system.",
+        "Conducted design knowledge-sharing sessions to enhance team expertise in UI/UX principles and best practices."
       ]
     },
     {
-      "title": "AI Researcher",
+      "title": "Software Engineer, AI",
       "company": "Smart City and Cyber Security Laboratory (KCKS)",
-      "location": "Surabaya, East Java, Indonesia",
+      "location": "Surabaya, Indonesia",
       "period": "Aug 2024 - Dec 2024",
       "workType": "Contract",
       "description": [
-        "Researching real-time style transfer techniques to apply artistic styles to real-life images using smaller model sizes than existing models.",
-        "Working on a research paper detailing the developed model and its applications.",
-        "Created a Mean Opinion Score (MOS) website for research purposes on image evaluation."
+        "Built the React/Next.js Mean Opinion Score (MOS) evaluation UI and engineered NijiGAN (5.4M params, 20 MB; -50% vs. baseline).",
+        "Programmed evaluation and testing modules to assess model performance."
       ]
     },
     {
-      "title": "Frontend Engineer",
-      "company": "Information Intelligent Management Laboratory",
-      "location": "Surabaya, East Java, Indonesia",
+      "title": "Software Engineer, Frontend",
+      "company": "Information Intelligent Management Laboratory (MCI)",
+      "location": "Surabaya, Indonesia",
       "period": "Apr 2024 - Aug 2024",
       "workType": "Contract",
       "description": [
-        "Worked on the migration of ERP ITS from a legacy truncated version to an updated iteration utilizing the Next.js framework.",
-        "Developed and applied specific logic, while ensuring seamless transition of existing features to the updated platform.",
-        "Built UI refinement and CSS styling for the enhanced iteration of ERP ITS.",
-        "Acquired proficiency in Object-Oriented Programming (OOP) principles through React.js implementation.",
-        "Collaborated with the established backend infrastructure to effectively deploy new functionalities."
+        "Revamped UI and migrated legacy React frontend to Next.js and Tailwind CSS, shipping 5 ERP modules (3–5 submodules each).",
+        "Collaborated with backend teams to ensure seamless data flow and consistency between frontend and backend, utilizing SQL queries for data retrieval and manipulation."
       ]
     },
     {
@@ -179,13 +174,13 @@
     },
     {
       "institution": "Institut Teknologi Sepuluh Nopember (ITS)",
-      "degree": "Bachelor of Technology - BTech, Computer Science",
+      "degree": "Bachelor of Computer Science (Software Engineering)",
       "location": "Surabaya, Indonesia",
       "period": "Aug 2021 - Aug 2025",
       "description": [
-        "Maintained a GPA of 3.73/4.00.",
-        "Actively contributed as a Web Developer to events such as Schematics ITS, UKM EXPO, and ITS EXPO, enhancing skills in web development and project collaboration.",
-        "Engaged in research focused on Deep Learning, particularly in Computer Vision, deepening expertise in artificial intelligence and machine learning."
+        "Graduated Cum Laude with a GPA of 3.73/4.00.",
+        "Thesis: Application of GANs in Synthetic Data Generation for Acute Lymphoblastic Leukemia White Blood Cell Classification.",
+        "Actively contributed as a Web Developer to events such as Schematics ITS, UKM EXPO, and ITS EXPO, enhancing skills in web development and project collaboration."
       ]
     },
     {

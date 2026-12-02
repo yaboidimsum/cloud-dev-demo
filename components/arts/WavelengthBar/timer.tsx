@@ -84,18 +84,27 @@ function Counter({ paused }: { paused?: boolean }) {
 
   useEffect(() => {
     if (paused) return;
+    let id: ReturnType<typeof setInterval> | null = null;
 
-    const id = setInterval(() => {
-      setCount((c) => {
-        if (c === 0) {
-          return 60;
-        }
-        return c - 1;
-      });
-    }, 1000);
+    const start = () => {
+      if (id || document.hidden) return;
+      id = setInterval(() => {
+        setCount((c) => (c === 0 ? 60 : c - 1));
+      }, 1000);
+    };
+    const stop = () => {
+      if (id) {
+        clearInterval(id);
+        id = null;
+      }
+    };
+    const onVisibility = () => (document.hidden ? stop() : start());
+    document.addEventListener("visibilitychange", onVisibility);
+    start();
 
     return () => {
-      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisibility);
+      stop();
     };
   }, [paused]);
 

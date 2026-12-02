@@ -90,14 +90,6 @@ export class FireField {
     this.ctx = this.canvas.getContext("2d")!;
     this.stage.appendChild(this.canvas);
 
-    try {
-      this.fireSnd = new Audio("/vault/fire/fire.ogg");
-      this.fireSnd.loop = true;
-      this.fireSnd.volume = 0;
-      this.fizzSnd = new Audio("/vault/fire/fizz.ogg");
-      this.fizzSnd.volume = 0.18;
-    } catch {}
-
     this.off = document.createElement("canvas");
     this.off.width = N;
     this.off.height = N;
@@ -177,7 +169,19 @@ export class FireField {
     }
     this.pcell = { x: (px / this.box.size) * N, y: (py / this.box.size) * N };
   };
+  private ensureAudio() {
+    if (this.fireSnd || this.fizzSnd) return;
+    try {
+      this.fireSnd = new Audio("/vault/fire/fire.ogg");
+      this.fireSnd.loop = true;
+      this.fireSnd.volume = 0;
+      this.fizzSnd = new Audio("/vault/fire/fizz.ogg");
+      this.fizzSnd.volume = 0.18;
+    } catch {}
+  }
+
   private onEnter = () => {
+    this.ensureAudio();
     this.hovering = true;
   };
   private onCardLeave = () => {
@@ -188,6 +192,7 @@ export class FireField {
   private idx = (x: number, y: number) => y * N + x;
 
   private blowAll(ms: number) {
+    this.ensureAudio();
     for (let i = 0; i < N * N; i++) {
       const p = i * 4;
       if (this.grid[p + 3] > 127) {
