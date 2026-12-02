@@ -1,18 +1,408 @@
 ---
-title: "Challenge 67: Spacesheep"
-abstract: "An Apple Developer Academy game challenge — directing, designing, and programming Spacesheep"
+title: "SpaceSheep! An Accessible Co-op Game You Can Play With Your Hands or Your Head"
+abstract: "Abduct sheep as chaotic aliens: team up or face off, with a joystick or with your face"
 publishedOn: "2026-11-07T12:00:00-0400"
-src: "/portfolio/projects/spacesheep/cover.jpg"
+src: "/portfolio/projects/spacesheep/hero.webp"
 authorPict: "/kumo.png"
 authorName: "Dimas Prihady Setyawan"
-tags: ["game", "apple developer academy", "game design", "programming"]
+tags: ["game", "apple developer academy", "accessibility", "unity", "arkit"]
 category: "game"
+stack: ["Unity 6 (URP)", "ARKit face tracking", "Netcode for GameObjects", "Unity Relay", "Apple Core Haptics"]
 ---
 
-# My Role
+# 🛸 SpaceSheep!
 
-**Game Director & Designer** and **Programmer** for Spacesheep, built during Challenge 67 at the Apple Developer Academy.
+SpaceSheep! is a party game for iPhone and iPad. You play an alien beaming sheep up to your UFO before the timer runs out: alone, with friends, or against them. You can steer and grab with a joystick, or with your head and face.
 
-# Storytelling: Spacesheep
+<img
+  src="/portfolio/projects/spacesheep/hero.webp"
+  alt="A SpaceSheep! postcard: aliens, sheep and wolves on a farm field with emoji reactions, beside a Scan to Play QR code and a Download on the App Store badge"
+  width={1600}
+  height={900}
+/>
 
-The full story behind Spacesheep — gameplay, screenshots, and the team — will be added soon! ✨
+[Get SpaceSheep! on the App Store](https://apps.apple.com/app/spacesheep/id6827809974)
+
+# 📖 Storytelling: Why We Made It
+
+We are Team Solace, at the Apple Developer Academy. We love playing games, and we love watching people play them.
+
+At the Academy we learned about accessibility. In info sessions we met people with limited hand mobility, and learned that many games aren't made for them: most need two thumbs on glass the whole time.
+
+So we set ourselves one rule: **every core action must work with your hands or your head.** That rule shaped everything else: moving, picking up, throwing, even escaping a wolf.
+
+We built SpaceSheep! in Unity and changed it after every playtest.
+
+<img
+  src="/portfolio/projects/spacesheep/title.webp"
+  alt="SpaceSheep! title screen on an iPhone: the game's logo over a river and wheat field, with Tap anywhere to start"
+  width={1600}
+  height={783}
+/>
+
+# 🐑 The Game: How a Round Plays
+
+**The goal:** abduct sheep to the UFO and hit the quota before time runs out. Carry a sheep into the UFO's beam and it's gone.
+
+**Two ways to play together:** Co-op, where everyone hits the quota together, and Versus, Gold against Blue, where the team with the most sheep wins.
+
+**Classes:** the Psychic gathers sheep and hypnotizes them; the Engineer throws a lure that sheep walk to, and fixes things fast.
+
+**Rounds you choose:** Peaceful, Normal or Chaotic, plus Custom rules a player can tweak and save. An easy mode tells a calmer story for first-time players.
+
+**Two maps:** the Farm and the Prairie.
+
+**Playing nearby:** two to four devices on the same Wi-Fi, or on one iPhone's Personal Hotspot, play together with no internet needed. Online rooms with a code also exist, behind a setting.
+
+<div className="my-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/main-menu.webp"
+      alt="Main menu with Play, Tutorial, Settings and Credits buttons under the SpaceSheep! logo"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">🏠 The main menu</figcaption>
+  </figure>
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/solo-lobby.webp"
+      alt="Lobby with an alien in the middle, invite options on the left, and the difficulty, the Prairie map and a Start button on the right"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">🧑‍🚀 Picking a map and difficulty in the lobby</figcaption>
+  </figure>
+</div>
+
+<img
+  src="/portfolio/projects/spacesheep/sheep-herding.webp"
+  alt="An alien leading a flock of sheep across a field toward the UFO, with a 1 of 10 sheep counter and the timer at the top"
+  width={1600}
+  height={783}
+/>
+
+<div className="my-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/class-guide.webp"
+      alt="Pick Your Class screen showing three cards: Normal, Psychic and Engineer, each with its skill described"
+      width={1600}
+      height={900}
+    />
+    <figcaption className="text-sm text-muted-foreground">🧠 Choosing a class</figcaption>
+  </figure>
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/ufo-beam.webp"
+      alt="The UFO's beam lighting up a patch of farmland as an alien carries a sheep toward it, with the objective Herd 10 sheep at the top"
+      width={1600}
+      height={900}
+    />
+    <figcaption className="text-sm text-muted-foreground">🛸 Into the beam</figcaption>
+  </figure>
+</div>
+
+# 🌪️ Features: A Farm That Fights Back
+
+The farm never stays calm.
+
+**Animals:** a farm dog that chases you off its flock; wolves that grab an alien and hold on; bees that swarm whoever disturbs the hives.
+
+**Weather and hazards:** tornadoes that carry sheep away, lightning with a warning before it strikes, storms, rain, fog, wheat fires that leave scorched ground, and bridges that break and need repairing.
+
+**Chaos:** lightning can strike the UFO itself and scatter its parts; players must bring them back and fix it while the round carries on. Chaotic rounds stack hazards: a wolf raid inside a tornado, lightning through the funnel.
+
+Every event gets a ribbon banner across the top of the screen, so nobody misses what just happened.
+
+<div className="my-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/farm-dog.webp"
+      alt="A farm dog running at an alien near a group of sheep in the field"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">🐕 The farm dog guards its flock</figcaption>
+  </figure>
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/bees.webp"
+      alt="A bee swarm chasing an alien along the edge of the field under the UFO's light"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">🐝 Bees swarm whoever disturbs the hives</figcaption>
+  </figure>
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/tornado.webp"
+      alt="A tornado touching down by the river, with a banner reading UFO has moved to a new location"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">🌪️ A tornado carries sheep away</figcaption>
+  </figure>
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/wheat-fire.webp"
+      alt="Fire spreading through the wheat field below the UFO"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">🔥 Wheat fire leaves scorched ground</figcaption>
+  </figure>
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/ufo-struck.webp"
+      alt="A red banner reading Zapped! Lightning struck the UFO, over a dark field"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">⚡ Lightning strikes the UFO</figcaption>
+  </figure>
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/wolf-raid-tornado.webp"
+      alt="A banner reading Raid! Wolves are after the UFO's sheep, with a tornado spinning in the background"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">🐺 A wolf raid inside a tornado</figcaption>
+  </figure>
+</div>
+
+# ♿ Deep Dive: Accessibility, Grouped by Need
+
+Accessibility isn't a menu we added at the end; it's how the game is controlled.
+
+## Movement: Hands or Head
+
+- **Head tracking:** turn your head to steer, using the iPhone's TrueDepth camera.
+- **Face controls:** open your mouth to pick up, stick out your tongue to throw, raise your brows to put down.
+- **Breaking free from a wolf:** turn your head to three arrows, or make three faces; no button mashing required.
+- **Joystick:** fixed or floating, on the left or the right, in four sizes up to Extra Large.
+- **Hold to Toggle** and **Simple Controls** for players who can't hold a press.
+
+<div className="my-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/head-tracking.webp"
+      alt="Gameplay with head tracking on: a Calibrate button and a prompt to hold the screen in front of your face"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">🙂 Head tracking, ready to calibrate</figcaption>
+  </figure>
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/face-controls.webp"
+      alt="Play With Your Face guide: turn your head to move, raise eyebrows to put down, smile for magnet, open mouth to pick up, stick out tongue to throw"
+      width={1600}
+      height={900}
+    />
+    <figcaption className="text-sm text-muted-foreground">😮 Every action mapped to a face</figcaption>
+  </figure>
+</div>
+
+<img
+  src="/portfolio/projects/spacesheep/joystick-xl.webp"
+  alt="Gameplay with the Extra Large joystick filling the bottom left corner of the screen"
+  width={1600}
+  height={783}
+/>
+
+## Vision
+
+- **Increase Contrast**, for the game world and the menus.
+- **Player markers** in three sizes, with shapes as well as colours.
+- **Light and dark appearance.**
+
+<div className="my-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/contrast-off.webp"
+      alt="A round with Increase Contrast off: soft colours on the field and interface"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">Increase Contrast off</figcaption>
+  </figure>
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/contrast-on.webp"
+      alt="The same round with Increase Contrast on: sheep, buttons and counters drawn with stronger outlines"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">Increase Contrast on</figcaption>
+  </figure>
+</div>
+
+## Reading
+
+- **Readability fonts:** Atkinson Hyperlegible and OpenDyslexic, as well as the game's own font.
+- **Text size** from 100% to 200%, following the iPhone's Larger Text.
+- **13 languages**, including Bahasa Indonesia, Japanese, Korean and Simplified Chinese.
+- **VoiceOver** reads the menus and the round's events.
+
+<div className="my-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/font-game.webp"
+      alt="The game's interface in its own display font"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">The game's own font</figcaption>
+  </figure>
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/font-opendyslexic.webp"
+      alt="The same interface set in OpenDyslexic"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">OpenDyslexic</figcaption>
+  </figure>
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/text-100.webp"
+      alt="In-round interface with text at 100%"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">Text at 100%</figcaption>
+  </figure>
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/text-200.webp"
+      alt="The same interface with text at 200%: larger labels on the counter and buttons"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">Text at 200%</figcaption>
+  </figure>
+</div>
+
+<img
+  src="/portfolio/projects/spacesheep/japanese.webp"
+  alt="The lobby in Japanese, with the alien, class, map and Start button labelled in Japanese"
+  width={1600}
+  height={783}
+/>
+
+## Hearing
+
+- **Captions** for meaningful sounds, such as a dog barking or a wolf off screen.
+- **Audio direction cues** that show where a sound came from.
+
+<img
+  src="/portfolio/projects/spacesheep/captions.webp"
+  alt="A round with captions on: a Dog barking caption at the bottom and wolf howls written near the edge they came from"
+  width={1600}
+  height={783}
+/>
+
+## Motion and Comfort
+
+Reduce Motion, Screen Shake off, haptics on or off, and how long messages stay on screen.
+
+## First Launch
+
+Five questions set it all up before the first round: how you read, how you move, how the farm should look, whether you want to see sounds, and how much motion feels right. Everything can be changed later in Settings or the pause menu.
+
+<div className="my-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/onboarding-read.webp"
+      alt="Setup step 1 of 5, How do you like to read?, with choices for text size and letter style"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">📚 How do you like to read?</figcaption>
+  </figure>
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/onboarding-move.webp"
+      alt="Setup step 2 of 5, How do you want to move?, with Joystick or Head tracking, joystick side and walking style"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">🕹️ How do you want to move?</figcaption>
+  </figure>
+</div>
+
+# 🖼️ Gallery
+
+<div className="my-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/giant-tornado.webp"
+      alt="A giant tornado spinning across the field as a banner announces the UFO has moved"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">🌪️ A giant tornado as the UFO moves</figcaption>
+  </figure>
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/fog.webp"
+      alt="Fog over the field, with question marks where sheep are hidden"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">🌫️ Herding through the fog</figcaption>
+  </figure>
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/storm.webp"
+      alt="Rain and lightning over the field during a storm"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">⛈️ The storm rolls in</figcaption>
+  </figure>
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/dark.webp"
+      alt="The lobby in dark appearance"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">🌙 Dark appearance</figcaption>
+  </figure>
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/pause-accessibility.webp"
+      alt="The pause menu open mid-round on the Accessibility tab, with Hold to Toggle and colour and contrast settings"
+      width={1600}
+      height={783}
+    />
+    <figcaption className="text-sm text-muted-foreground">⚙️ Every setting, reachable mid-round</figcaption>
+  </figure>
+  <figure>
+    <img
+      src="/portfolio/projects/spacesheep/postcard.webp"
+      alt="A Greetings from SpaceSheep! postcard with the game's logo, an alien under the UFO, and a QR code to the TestFlight"
+      width={1600}
+      height={900}
+    />
+    <figcaption className="text-sm text-muted-foreground">💌 Greetings from SpaceSheep!</figcaption>
+  </figure>
+</div>
+
+# 👥 Team and Credits
+
+**Team Solace**
+
+- Dimas Prihady Setyawan: Accessibility Coder & Game Director
+- Muhammad Hisyam Kamil: Environment Artist & Creative Director
+- Muhammad Maulana Husein: Environment Design & Coder
+- Cyintia Aprilia Limmanto: Player & NPC's Coder
+- Hamidah Firoos: Character Designer & Artist
+- Bian Damara: UI Designer & Artist
+
+**Voices:** the sheep are the team's own recordings (Dimas, Hisyam, Husein and Kamilia Latifah); bees by Muhammad Afif; the mud drop sound by Gerry Andika Chandra.
+
+Emoji in the postcard images are [Twemoji](https://github.com/twitter/twemoji), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). iPhone frames from Apple Design Resources.
