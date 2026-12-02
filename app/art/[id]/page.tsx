@@ -7,6 +7,10 @@ interface PageProps {
   params: Promise<{ id: string }>;
 }
 
+// Only slugs generated at build time exist; anything else is a real 404 status,
+// not a 200 streamed past the loading skeleton.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return Object.keys(ART_ITEMS).map((id) => ({ id }));
 }

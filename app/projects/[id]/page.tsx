@@ -119,6 +119,10 @@ const options = {
   },
 };
 
+// Only slugs generated at build time exist; anything else is a real 404 status,
+// not a 200 streamed past the loading skeleton.
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   const posts = await getBlogPostList(route);
   return posts.map((post) => ({ id: post.slug }));
