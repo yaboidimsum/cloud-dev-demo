@@ -3,12 +3,13 @@ import type React from "react";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
-import Image from "next/image";
 import Link from "next/link";
 import rehypeHighlight from "rehype-highlight";
 import { getBlogPostList, loadBlogPost } from "@/app/helpers/file-helpers";
 import ClientContent from "@/components/client-content";
+import { CoverImage } from "@/components/cover-image";
 import CopyablePre from "@/components/copyable-pre";
+import { Figure, Gallery, MdxImage, MdxImg } from "@/components/mdx-figure";
 import ProjectDetailSkeleton from "@/components/skeleton/project-detail-skeleton";
 import ViewCount from "@/components/view-count";
 import ViewTracker from "@/components/view-tracker";
@@ -98,17 +99,11 @@ const components = {
   }: React.HTMLAttributes<HTMLDivElement> & { align?: string }) => (
     <div className={align === "justify" ? "text-start" : undefined} {...props} />
   ),
-  img: (props: React.ImgHTMLAttributes<HTMLImageElement>) => (
-    // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
-    <img
-      loading="lazy"
-      decoding="async"
-      className="my-3 rounded-md -outline-offset-1 outline-1 outline-black/10 dark:outline-white/10"
-      {...props}
-    />
-  ),
+  img: MdxImg,
   pre: CopyablePre,
-  Image,
+  Gallery,
+  Figure,
+  Image: MdxImage,
   Link,
 };
 
@@ -174,16 +169,7 @@ async function ProjectContent({ id }: { id: string }) {
   return (
     <>
       {frontmatter.src && (
-        <div className="relative -mx-4 h-44 overflow-hidden sm:mx-0 sm:h-56 sm:rounded-lg">
-          <Image
-            src={frontmatter.src}
-            alt=""
-            fill
-            priority
-            sizes="(min-width: 768px) 732px, 100vw"
-            className="object-cover -outline-offset-1 outline-1 outline-black/10 dark:outline-white/10"
-          />
-        </div>
+        <CoverImage src={frontmatter.src} className="-mx-4 sm:mx-0 sm:rounded-lg" />
       )}
 
       <div className="max-w-[41rem]">
