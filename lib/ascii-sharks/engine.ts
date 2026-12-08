@@ -104,13 +104,22 @@ export class OceanEngine {
     return this.still || this.reducedMotion.matches;
   }
 
+  private size = "";
+
   private resize() {
     const rect = this.canvas.getBoundingClientRect();
     if (rect.width < 1 || rect.height < 1) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Local patch: setting canvas.width wipes it (to black, with alpha: false), so skip
+    // resizes that change nothing and repaint at once after a real one. Otherwise the
+    // wiped canvas reaches the screen for a frame: a flicker on phones.
+    const size = `${rect.width}x${rect.height}@${dpr}`;
+    if (size === this.size) return;
+    this.size = size;
     this.renderer.resize(rect.width, rect.height, dpr);
     this.world.resize(rect.width, rect.height, this.renderer.cellWidth, this.renderer.cellHeight);
     if (this.frozen) this.drawStill();
+    else this.renderer.render(this.world, 0);
   }
 
   private schedule() {

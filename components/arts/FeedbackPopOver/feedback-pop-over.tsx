@@ -211,14 +211,14 @@ export default function FeedbackPopOver() {
                     <div className="flex w-full justify-between">
                       <button
                         type="button"
-                        className={`${FeedbackPopOverStyle.closeButton} ease w-fit transform cursor-pointer px-2 duration-150 active:scale-95`}
+                        className={`${FeedbackPopOverStyle.closeButton} ease w-fit transform cursor-pointer px-2 duration-150 active:scale-[0.96]`}
                         onClick={() => setOpen(false)}
                       >
                         <span className="text-zinc-600">Close</span>
                       </button>
                       <button
                         type="submit"
-                        className={`${FeedbackPopOverStyle.submitButton} ease w-fit transform cursor-pointer px-2 duration-150 active:scale-95`}
+                        className={`${FeedbackPopOverStyle.submitButton} ease w-fit transform cursor-pointer px-2 duration-150 active:scale-[0.96]`}
                       >
                         {/* We already built this one in the animate presence part */}
                         <AnimatePresence mode="popLayout" initial={false}>

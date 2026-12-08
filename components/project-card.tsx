@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { format } from "date-fns";
 import { Eye } from "lucide-react";
-import { useViewCounter } from "@/hooks/useViewCounter";
+import ViewCount from "@/components/view-count";
 
 interface ProjectCardProps {
   slug: string;
@@ -28,7 +28,6 @@ export default function ProjectCard({
 }: ProjectCardProps) {
   const href = `/${route}/${slug}`;
   const viewType = route === "blogs" ? "blog" : "project";
-  const { views } = useViewCounter(slug, viewType);
   const [isLoaded, setIsLoaded] = useState(false);
   const imgRef = useRef<HTMLImageElement | null>(null);
 
@@ -80,16 +79,10 @@ export default function ProjectCard({
                 >
                   {humanizedDate}
                 </time>
-                <div className="flex items-center justify-end gap-1 text-xs font-medium tabular-nums text-muted-foreground">
+                <div className="flex items-center justify-end gap-1 text-xs font-medium text-muted-foreground">
                   <Eye size={12} aria-hidden="true" className="shrink-0" />
-                  <span className="inline-grid justify-items-end">
-                    <span className="invisible [grid-area:1/1]" aria-hidden="true">
-                      0000
-                    </span>
-                    <span className="[grid-area:1/1]">
-                      {views !== null ? views : "…"}
-                    </span>
-                  </span>
+                  <span className="sr-only">Views:</span>
+                  <ViewCount slug={slug} type={viewType} />
                 </div>
               </div>
 

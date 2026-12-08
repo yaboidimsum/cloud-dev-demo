@@ -4,7 +4,7 @@ import React from "react";
 import { format } from "date-fns";
 import Image from "next/image";
 import { Eye } from "lucide-react";
-import { useViewCounter } from "@/hooks/useViewCounter";
+import ViewCount from "@/components/view-count";
 
 interface BlogHeaderProps {
   title: string;
@@ -23,8 +23,11 @@ function BlogHeader({
   slug,
   type,
 }: BlogHeaderProps) {
-  const humanizedDate = format(new Date(publishedOn), "MMMM do, yyyy");
-  const { views } = useViewCounter(slug, type);
+  // A bad date in frontmatter must not take the whole post down (format throws on Invalid Date).
+  const parsedDate = new Date(publishedOn);
+  const humanizedDate = isNaN(parsedDate.getTime())
+    ? null
+    : format(parsedDate, "MMMM do, yyyy");
 
   return (
     <header>
@@ -48,30 +51,22 @@ function BlogHeader({
               <p className="text-lg font-semibold text-zinc-800 dark:text-zinc-50">
                 Kumo
               </p>
-              <time
-                className="text-sm font-medium text-muted-foreground"
-                dateTime={publishedOn}
-              >
-                {humanizedDate}
-              </time>
+              {humanizedDate && (
+                <time
+                  className="text-sm font-medium text-muted-foreground"
+                  dateTime={publishedOn}
+                >
+                  {humanizedDate}
+                </time>
+              )}
             </div>
           </div>
           <div className="flex flex-col gap-4">
             <hr className="border-0 border-t-[var(--border-hairline)] border-zinc-200 dark:border-zinc-800" />
             <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-              <div className="flex items-center gap-2 tabular-nums">
-                <Eye size={16} aria-hidden="true" />
-                <span className="inline-flex items-baseline gap-1">
-                  <span className="inline-grid justify-items-end">
-                    <span className="invisible [grid-area:1/1]" aria-hidden="true">
-                      0000
-                    </span>
-                    <span className="[grid-area:1/1]">
-                      {views !== null ? views : "…"}
-                    </span>
-                  </span>
-                  <span>Views</span>
-                </span>
+              <div className="flex items-center gap-2">
+                <Eye size={16} aria-hidden="true" className="shrink-0" />
+                <ViewCount slug={slug} type={type} withLabel />
               </div>
             </div>
             <hr className="border-0 border-t-[var(--border-hairline)] border-zinc-200 dark:border-zinc-800" />

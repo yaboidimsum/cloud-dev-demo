@@ -242,7 +242,7 @@ export default function DynamicIsland() {
           {["idle", "music", "battery", "call", "call2"].map((v) => (
             <button
               type="button"
-              className="h-10 min-w-0 flex-1 max-w-16 cursor-pointer rounded-full bg-white px-2 py-1.5 text-sm font-medium capitalize text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300/50 transition-[background-color,transform] duration-150 ease-out hover:bg-gray-50 active:scale-95"
+              className="h-10 min-w-0 flex-1 max-w-16 cursor-pointer rounded-full bg-white px-2 py-1.5 text-sm font-medium capitalize text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300/50 transition-[background-color,transform] duration-150 ease-out hover:bg-gray-50 active:scale-[0.96]"
               onClick={() => {
                 // Set the variant key to be 'oldView-newView'
                 setVariantKey(`${view}-${v}`);

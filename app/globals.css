@@ -241,6 +241,9 @@
   }
   h1, h2, h3, h4, h5, h6 {
     text-wrap: balance;
+    /* A long single word (a product name, a URL) breaks instead of running off a narrow
+       or zoomed screen; only when it has to. */
+    overflow-wrap: break-word;
   }
   h1 {
     letter-spacing: -0.015em;

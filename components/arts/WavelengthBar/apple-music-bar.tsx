@@ -126,7 +126,7 @@ export default function AppleMusicBar() {
         <button
           type="button"
           aria-label="Previous track"
-          className="relative flex h-9 w-9 cursor-pointer items-center justify-center text-white/70 transition-colors duration-150 hover:text-white active:scale-95 before:absolute before:-inset-1"
+          className="relative flex h-9 w-9 cursor-pointer items-center justify-center text-white/70 transition-colors duration-150 hover:text-white active:scale-[0.96] before:absolute before:-inset-1"
         >
           <PrevIcon className="h-4 w-4" />
         </button>
@@ -135,7 +135,7 @@ export default function AppleMusicBar() {
           type="button"
           aria-label={isPlaying ? "Pause" : "Play"}
           onClick={() => setIsPlaying((p) => !p)}
-          className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition-[background-color,transform] duration-150 hover:bg-white/20 active:scale-95 before:absolute before:-inset-0.5"
+          className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition-[background-color,transform] duration-150 hover:bg-white/20 active:scale-[0.96] before:absolute before:-inset-0.5"
         >
           {isPlaying ? (
             <PauseIcon className="h-4 w-4" />
@@ -147,7 +147,7 @@ export default function AppleMusicBar() {
         <button
           type="button"
           aria-label="Next track"
-          className="relative flex h-9 w-9 cursor-pointer items-center justify-center text-white/70 transition-colors duration-150 hover:text-white active:scale-95 before:absolute before:-inset-1"
+          className="relative flex h-9 w-9 cursor-pointer items-center justify-center text-white/70 transition-colors duration-150 hover:text-white active:scale-[0.96] before:absolute before:-inset-1"
         >
           <NextIcon className="h-4 w-4" />
         </button>

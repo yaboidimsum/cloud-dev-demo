@@ -107,14 +107,14 @@ export default function DynamicIslandCall() {
             <button
               type="button"
               aria-label="Decline call"
-              className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-red-500 transition-transform duration-150 ease-out active:scale-95"
+              className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-red-500 transition-transform duration-150 ease-out active:scale-[0.96]"
             >
               <PhoneSVG className="h-5 w-5 rotate-[135deg]" />
             </button>
             <button
               type="button"
               aria-label="Answer call"
-              className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-green-500 transition-transform duration-150 ease-out active:scale-95"
+              className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-green-500 transition-transform duration-150 ease-out active:scale-[0.96]"
             >
               <motion.div
                 animate={{
