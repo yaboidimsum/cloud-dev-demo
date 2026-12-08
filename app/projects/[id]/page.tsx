@@ -163,7 +163,7 @@ async function ProjectContent({ id }: { id: string }) {
       </time>,
     ],
     ["Reading time", `${readingMinutes(content)} min`],
-    ["Views", <ViewCount key="views" slug={id} />],
+    ["Views", <ViewCount key="views" slug={id} align="start" />],
   ];
 
   return (

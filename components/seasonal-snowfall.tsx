@@ -183,16 +183,23 @@ function SnowfallCanvas() {
       }
     };
 
+    let size = "";
     const resize = () => {
       container.style.width = `${document.documentElement.clientWidth}px`;
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // A phone fires resize whenever its URL bar shows or hides. Setting canvas.width wipes
+      // the canvas, so only touch it when the size really changed, then repaint at once.
+      const next = `${rect.width}x${rect.height}@${dpr}`;
+      if (next === size) return;
+      size = next;
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       syncLedge();
+      drawFrame(0);
     };
 
     const drawFrame = (dt: number) => {
@@ -355,8 +362,9 @@ function SnowfallCanvas() {
 
     const io = new IntersectionObserver((entries) => {
       inView = entries[0]?.isIntersecting ?? true;
-      if (!inView) cancelAnimationFrame(raf);
-      else if (!hidden && !reduced) {
+      // Cancel first: this fires once on mount while the loop is already running.
+      cancelAnimationFrame(raf);
+      if (inView && !hidden && !reduced) {
         lastTime = performance.now();
         raf = requestAnimationFrame(tick);
       }

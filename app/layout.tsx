@@ -80,9 +80,13 @@ export default function RootLayout({
     >
       <head>
         <meta name="color-scheme" content="light dark" />
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="antialiased">
+        {/* Theme init lives in <body>, not <head>: Netlify injects "\n<!-- hosted on Netlify -->\n"
+            into <head>, and React 19 can't hydrate an inline <script> past that whitespace text node
+            (error #418, then the whole page re-renders on the client). As the first thing in <body>
+            it still runs before anything paints. */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-zinc-900 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-zinc-50 dark:focus:bg-zinc-100 dark:focus:text-zinc-950"
@@ -97,7 +101,7 @@ export default function RootLayout({
             <BottomNavDock />
             <main
               id="main-content"
-              className="flex-1 overflow-auto p-4 pt-0 peer-data-dock:pb-28 md:p-6 md:peer-data-dock:pb-28 lg:overflow-visible lg:p-8 lg:peer-data-dock:pb-28"
+              className="flex-1 overflow-auto p-4 pt-0 peer-data-dock:pb-[calc(7rem+env(safe-area-inset-bottom,0px))] md:p-6 md:peer-data-dock:pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:overflow-visible lg:p-8 lg:peer-data-dock:pb-[calc(7rem+env(safe-area-inset-bottom,0px))]"
             >
               <div className="mx-auto w-full max-w-[732px] px-4">
                 {children}

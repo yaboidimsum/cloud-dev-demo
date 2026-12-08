@@ -30,7 +30,9 @@ function useDarkTheme() {
   return dark;
 }
 
-// Fixed behind the page content (its parent isolates the stacking context). The blend drops the
+// Fixed behind the page content (its parent isolates the stacking context). Sized to the large
+// viewport (lvh), which stays put while a phone's URL bar shows and hides; dvh would resize, and
+// so wipe, the canvas on every scroll. The blend drops the
 // renderer's own stage colour, so only the glyphs tint the page: multiply on paper, screen on black.
 export function AsciiOcean() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -75,7 +77,7 @@ export function AsciiOcean() {
       ref={canvasRef}
       data-ascii-ocean=""
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-10 h-dvh w-full select-none font-mono"
+      className="pointer-events-none fixed top-0 left-0 -z-10 h-lvh w-full select-none font-mono"
       style={{
         opacity: OCEAN.opacity,
         filter: OCEAN.blur ? `blur(${OCEAN.blur}px)` : undefined,

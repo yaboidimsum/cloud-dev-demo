@@ -154,10 +154,13 @@ export default function DynamicWaitingList() {
                       </label>
                       <input
                         type="email"
+                        autoComplete="email"
+                        autoCapitalize="none"
+                        spellCheck={false}
                         id="user-email"
                         name="user-email"
                         placeholder="you@company.com"
-                        className="flex-1 border-none bg-transparent  text-zinc-800 placeholder-zinc-400 focus:outline-none"
+                        className="flex-1 border-none bg-transparent text-base  text-zinc-800 placeholder-zinc-400 focus:outline-none"
                       />
                     </motion.div>
 
@@ -177,11 +180,14 @@ export default function DynamicWaitingList() {
                       </label>
                       <input
                         type="email"
+                        autoComplete="email"
+                        autoCapitalize="none"
+                        spellCheck={false}
                         id="company-email"
                         name="company-email"
                         defaultValue="awan@streamlitfy"
                         readOnly
-                        className="flex-1 border-none bg-transparent font-medium  text-zinc-900 focus:outline-none"
+                        className="flex-1 border-none bg-transparent text-base font-medium  text-zinc-900 focus:outline-none"
                       />
                     </motion.div>
 
@@ -205,7 +211,7 @@ export default function DynamicWaitingList() {
                         name="subject"
                         defaultValue="Add me to the Streamlitfy waitlist!"
                         readOnly
-                        className="flex-1 border-none bg-transparent font-medium  text-zinc-900 focus:outline-none"
+                        className="flex-1 border-none bg-transparent text-base font-medium  text-zinc-900 focus:outline-none"
                       />
                     </motion.div>
 
@@ -222,7 +228,7 @@ export default function DynamicWaitingList() {
                         className={`ease relative flex
                         h-10 w-fit transform
                         cursor-pointer items-center justify-center
-                        overflow-hidden rounded-md border border-[rgba(255,255,255,0.08)] px-2 text-sm font-semibold duration-150 active:scale-95`}
+                        overflow-hidden rounded-md border border-[rgba(255,255,255,0.08)] px-2 text-sm font-semibold duration-150 active:scale-[0.96]`}
                         onClick={() => setOpen(false)}
                       >
                         <span className="text-zinc-400">Close</span>
@@ -237,7 +243,7 @@ export default function DynamicWaitingList() {
                         from-[#1994ff] to-[#157cff] 
                     text-sm font-semibold text-white
                         shadow-[inset_0_0_1px_1px_rgba(255,255,255,0.08),0_1px_1.5px_0_rgba(0,0,0,0.32),0_0_0_0.5px_#1a94ff]
-                        duration-150 active:scale-95
+                        duration-150 active:scale-[0.96]
   `}
                       >
                         <AnimatePresence mode="popLayout" initial={false}>

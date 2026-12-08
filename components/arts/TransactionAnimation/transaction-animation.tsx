@@ -85,7 +85,7 @@ export default function MergeCards() {
                 className="relative"
                 initial={{ y: 0, opacity: 1 }}
                 exit={{ y: 60, opacity: 0 }}
-                transition={{ duration: 0.45, ease: "easeIn" }}
+                transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
               >
                 <ArrowDown className="h-6 w-6 text-blue-500" />
               </motion.div>
