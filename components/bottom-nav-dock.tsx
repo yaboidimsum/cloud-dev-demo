@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Bookmark, Home, LayoutGrid, Moon, Palette, Sun } from "lucide-react";
+import { Bookmark, Fish, FishOff, Home, LayoutGrid, Moon, Palette, Sun } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { setEffectsOn, useEffectsOn } from "@/components/background-effects";
 import { useTheme } from "@/context/theme-context";
 
 const NAV_ITEMS = [
@@ -34,6 +35,7 @@ export default function BottomNavDock() {
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
   const [tipsHidden, setTipsHidden] = useState(false);
+  const effectsOn = useEffectsOn();
 
   if (pathname === "/card") return null;
 
@@ -89,6 +91,22 @@ export default function BottomNavDock() {
         >
           <ThemeIcon className="h-[18px] w-[18px]" aria-hidden="true" />
           <Tooltip>{nextTheme === "dark" ? "Dark mode" : "Light mode"}</Tooltip>
+        </button>
+
+        {/* The sharks and the December snow. The icon shows the current state. */}
+        <button
+          type="button"
+          onClick={() => setEffectsOn(!effectsOn)}
+          aria-pressed={effectsOn}
+          aria-label="Background effects"
+          className={`${itemClass} cursor-pointer`}
+        >
+          {effectsOn ? (
+            <Fish className="h-[18px] w-[18px]" aria-hidden="true" />
+          ) : (
+            <FishOff className="h-[18px] w-[18px]" aria-hidden="true" />
+          )}
+          <Tooltip>{effectsOn ? "Turn off effects" : "Turn on effects"}</Tooltip>
         </button>
       </nav>
     </div>

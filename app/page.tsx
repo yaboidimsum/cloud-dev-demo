@@ -5,6 +5,7 @@ import type React from "react";
 import AvailabilityIndicator from "@/components/availability-indicator";
 import ExperienceTimeline from "@/components/experience-timeline";
 import HomeContributions from "@/components/home-contributions";
+import SeasonalSnowfall from "@/components/seasonal-snowfall";
 import { getBlogPostList } from "@/app/helpers/file-helpers";
 import experienceData from "@/data/experience.json";
 
@@ -68,7 +69,9 @@ export default async function Home() {
     .slice(0, 4);
 
   return (
-    <div className="pt-10 pb-16">
+    <div className="relative pt-10 pb-16">
+      <SeasonalSnowfall />
+      <div className="relative z-10">
       <header className="mb-10">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -238,6 +241,7 @@ export default async function Home() {
         <SectionHeading id="activity-heading">GitHub activity</SectionHeading>
         <HomeContributions />
       </section>
+      </div>
     </div>
   );
 }

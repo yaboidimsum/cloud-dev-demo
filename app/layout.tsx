@@ -5,6 +5,7 @@ import "./globals.css";
 import BottomNavDock from "@/components/bottom-nav-dock";
 import { ThemeProvider } from "@/context/theme-context";
 import MotionProvider from "@/components/motion-provider";
+import { AsciiOcean } from "@/components/ascii-ocean/ascii-ocean";
 
 const inter = localFont({
   src: "./fonts/InterVariable-latin.woff2",
@@ -90,7 +91,9 @@ export default function RootLayout({
         </a>
         <ThemeProvider>
           <MotionProvider>
-          <div className="flex min-h-dvh bg-background text-foreground">
+          {/* isolate: the ocean canvas (-z-10) paints over this background but under the page. */}
+          <div className="isolate flex min-h-dvh bg-background text-foreground">
+            <AsciiOcean />
             <BottomNavDock />
             <main
               id="main-content"
