@@ -4,7 +4,13 @@ import { useState } from "react";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import Link from "next/link";
 
-type ResourceCategory = "all" | "learn" | "use" | "ui" | "interesting-design";
+type ResourceCategory =
+  | "all"
+  | "learn"
+  | "use"
+  | "ui"
+  | "interesting-design"
+  | "portfolio";
 
 const CATEGORIES: readonly ResourceCategory[] = [
   "all",
@@ -12,6 +18,7 @@ const CATEGORIES: readonly ResourceCategory[] = [
   "use",
   "ui",
   "interesting-design",
+  "portfolio",
 ];
 
 const getCategoryLabel = (cat: ResourceCategory) => {
@@ -26,6 +33,8 @@ const getCategoryLabel = (cat: ResourceCategory) => {
       return "Libraries";
     case "interesting-design":
       return "Studios";
+    case "portfolio":
+      return "Portfolios";
   }
 };
 
@@ -93,7 +102,7 @@ const RESOURCES: Resource[] = [
     description:
       "Devanuj Nath's portfolio showcase of sharp logos, brand identity, and clean visual design systems.",
     url: "https://www.devanujnath.com/",
-    category: "learn",
+    category: "portfolio",
     tags: ["Brand-Design", "Aesthetics", "Inspiration"],
   },
   {
@@ -289,6 +298,46 @@ const RESOURCES: Resource[] = [
     category: "interesting-design",
     tags: ["Studio", "UI/UX", "Illustration"],
   },
+  {
+    title: "Greg Skriloff",
+    description:
+      "A plain, personal homepage from a developer who likes baking bread and building software.",
+    url: "https://gregskril.com",
+    category: "portfolio",
+    tags: ["Developer", "Personal", "Minimal"],
+  },
+  {
+    title: "Long Wang",
+    description:
+      "An AI-native product designer's CV site, with shipped work from Alibaba and SeedeAI.",
+    url: "https://cv.rocorgi.wang",
+    category: "portfolio",
+    tags: ["Product-Design", "AI", "CV"],
+  },
+  {
+    title: "Sofiia Matsiutsia",
+    description:
+      "A London-based product designer's case studies, creative experiments, talks, and events.",
+    url: "https://www.matsiutsia.com",
+    category: "portfolio",
+    tags: ["Product-Design", "Case-Studies", "Experiments"],
+  },
+  {
+    title: "Rinat Seif",
+    description:
+      "A brand art director's type, illustration systems, and campaigns, laid out as a marking sheet.",
+    url: "https://seifrinat.com",
+    category: "portfolio",
+    tags: ["Art-Direction", "Type", "Illustration"],
+  },
+  {
+    title: "Nithin Aruswamy",
+    description:
+      "A short, typographic personal page from a builder working on dynamic pricing and AI agents.",
+    url: "https://nithinaruswamy.com",
+    category: "portfolio",
+    tags: ["Developer", "Personal", "Typography"],
+  },
 ];
 
 function formatHost(url: string) {
@@ -304,6 +353,7 @@ const GROUP_ORDER: Exclude<ResourceCategory, "all">[] = [
   "use",
   "ui",
   "interesting-design",
+  "portfolio",
 ];
 
 function Favicon({ res }: { res: Resource }) {
