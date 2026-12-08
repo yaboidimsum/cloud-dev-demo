@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type CSSProperties,
   type MouseEvent,
   type ReactNode,
 } from "react";
@@ -28,6 +29,12 @@ const CHANGED_MIND_PX = 10;
 const STILL_MS = 90;
 
 const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
+
+// Edge slices, back to front, kept just inside the faces so they never z-fight them.
+const SLICES = Array.from({ length: 7 }, (_, i) => {
+  const z = (i / 6 - 0.5) * 0.92;
+  return { z, l: 0.9 - 0.1 * (1 - Math.abs(z) * 2) };
+});
 
 type Turn = { velocity?: number; instant?: boolean };
 
@@ -173,6 +180,14 @@ export function FlipCardBody({
       >
         <motion.div className={styles.shadow} style={{ scaleX: shadowScale }} />
         <motion.div className={styles.body} style={{ rotateY: rotation }}>
+          {SLICES.map(({ z, l }) => (
+            <div
+              key={z}
+              aria-hidden="true"
+              className={styles.slice}
+              style={{ "--z": z, "--l": l } as CSSProperties}
+            />
+          ))}
           <div className={styles.face} aria-hidden={side !== "front"}>
             {front}
             <motion.div className={styles.sheen} style={{ opacity: sheen, x: sheenShift }} />

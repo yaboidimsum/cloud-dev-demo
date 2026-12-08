@@ -13,7 +13,7 @@ export default function BlogDetailSkeleton() {
       </Link>
 
       {/* Cover image skeleton */}
-      <div className="mb-8 h-[400px] w-full motion-safe:animate-pulse rounded-lg bg-zinc-200 dark:bg-zinc-900" />
+      <div className="mb-8 h-72 w-full motion-safe:animate-pulse rounded-lg sm:h-96 bg-zinc-200 dark:bg-zinc-900" />
 
       {/* Blog header skeleton */}
       <div className="mb-8">

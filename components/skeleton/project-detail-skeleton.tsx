@@ -4,7 +4,7 @@ const block = "motion-safe:animate-pulse rounded bg-muted";
 export default function ProjectDetailSkeleton() {
   return (
     <div aria-hidden="true">
-      <div className="-mx-4 h-44 bg-muted motion-safe:animate-pulse sm:mx-0 sm:h-56 sm:rounded-lg" />
+      <div className="-mx-4 h-72 bg-muted motion-safe:animate-pulse sm:mx-0 sm:h-96 sm:rounded-lg" />
       <div className="max-w-[41rem]">
         <div className="mt-4 flex min-h-11 items-center">
           <div className={`h-4 w-32 ${block}`} />

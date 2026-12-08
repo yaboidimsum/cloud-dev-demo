@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import type React from "react";
 import { Suspense } from "react";
 import { MDXRemote } from "next-mdx-remote/rsc";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { getBlogPostList, loadBlogPost } from "@/app/helpers/file-helpers";
 import BlogHeader from "@/components/blog-header";
 import ClientContent from "@/components/client-content";
+import { CoverImage } from "@/components/cover-image";
 import CopyablePre from "@/components/copyable-pre";
+import { Figure, Gallery, MdxImage, MdxImg } from "@/components/mdx-figure";
 import BlogDetailSkeleton from "@/components/skeleton/blog-detail-skeleton";
 import ClientContentSkeleton from "@/components/skeleton/client-content-skeleton";
 import ViewTracker from "@/components/view-tracker";
@@ -50,17 +51,11 @@ const components = {
       {...props}
     />
   ),
-  img: (props: React.ImgHTMLAttributes<HTMLImageElement>) => (
-    // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
-    <img
-      loading="lazy"
-      decoding="async"
-      className="rounded-lg -outline-offset-1 outline-1 outline-black/10 dark:outline-white/10"
-      {...props}
-    />
-  ),
+  img: MdxImg,
   pre: CopyablePre,
-  Image,
+  Gallery,
+  Figure,
+  Image: MdxImage,
   Link,
 };
 
@@ -109,16 +104,7 @@ async function AppleDevContent({ id }: { id: string }) {
     <Suspense fallback={<ClientContentSkeleton />}>
       <ClientContent headings={headings}>
         {frontmatter.src && (
-          <div className="relative mb-8 aspect-video w-full overflow-hidden rounded-lg">
-            <Image
-              src={frontmatter.src}
-              alt={frontmatter.title}
-              fill
-              sizes="(min-width: 768px) 732px, 100vw"
-              className="object-cover -outline-offset-1 outline-1 outline-black/10 dark:outline-white/10"
-              priority
-            />
-          </div>
+          <CoverImage src={frontmatter.src} className="mb-8 rounded-lg" />
         )}
 
         <BlogHeader

@@ -8,16 +8,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// ?side=front|back, ?size=business (90 × 55 mm, default) | id1 (the NFC card).
+// ?side=front|back, ?size=business (90 × 55 mm, default) | id1 (the NFC card),
+// ?title= overrides the role for a print run (e.g. Product Researcher).
 export default async function DinaCardPrint({
   searchParams,
 }: {
-  searchParams: Promise<{ side?: string; size?: string }>;
+  searchParams: Promise<{ side?: string; size?: string; title?: string }>;
 }) {
-  const { side, size } = await searchParams;
+  const { side, size, title } = await searchParams;
   return (
     <PrintSheet
-      contact={dina}
+      contact={title ? { ...dina, title } : dina}
       portrait={<DinaPortrait className="block size-full" />}
       side={side}
       size={printSize(size)}
