@@ -7,6 +7,7 @@ import ArtViewportGate from "@/components/art-viewport-gate";
 import { FIRE_FIELD_PROMPT } from "@/data/art-prompts";
 
 const FireField = dynamic(() => import("@/components/arts/FireField/fire-field"));
+const IsoTapCard = dynamic(() => import("@/components/arts/IsoTapCard/iso-tap-card"));
 const ClipPathButton = dynamic(
   () => import("@/components/arts/ClipPathButton/clip-path-button")
 );
@@ -67,6 +68,17 @@ export default function Arts() {
       </header>
 
       <div className="grid grid-cols-1 gap-y-6">
+        <ArtCard
+          id="iso-tap-card"
+          publishedOn="2026-12-08T12:00:00+0700"
+          title="Isometric NFC Tap"
+          src={
+            <ArtViewportGate>
+              <IsoTapCard />
+            </ArtViewportGate>
+          }
+          tags={["svg", "isometric", "motion-blur"]}
+        />
         <ArtCard
           id="minecraft-fire"
           publishedOn="2026-08-01T12:00:00-0400"

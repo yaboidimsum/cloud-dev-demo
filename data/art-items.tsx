@@ -18,6 +18,7 @@ const LazyTrashAnimation = dynamic(() => import("@/components/arts/TrashAnimatio
 const LazyVaulDrawer = dynamic(() => import("@/components/arts/VaulDrawer/vaul-drawer"));
 const LazyDynamicIsland = dynamic(() => import("@/components/arts/WavelengthBar/dynamic-island"));
 const LazyFireField = dynamic(() => import("@/components/arts/FireField/fire-field"));
+const LazyIsoTapCard = dynamic(() => import("@/components/arts/IsoTapCard/iso-tap-card"));
 const LazyNavSearchBar = dynamic(() => import("@/components/arts/NavSearchBar/nav-search-bar"));
 
 interface ArtItem {
@@ -29,6 +30,35 @@ interface ArtItem {
 }
 
 const ART_ITEMS: Record<string, ArtItem> = {
+  "iso-tap-card": {
+    title: "Isometric NFC Tap",
+    component: <LazyIsoTapCard />,
+    tags: ["svg", "isometric", "motion-blur"],
+    publishedOn: "2026-12-08",
+    explanation: (
+      <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-3">
+          <p className="text-pretty text-zinc-800 dark:text-zinc-200">
+            My NFC business card hops onto a phone, flips to its QR side mid-air, and the phone
+            sends out tap waves before the card hops home. Every frame, the card&apos;s 3D pose is
+            re-projected into flat SVG paths, so the outline stays the same weight while it flips.
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-3">
+          <h3 className="font-semibold text-zinc-900 dark:text-zinc-50 text-sm">
+            How it works:
+          </h3>
+          <ul className="list-disc list-inside space-y-1 text-sm text-zinc-600 dark:text-zinc-400">
+            <li>2:1 dimetric projection: P(x, y, z) = origin + x·ex + y·ey − (0, z).</li>
+            <li>Each hop is a 300ms ballistic arc with half a turn, then a 140ms rebound.</li>
+            <li>Motion blur re-draws the card at sub-frame times and adds the copies with plus-lighter, only while it moves faster than 0.5px a frame.</li>
+            <li>No animation library: one requestAnimationFrame loop that pauses off-screen and holds a still pose under reduced motion.</li>
+          </ul>
+        </div>
+      </div>
+    ),
+  },
   "minecraft-fire": {
     title: "Minecraft Fire Canvas",
     component: <LazyFireField />,
