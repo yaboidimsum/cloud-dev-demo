@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import styles from "./press-cards.module.css";
 
 const PRESS = [
@@ -83,7 +84,13 @@ export default function PressCards({ className = "" }: { className?: string }) {
   return (
     <section aria-labelledby="press-heading" className={`@container ${className}`}>
       <h2 id="press-heading" className="mb-3 text-sm text-muted-foreground">
-        Awan&apos;s Spotlight with Apple Team and Indonesian Media
+        Awan&apos;s Spotlight with Apple Team and Indonesian Media for{" "}
+        <Link
+          href="/projects/spacesheep"
+          className="text-foreground underline decoration-foreground/30 underline-offset-4 transition-[text-decoration-color] duration-150 ease-out hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          SpaceSheep!
+        </Link>
       </h2>
       {/* Two across only when the column fits them: /card's link column is narrower than the viewport suggests. */}
       <div className="grid gap-4 @md:grid-cols-2">
