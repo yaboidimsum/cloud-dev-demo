@@ -5,6 +5,7 @@ import type React from "react";
 import AvailabilityIndicator from "@/components/availability-indicator";
 import ExperienceTimeline from "@/components/experience-timeline";
 import HomeContributions from "@/components/home-contributions";
+import PressCards from "@/components/press-cards";
 import SeasonalSnowfall from "@/components/seasonal-snowfall";
 import { getBlogPostList } from "@/app/helpers/file-helpers";
 import experienceData from "@/data/experience.json";
@@ -116,6 +117,8 @@ export default async function Home() {
           Academy. Before that I built design systems and web products in React
           at Avalon AI.
         </p>
+
+        <PressCards className="mt-6" />
 
         <a
           href={`mailto:${EMAIL}`}
