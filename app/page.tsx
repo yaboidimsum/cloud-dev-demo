@@ -89,7 +89,7 @@ export default async function Home() {
               <h1 className="text-xl font-medium text-foreground">Awan</h1>
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
-              iOS &amp; Design Engineer · Surabaya
+              iOS &amp; Design Engineer · Jakarta
             </p>
           </div>
 
