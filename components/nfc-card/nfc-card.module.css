@@ -26,6 +26,8 @@
   position: relative;
   aspect-ratio: 856 / 540;
   transform-style: preserve-3d;
+  /* A real ID-1 card is 0.76mm thick (0.9% of its width). A touch more reads better on screen. */
+  --depth: 1.2cqw;
 }
 
 /* 3.7cqw is the ISO ID-1 corner radius (3.18mm on an 85.6mm card). */
@@ -39,10 +41,25 @@
   overflow: hidden;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  /* WebKit only hides a face's composited children (the echo's clip-path layers, its canvas,
+     the arcs) when the face has its own 3D transform. Without it the front shows through the
+     back, mirrored. */
+  transform: translateZ(calc(var(--depth) / 2));
 }
 
 .back {
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) translateZ(calc(var(--depth) / 2));
+}
+
+/* The card's edge: card-shaped slices stacked through its thickness. They hide behind the faces
+   head-on and show as a rounded rim while it turns. Darker toward the core, like a lit edge. */
+.slice {
+  position: absolute;
+  inset: 0;
+  border-radius: 3.7cqw;
+  transform: translateZ(calc(var(--depth) * var(--z)));
+  background: oklch(var(--l) 0 0);
+  pointer-events: none;
 }
 
 .shadow {
