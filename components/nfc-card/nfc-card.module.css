@@ -129,3 +129,30 @@
     opacity: 1;
   }
 }
+
+/* Tap echo saved face: the check draws itself once the ring reaches it ([data-hit]). */
+.savedCheck {
+  scale: 0.92;
+  transition: scale 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.savedCheck path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 280ms cubic-bezier(0.32, 0.72, 0, 1) 60ms;
+}
+
+.savedCheck[data-hit] {
+  scale: 1;
+}
+
+.savedCheck[data-hit] path {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .savedCheck,
+  .savedCheck path {
+    transition: none;
+  }
+}

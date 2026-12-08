@@ -1,0 +1,46 @@
+/* Flat-isometric tokens from the flat-isometric-motion skill. --k = panel px / 380, set from JS. */
+.scene {
+  --ink: #0a0a0a;
+  --paper: #ffffff;
+  --g1: #e4e4e4;
+  --g2: #cccccc;
+  --g3: #a5a5a5;
+  --cast: #646464;
+  --drop: #0a0a0a;
+  --wave: #0a0a0a;
+  --k: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The objects stay light, dimmed so the white card does not glare; the shadows and waves
+   that would vanish into the dark panel get their own tones. */
+:global(.dark) .scene {
+  --paper: #dcdce0;
+  --g1: #b4b4bb;
+  --g2: #8e8e96;
+  --g3: #6b6b73;
+  --cast: #000000;
+  --drop: #000000;
+  --wave: #a1a1aa;
+}
+
+.scene :is(path, polygon, rect, circle, ellipse, line, polyline) {
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.o { stroke: var(--ink); stroke-width: calc(3px * var(--k)); }
+.k { stroke: var(--ink); stroke-width: calc(2px * var(--k)); }
+.wave { stroke: var(--wave); stroke-width: calc(2px * var(--k)); fill: none; }
+.ink { fill: var(--ink); }
+.paper { fill: var(--paper); }
+.g1 { fill: var(--g1); }
+.g2 { fill: var(--g2); }
+.g3 { fill: var(--g3); }
+.cast { fill: var(--cast); }
+.drop { fill: var(--drop); }
+.dash { stroke: var(--ink); stroke-width: calc(1.6px * var(--k)); fill: none; stroke-linecap: butt; stroke-dasharray: 5 4; }
+.d { stroke: var(--ink); stroke-width: calc(2px * var(--k)); fill: none; }

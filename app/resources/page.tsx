@@ -258,6 +258,14 @@ const RESOURCES: Resource[] = [
     tags: ["Backgrounds", "SVG", "Textures"],
   },
   {
+    title: "Inspora",
+    description:
+      "A curated archive of recent visual design inspiration across web, branding, product, motion, and 3D work.",
+    url: "https://www.inspora.design/",
+    category: "ui",
+    tags: ["Gallery", "Inspiration", "Branding"],
+  },
+  {
     title: "Konvert",
     description:
       "Creative design studio building B2B SaaS and AI product identities, websites, and layout design systems.",

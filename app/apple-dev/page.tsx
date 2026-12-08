@@ -3,6 +3,7 @@ import Link from "next/link";
 import React from "react";
 import { ArrowLeft } from "lucide-react";
 import AppleLocation from "@/components/apple-location";
+import ConstructionTruck from "@/components/iso/construction-truck";
 
 export const metadata: Metadata = { title: "Apple Developer Academy" };
 
@@ -24,8 +25,11 @@ export default function AppleDevPage() {
       <p className="max-w-[41rem] text-pretty text-muted-foreground">
         Get ready! This section will highlight some of the new challenges
         I&apos;ll be facing in the academy next year. Stay tuned for more
-        details. 🏗️🚧🧐
+        details.
       </p>
+      <div className="mt-8 aspect-video w-full overflow-hidden rounded-[20px] bg-zinc-50 shadow-[var(--elevation-raised)] select-none dark:bg-zinc-900/50">
+        <ConstructionTruck />
+      </div>
     </div>
   );
 }
