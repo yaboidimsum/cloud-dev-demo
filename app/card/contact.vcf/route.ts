@@ -20,6 +20,7 @@ export async function GET() {
     `FN:${contact.givenName} ${contact.familyName}`,
     `NICKNAME:${contact.nickname}`,
     `TITLE:${contact.title}`,
+    `ORG:${contact.organization}`,
     `EMAIL;TYPE=INTERNET:${contact.email}`,
     ...contact.links.flatMap(({ label, href }, index) => [
       `item${index + 1}.URL:${href}`,

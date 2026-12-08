@@ -2,7 +2,8 @@ export const contact = {
   givenName: "Dimas Prihady",
   familyName: "Setyawan",
   nickname: "Awan",
-  title: "iOS developer and design engineer",
+  title: "iOS & Design Engineer",
+  organization: "Apple Developer Academy @ UC, Jakarta",
   email: "dprihadisetiawan@gmail.com",
   links: [
     {
@@ -14,6 +15,11 @@ export const contact = {
       label: "LinkedIn",
       detail: "dimas-prihady-setyawan",
       href: "https://www.linkedin.com/in/dimas-prihady-setyawan-47a66821a/",
+    },
+    {
+      label: "Instagram",
+      detail: "cl0udims_",
+      href: "https://www.instagram.com/cl0udims_/",
     },
     {
       label: "GitHub",
