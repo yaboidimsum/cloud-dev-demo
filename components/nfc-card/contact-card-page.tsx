@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
-import { CardBack, CardFront, SavedFront } from "@/components/nfc-card/card-faces";
+import {
+  CardBack,
+  CardFront,
+  SavedFront,
+} from "@/components/nfc-card/card-faces";
 import {
   FlipCard,
   FlipCardBody,
@@ -10,6 +14,7 @@ import {
   SaveContactLink,
   SaveEcho,
 } from "@/components/nfc-card/save-echo";
+import PressCards from "@/components/press-cards";
 import { Button } from "@/components/ui/button";
 import type { CardContact } from "@/data/contact";
 
@@ -52,7 +57,9 @@ export function ContactCardPage({
               />
               <div className="relative grid grid-cols-[1fr_auto] gap-2">
                 <Button asChild className={actionClass}>
-                  <SaveContactLink href={vcardHref}>Save contact</SaveContactLink>
+                  <SaveContactLink href={vcardHref}>
+                    Save contact
+                  </SaveContactLink>
                 </Button>
                 <FlipCardToggle className={actionClass}>QR code</FlipCardToggle>
               </div>
@@ -60,21 +67,24 @@ export function ContactCardPage({
           </SaveEcho>
         </FlipCard>
 
-        <ul className="divide-y">
-          {links.map(({ label, detail, href }) => (
-            <li key={label}>
-              <a
-                href={href}
-                className="group flex min-h-13 touch-manipulation items-center justify-between gap-4 rounded-sm transition-opacity duration-150 ease-out active:opacity-60"
-              >
-                <span className="font-medium">{label}</span>
-                <span className="truncate text-[15px] text-muted-foreground transition-colors duration-150 ease-out group-hover:text-foreground">
-                  {detail}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div>
+          <ul className="divide-y">
+            {links.map(({ label, detail, href }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  className="group flex min-h-13 touch-manipulation items-center justify-between gap-4 rounded-sm transition-opacity duration-150 ease-out active:opacity-60"
+                >
+                  <span className="font-medium">{label}</span>
+                  <span className="truncate text-[15px] text-muted-foreground transition-colors duration-150 ease-out group-hover:text-foreground">
+                    {detail}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <PressCards className="mt-8" />
+        </div>
       </div>
     </div>
   );

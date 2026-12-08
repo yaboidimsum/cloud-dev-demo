@@ -1,0 +1,103 @@
+/* Press cards — decided from /proto/press-hook (Dec 2026)
+   - Direction: Breathe. A still brand-gradient ring; the glow behind it swells and fades.
+   - 1.5px ring, 14px glow blur, glow opacity 0.14 → 0.55, 3s each way,
+     cubic-bezier(0.65, 0, 0.35, 1), alternate. Tempo runs a quarter cycle behind detik.
+   - Gradients from the logos: detik #20409a → #a53192 → #db418d; Tempo #c4161d with #ff5a5f / #7a0d12.
+   - Rejected: Orbit (a spinning conic ring) pulled the eye off the headline and read as a
+     loading state; Hover hid the colour from anyone not pointing at the card, and touch
+     needed a separate always-on fallback anyway. */
+
+.card {
+  --ring: 1.5px;
+  --blur: 14px;
+  --glow: 0.55;
+  --breathe: 3s;
+  position: relative;
+  isolation: isolate;
+  /* Grid, so the body stretches to the card's height and its margin stays inside it. */
+  display: grid;
+  border-radius: 14px;
+}
+
+.card[data-outlet="detik"] {
+  --stops: #20409a, #a53192, #db418d, #a53192, #20409a;
+}
+.card[data-outlet="tempo"] {
+  --stops: #c4161d, #ff5a5f, #c4161d, #7a0d12, #c4161d;
+}
+
+.ring,
+.glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* A filled layer masked down to a --ring-wide border. */
+.ring {
+  padding: var(--ring);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+.glow {
+  z-index: -1;
+  filter: blur(var(--blur));
+  opacity: var(--glow);
+  animation: breathe var(--breathe) cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+}
+.card[data-outlet="tempo"] .glow {
+  animation-delay: calc(var(--breathe) * -0.5);
+}
+
+@keyframes breathe {
+  from {
+    opacity: calc(var(--glow) * 0.25);
+  }
+  to {
+    opacity: var(--glow);
+  }
+}
+
+/* The colour layer: an oversized square conic so every edge gets a slice of the gradient. */
+.paint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 200%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(var(--stops));
+}
+
+.body {
+  position: relative;
+  margin: var(--ring);
+  border-radius: calc(14px - var(--ring));
+  background: var(--background);
+}
+
+/* The opening quote hangs so the headline lines up with the logo and the date.
+   Safari does it natively; elsewhere a negative first-line indent. */
+.headline {
+  hanging-punctuation: first;
+}
+@supports not (hanging-punctuation: first) {
+  .headline {
+    text-indent: -0.4em;
+  }
+}
+
+/* Reduced motion: the ring and a still glow stay, the breathing stops. */
+@media (prefers-reduced-motion: reduce) {
+  .glow {
+    animation: none;
+  }
+}
