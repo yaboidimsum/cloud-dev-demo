@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { format } from "date-fns";
 import { Eye } from "lucide-react";
 import ViewCount from "@/components/view-count";
+import { DitherReveal } from "@/components/dither/dither-reveal";
 
 interface ProjectCardProps {
   slug: string;
@@ -28,15 +28,6 @@ export default function ProjectCard({
 }: ProjectCardProps) {
   const href = `/${route}/${slug}`;
   const viewType = route === "blogs" ? "blog" : "project";
-  const [isLoaded, setIsLoaded] = useState(false);
-  const imgRef = useRef<HTMLImageElement | null>(null);
-
-  useEffect(() => {
-    if (imgRef.current?.complete) {
-      setIsLoaded(true);
-    }
-  }, []);
-
   let humanizedDate = "Unknown date";
   const parsedDate = new Date(publishedOn);
   if (!isNaN(parsedDate.getTime())) {
@@ -51,23 +42,15 @@ export default function ProjectCard({
           className="pointer-events-none absolute inset-0 rounded-lg opacity-0 shadow-[var(--elevation-raised-hover)] transition-opacity duration-150 ease-[var(--ease-smooth-out)] group-hover:opacity-100"
         />
         <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-lg bg-card text-card-foreground shadow-[var(--elevation-raised)]">
-          <div
-            className={`t-skel relative flex aspect-video items-center justify-center overflow-hidden border-b border-border bg-zinc-100 dark:bg-zinc-900 ${
-              isLoaded ? "is-revealed" : ""
-            }`}
-          >
-            <div className="t-skel-skeleton is-pulsing h-full w-full bg-zinc-200 dark:bg-zinc-900" />
-            <div className="t-skel-content h-full w-full">
-              <Image
-                ref={imgRef}
-                src={src}
-                alt={title || "Project thumbnail"}
-                fill
-                sizes="(min-width: 640px) 360px, 100vw"
-                onLoad={() => setIsLoaded(true)}
-                className="object-cover -outline-offset-1 outline-1 outline-black/10 dark:outline-white/10"
-              />
-            </div>
+          <div className="relative aspect-video overflow-hidden border-b border-border bg-muted">
+            <Image
+              src={src}
+              alt={title || "Project thumbnail"}
+              fill
+              sizes="(min-width: 640px) 360px, 100vw"
+              className="object-cover -outline-offset-1 outline-1 outline-black/10 dark:outline-white/10"
+            />
+            <DitherReveal />
           </div>
 
           <div className="flex flex-grow flex-col justify-between p-5">

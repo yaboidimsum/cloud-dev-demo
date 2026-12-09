@@ -19,6 +19,7 @@ import {
   nodeText,
   readingMinutes,
 } from "@/lib/mdx-utils";
+import { DitherText } from "@/components/dither/dither-text";
 
 const route = "projects";
 
@@ -186,9 +187,11 @@ async function ProjectContent({ id }: { id: string }) {
           <span className="text-foreground">{type}</span>
         </nav>
 
-        <h1 className="mt-2 text-[2.25rem] leading-[1.15] font-medium tracking-[-0.02em] text-balance text-foreground sm:text-[2.5rem]">
-          {frontmatter.title}
-        </h1>
+        <DitherText className="mt-2">
+          <h1 className="text-[2.25rem] leading-[1.15] font-medium tracking-[-0.02em] text-balance text-foreground sm:text-[2.5rem]">
+            {frontmatter.title}
+          </h1>
+        </DitherText>
 
         <dl className="mt-6 grid grid-cols-[7.5rem_1fr] gap-x-4 gap-y-2.5 text-sm">
           {properties.map(([label, value]) => (

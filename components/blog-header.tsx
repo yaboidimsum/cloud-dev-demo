@@ -5,6 +5,7 @@ import { format } from "date-fns";
 import Image from "next/image";
 import { Eye } from "lucide-react";
 import ViewCount from "@/components/view-count";
+import { DitherText } from "@/components/dither/dither-text";
 
 interface BlogHeaderProps {
   title: string;
@@ -32,13 +33,17 @@ function BlogHeader({
   return (
     <header>
       <div>
-        <h1 className="mb-4 mt-6 text-3xl font-medium text-balance lg:text-4xl">
-          {title}
-        </h1>
+        <DitherText className="mb-4 mt-6">
+          <h1 className="text-3xl font-medium text-balance lg:text-4xl">
+            {title}
+          </h1>
+        </DitherText>
         <div className="flex flex-col">
-          <p className="mb-4 max-w-[41rem] text-start text-pretty text-muted-foreground">
-            {abstract}
-          </p>
+          <DitherText className="mb-4 max-w-[41rem]">
+            <p className="text-start text-pretty text-muted-foreground">
+              {abstract}
+            </p>
+          </DitherText>
           <div className="my-6 flex items-center gap-4">
             <Image
               src={authorPict}
