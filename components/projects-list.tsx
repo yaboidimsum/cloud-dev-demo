@@ -4,6 +4,8 @@ import { useDeferredValue, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import FilterBar from "@/components/filter-bar";
+import { DitherReveal } from "@/components/dither/dither-reveal";
+import { DitherText } from "@/components/dither/dither-text";
 
 interface Project {
   slug: string;
@@ -40,8 +42,12 @@ export default function ProjectsList({ projects }: { projects: Project[] }) {
 
   const searched = projects.filter((p) => matchesQuery(p, deferredQuery));
   const countFor = (key: string) =>
-    key === "all" ? searched.length : searched.filter((p) => p.category === key).length;
-  const shown = searched.filter((p) => category === "all" || p.category === category);
+    key === "all"
+      ? searched.length
+      : searched.filter((p) => p.category === key).length;
+  const shown = searched.filter(
+    (p) => category === "all" || p.category === category,
+  );
 
   const clear = () => {
     setQuery("");
@@ -70,7 +76,13 @@ export default function ProjectsList({ projects }: { projects: Project[] }) {
       ) : shown.length === 0 ? (
         <div className="flex flex-col items-center gap-3 border-y border-border py-12 text-center">
           <p className="text-sm text-muted-foreground">
-            No projects match{deferredQuery ? <> &ldquo;{query.trim()}&rdquo;</> : " this filter"}.
+            No projects match
+            {deferredQuery ? (
+              <> &ldquo;{query.trim()}&rdquo;</>
+            ) : (
+              " this filter"
+            )}
+            .
           </p>
           <button
             type="button"
@@ -97,21 +109,27 @@ function ProjectRow({ project: p }: { project: Project }) {
     <li className="relative -mx-2 flex items-center gap-4 rounded-lg px-2 py-2.5 transition-colors duration-150 hover:bg-secondary active:bg-secondary">
       <div className="relative flex h-14 w-24 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">
         {p.src && !broken ? (
-          <Image
-            src={p.src}
-            alt=""
-            fill
-            sizes="96px"
-            onError={() => setBroken(true)}
-            className="object-cover -outline-offset-1 outline-1 outline-black/10 dark:outline-white/10"
-          />
+          <>
+            <Image
+              src={p.src}
+              alt=""
+              fill
+              sizes="96px"
+              onError={() => setBroken(true)}
+              className="object-cover -outline-offset-1 outline-1 outline-black/10 dark:outline-white/10"
+            />
+            <DitherReveal />
+          </>
         ) : (
-          <span aria-hidden="true" className="text-lg font-medium text-muted-foreground">
+          <span
+            aria-hidden="true"
+            className="text-lg font-medium text-muted-foreground"
+          >
             {p.title.replace(/^Challenge \d+:\s*/, "").charAt(0)}
           </span>
         )}
       </div>
-      <div className="min-w-0 flex-1">
+      <DitherText className="min-w-0 flex-1">
         <h3 className="line-clamp-2 text-sm font-medium text-balance text-foreground">
           <Link
             href={`/projects/${p.slug}`}
@@ -127,7 +145,7 @@ function ProjectRow({ project: p }: { project: Project }) {
             {p.stack.join(" · ")}
           </p>
         ) : null}
-      </div>
+      </DitherText>
       <span className="shrink-0 self-start text-sm tabular-nums text-muted-foreground">
         {p.publishedOn.slice(0, 4)}
       </span>

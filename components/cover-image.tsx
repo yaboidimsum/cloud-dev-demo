@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { DitherReveal } from "@/components/dither/dither-reveal";
 
 // The cover at the top of a project, blog or apple-dev page: the whole image, never cropped,
 // over a blurred copy of itself so any aspect ratio fills the band.
@@ -33,6 +34,7 @@ export function CoverImage({
         sizes="(min-width: 768px) 732px, 100vw"
         className="object-contain py-4 drop-shadow-[0_8px_24px_rgba(0,0,0,0.25)] sm:py-6"
       />
+      <DitherReveal />
     </div>
   );
 }

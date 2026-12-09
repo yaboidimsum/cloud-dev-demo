@@ -1,10 +1,11 @@
-const block = "motion-safe:animate-pulse rounded bg-muted";
+import { DitherSkeleton } from "@/components/dither/dither-skeleton";
+const block = "motion-safe:animate-pulse dither-block rounded bg-muted";
 
 // Mirrors the header in app/projects/[id]/page.tsx so nothing shifts when it lands.
 export default function ProjectDetailSkeleton() {
   return (
-    <div aria-hidden="true">
-      <div className="-mx-4 h-72 bg-muted motion-safe:animate-pulse sm:mx-0 sm:h-96 sm:rounded-lg" />
+    <DitherSkeleton aria-hidden="true">
+      <div className="-mx-4 h-72 bg-muted motion-safe:animate-pulse dither-block sm:mx-0 sm:h-96 sm:rounded-lg" />
       <div className="max-w-[41rem]">
         <div className="mt-4 flex min-h-11 items-center">
           <div className={`h-4 w-32 ${block}`} />
@@ -22,7 +23,7 @@ export default function ProjectDetailSkeleton() {
             </div>
           ))}
         </div>
-        <div className="mt-6 h-[5.25rem] rounded-md bg-muted motion-safe:animate-pulse" />
+        <div className="mt-6 h-[5.25rem] rounded-md bg-muted motion-safe:animate-pulse dither-block" />
         <div className="mt-6 space-y-3 border-t border-border pt-8">
           <div className={`h-7 w-1/2 ${block}`} />
           <div className={`h-4 w-full ${block}`} />
@@ -30,6 +31,6 @@ export default function ProjectDetailSkeleton() {
           <div className={`h-4 w-3/4 ${block}`} />
         </div>
       </div>
-    </div>
+    </DitherSkeleton>
   );
 }

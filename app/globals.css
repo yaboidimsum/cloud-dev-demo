@@ -533,64 +533,6 @@
   }
 }
 
-/* Skeleton loader and reveal — opacity-only on compositor (no blur filter) */
-:root {
-  --pulse-dur: 1000ms;
-  --pulse-min: 0.5;
-  --reveal-dur: 180ms;
-  --reveal-ease: ease-out;
-}
-
-.t-skel {
-  position: relative;
-}
-.t-skel-skeleton,
-.t-skel-content {
-  position: absolute;
-  inset: 0;
-}
-
-.t-skel-skeleton {
-  z-index: 1;
-  opacity: 1;
-  transition: opacity var(--reveal-dur) var(--reveal-ease);
-}
-.t-skel-content {
-  z-index: 2;
-  opacity: 0;
-  transition: opacity var(--reveal-dur) var(--reveal-ease);
-}
-.t-skel.is-revealed .t-skel-skeleton {
-  opacity: 0;
-  pointer-events: none;
-  animation: none;
-}
-.t-skel.is-revealed .t-skel-content {
-  opacity: 1;
-}
-
-.t-skel-skeleton.is-pulsing {
-  animation: t-skel-pulse var(--pulse-dur) ease-in-out infinite;
-}
-@keyframes t-skel-pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: var(--pulse-min);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .t-skel-skeleton,
-  .t-skel-content {
-    transition: none !important;
-  }
-  .t-skel-skeleton.is-pulsing {
-    animation: none !important;
-  }
-}
-
 /* Animated beam dash travel — paused off-screen & disabled under reduced motion */
 @keyframes beam-travel {
   from {
@@ -681,4 +623,10 @@ pre code.hljs {
 }
 .dark .hljs-tag, .dark .hljs-name {
   color: #7ee787;
+}
+
+/* Dithered skeletons (components/dither): once the canvas paints, blocks hand their fill to it. */
+[data-dither-ready] .dither-block {
+  background: transparent;
+  animation: none;
 }

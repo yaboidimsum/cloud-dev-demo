@@ -1,9 +1,10 @@
+import { DitherSkeleton } from "@/components/dither/dither-skeleton";
 import Link from "next/link";
 import { X } from "lucide-react";
 
 export default function ArtsLoading() {
   return (
-    <div className="mx-auto max-w-2xl px-6 sm:px-4 pt-12 pb-24">
+    <DitherSkeleton className="mx-auto max-w-2xl px-6 sm:px-4 pt-12 pb-24">
       {/* Vault-style Header Skeleton */}
       <header className="flex items-center justify-between gap-4 mb-8">
         <h1 className="font-semibold text-base text-zinc-900 dark:text-zinc-50">Arts</h1>
@@ -24,16 +25,16 @@ export default function ArtsLoading() {
             className="rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white dark:bg-zinc-950 p-2"
           >
             {/* Aspect-video preview skeleton */}
-            <div className="mx-auto w-full overflow-hidden rounded-[12px] border border-zinc-100 dark:border-zinc-900 bg-zinc-200 dark:bg-zinc-900/50 aspect-video motion-safe:animate-pulse" />
+            <div className="mx-auto w-full overflow-hidden rounded-[12px] border border-zinc-100 dark:border-zinc-900 bg-zinc-200 dark:bg-zinc-900/50 aspect-video motion-safe:animate-pulse dither-block" />
 
             {/* Bottom metadata skeleton */}
             <div className="flex items-center justify-between gap-3 px-1 pt-2.5 pb-1">
-              <div className="h-4 w-1/3 rounded bg-zinc-200 dark:bg-zinc-900/60 motion-safe:animate-pulse" />
-              <div className="h-3.5 w-1/5 rounded bg-zinc-200 dark:bg-zinc-900/40 motion-safe:animate-pulse" />
+              <div className="h-4 w-1/3 rounded bg-zinc-200 dark:bg-zinc-900/60 motion-safe:animate-pulse dither-block" />
+              <div className="h-3.5 w-1/5 rounded bg-zinc-200 dark:bg-zinc-900/40 motion-safe:animate-pulse dither-block" />
             </div>
           </div>
         ))}
       </div>
-    </div>
+    </DitherSkeleton>
   );
 }
