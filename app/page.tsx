@@ -1,16 +1,15 @@
-import { ArrowRight, ArrowUpRight, FileText, Github, Linkedin } from "lucide-react";
+import { ArrowRight, FileText, Github, Linkedin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type React from "react";
 import AvailabilityIndicator from "@/components/availability-indicator";
+import ContactSheet from "@/components/contact-sheet";
 import ExperienceTimeline from "@/components/experience-timeline";
 import HomeContributions from "@/components/home-contributions";
 import PressCards from "@/components/press-cards";
 import SeasonalSnowfall from "@/components/seasonal-snowfall";
 import { getBlogPostList } from "@/app/helpers/file-helpers";
 import experienceData from "@/data/experience.json";
-
-const EMAIL = "dprihadisetiawan@gmail.com";
 
 const PROFILES = [
   { label: "GitHub", href: "https://github.com/yaboidimsum", icon: Github },
@@ -120,18 +119,7 @@ export default async function Home() {
 
         <PressCards className="mt-6" />
 
-        <a
-          href={`mailto:${EMAIL}`}
-          className={`group mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-foreground ${focusRing}`}
-        >
-          <span className="underline decoration-foreground/30 underline-offset-4 transition-colors duration-150 group-hover:decoration-foreground">
-            {EMAIL}
-          </span>
-          <ArrowUpRight
-            className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-150 ease-out motion-safe:group-hover:translate-x-px motion-safe:group-hover:-translate-y-px"
-            aria-hidden="true"
-          />
-        </a>
+        <ContactSheet />
       </header>
 
       <section aria-labelledby="now-heading" className="mb-12">

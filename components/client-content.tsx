@@ -3,6 +3,7 @@
 import type React from "react";
 import { useRef, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import ImageLightbox from "@/components/image-lightbox";
 import TableOfContents from "@/components/table-of-content";
 import { useTheme } from "@/context/theme-context";
 import { Drawer } from "vaul";
@@ -142,7 +143,7 @@ export default function ClientBlogContent({
           ref={contentRef}
           className={articleClassName}
         >
-          {children}
+          <ImageLightbox>{children}</ImageLightbox>
         </article>
 
         {headings.length > 0 && (

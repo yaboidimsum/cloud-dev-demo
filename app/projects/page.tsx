@@ -23,7 +23,7 @@ export default async function Projects() {
           Projects
         </h1>
         <p className="mb-8 max-w-[41rem] text-sm text-pretty text-muted-foreground">
-          iOS apps, web interfaces, ML research and game-jam entries, newest first in each group.
+          iOS apps, web interfaces, ML research and game-jam entries, newest first.
         </p>
 
         <ProjectsList projects={projects} />

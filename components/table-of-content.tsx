@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { List } from "lucide-react";
 
@@ -45,11 +44,7 @@ export default function TableOfContents({
                 className={cn("relative flex items-center py-0.5", pl)}
               >
                 {isActive && (
-                  <motion.div
-                    layoutId="activeTOC"
-                    className="absolute -left-[1.5px] top-0 bottom-0 w-[2px] bg-zinc-900 dark:bg-zinc-100"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
+                  <div className="absolute -left-[1.5px] top-0 bottom-0 w-[2px] bg-zinc-900 dark:bg-zinc-100" />
                 )}
                 <a
                   href={`#${heading.id}`}

@@ -1,13 +1,120 @@
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
+@import "@ui-sdk/core/web.css" layer(components);
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 
+/* ui-sdk's web.css also styles bare a, hr, code and kbd. Rules directly in the
+   components layer outrank its nested components.ui-sdk layer, so this keeps
+   the site's own defaults for those elements; ui-sdk parts are styled through
+   [data-slot] and are unaffected. */
+@layer components {
+  :where(a) {
+    color: inherit;
+    text-decoration: inherit;
+  }
+
+  :where(hr) {
+    align-self: auto;
+    height: 0;
+    margin: 0;
+    border-width: 1px 0 0;
+    background: none;
+  }
+
+  :where(code, kbd) {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-family: var(--font-mono);
+    font-size: 1em;
+  }
+
+  /* Fade for ui-sdk popups, which set data-starting-style and data-ending-style. */
+  .ui-fade {
+    transition: opacity 200ms var(--ease-smooth-out);
+  }
+  .ui-fade:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+  .ui-fade[data-ending-style] {
+    transition-duration: 140ms;
+  }
+
+  /* ui-sdk toasts are unstyled: rise in from their own height, fade out, follow a swipe. */
+  .site-toast {
+    translate: var(--toast-swipe-x, 0px) var(--toast-swipe-y, 0px);
+    transition:
+      translate 400ms var(--ease-smooth-out),
+      opacity 400ms var(--ease-smooth-out);
+    user-select: none;
+  }
+  .site-toast[data-starting-style] {
+    translate: 0 100%;
+    opacity: 0;
+  }
+  .site-toast[data-ending-style] {
+    opacity: 0;
+    transition-duration: 200ms;
+  }
+  .site-toast[data-swiping] {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-fade {
+      transition: none;
+    }
+    .site-toast {
+      transition-property: opacity;
+    }
+    /* Vaul's slide ignores the setting. Swap it for Vaul's own fade so sheets
+       still arrive and leave gently; animationend keeps firing, so they unmount.
+       Drag snap-back is movement, so it stays near-instant. */
+    [data-vaul-drawer],
+    [data-vaul-overlay] {
+      animation-duration: 200ms !important;
+      animation-timing-function: var(--ease-smooth-out) !important;
+    }
+    [data-vaul-drawer] {
+      transition-duration: 0.01ms !important;
+    }
+    [data-vaul-drawer][data-state="open"] {
+      animation-name: fadeIn !important;
+    }
+    [data-vaul-drawer][data-state="closed"] {
+      animation-name: fadeOut !important;
+    }
+  }
+}
+
+/* ui-sdk's theme variables, mapped onto the site's tokens. The theme class sits on
+   <html>, so these resolve per theme. */
+:root {
+  --ui-background: var(--card);
+  --ui-foreground: var(--foreground);
+  --ui-muted: var(--muted);
+  --ui-muted-foreground: var(--muted-foreground);
+  --ui-border: var(--border);
+  --ui-input: var(--border);
+  --ui-ring: var(--ring);
+  --ui-primary: var(--foreground);
+  --ui-primary-foreground: var(--background);
+  --ui-radius: var(--radius);
+  --ui-font-sans: var(--font-sans);
+  --ui-font-mono: var(--font-mono);
+  --ui-overlay: rgb(0 0 0 / 0.32);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* The system face: SF Pro on Apple devices (Text/Display picked by size), Segoe UI on
+     Windows, Roboto on Android. SF Pro's licence rules out self-hosting it. */
+  --font-sans: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "SF Mono", SFMono-Regular, Consolas, "Liberation Mono", Menlo, Courier, monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -387,6 +494,16 @@
   padding: 4px;
   border-radius: 9999px;
   background: var(--tabs-bar-bg);
+}
+/* Seven 44px items overflow a 320px phone: drop the gaps and narrow each to 40px
+   (still 44px tall) so the dock fits without overlapping hit areas. */
+@media (max-width: 380px) {
+  .t-tabs {
+    gap: 0;
+  }
+  .t-tabs .t-tab {
+    width: 40px;
+  }
 }
 
 .t-tab {

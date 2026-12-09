@@ -1,19 +1,11 @@
 import type React from "react";
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
 import "./globals.css";
 import BottomNavDock from "@/components/bottom-nav-dock";
+import { getSearchIndex } from "@/lib/search-index";
 import { ThemeProvider } from "@/context/theme-context";
 import MotionProvider from "@/components/motion-provider";
 import { AsciiOcean } from "@/components/ascii-ocean/ascii-ocean";
-
-const inter = localFont({
-  src: "./fonts/InterVariable-latin.woff2",
-  weight: "100 900",
-  variable: "--font-inter",
-  display: "swap",
-  preload: true,
-});
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -67,7 +59,7 @@ const themeInitScript = `
 })();
 `;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -75,7 +67,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} light`}
+      className="light"
       suppressHydrationWarning
     >
       <head>
@@ -98,7 +90,7 @@ export default function RootLayout({
           {/* isolate: the ocean canvas (-z-10) paints over this background but under the page. */}
           <div className="isolate flex min-h-dvh bg-background text-foreground">
             <AsciiOcean />
-            <BottomNavDock />
+            <BottomNavDock searchIndex={await getSearchIndex()} />
             <main
               id="main-content"
               className="flex-1 overflow-auto p-4 pt-0 peer-data-dock:pb-[calc(7rem+env(safe-area-inset-bottom,0px))] md:p-6 md:peer-data-dock:pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:overflow-visible lg:p-8 lg:peer-data-dock:pb-[calc(7rem+env(safe-area-inset-bottom,0px))]"
