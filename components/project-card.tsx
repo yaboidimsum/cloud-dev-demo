@@ -45,10 +45,10 @@ export default function ProjectCard({
 
   return (
     <article className="group relative h-full">
-      <div className="relative h-full transition-[translate,scale] duration-200 ease-[var(--ease-smooth-out)] motion-safe:group-hover:-translate-y-2 group-active:scale-[0.98]">
+      <div className="relative h-full transition-[scale] duration-150 ease-[var(--ease-smooth-out)] group-active:scale-[0.98]">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-lg opacity-0 shadow-[var(--elevation-raised-hover)] transition-opacity duration-200 ease-[var(--ease-smooth-out)] group-hover:opacity-100"
+          className="pointer-events-none absolute inset-0 rounded-lg opacity-0 shadow-[var(--elevation-raised-hover)] transition-opacity duration-150 ease-[var(--ease-smooth-out)] group-hover:opacity-100"
         />
         <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-lg bg-card text-card-foreground shadow-[var(--elevation-raised)]">
           <div

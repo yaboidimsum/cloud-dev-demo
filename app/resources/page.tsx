@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useDeferredValue, useState } from "react";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import Link from "next/link";
+import FilterBar from "@/components/filter-bar";
 
 type ResourceCategory =
   | "all"
@@ -414,15 +415,30 @@ function ResourceRow({ res }: { res: Resource }) {
   );
 }
 
+const OPTIONS = CATEGORIES.map((key) => ({ key, label: getCategoryLabel(key) }));
+
+function matchesQuery(r: Resource, query: string) {
+  if (!query) return true;
+  return [r.title, r.description, r.url, ...r.tags].some((text) =>
+    text.toLowerCase().includes(query),
+  );
+}
+
 export default function Resources() {
   const [filter, setFilter] = useState<ResourceCategory>("all");
+  const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query.trim().toLowerCase());
 
+  const searched = RESOURCES.filter((r) => matchesQuery(r, deferredQuery));
+  const countFor = (key: string) =>
+    key === "all" ? searched.length : searched.filter((r) => r.category === key).length;
   const groups = GROUP_ORDER.filter((cat) => filter === "all" || filter === cat)
     .map((cat) => ({
       cat,
-      rows: RESOURCES.filter((r) => r.category === cat),
+      rows: searched.filter((r) => r.category === cat),
     }))
     .filter((g) => g.rows.length > 0);
+  const shown = groups.reduce((n, g) => n + g.rows.length, 0);
 
   return (
     <div className="pt-8">
@@ -437,26 +453,41 @@ export default function Resources() {
         <h1 className="mb-2 text-3xl font-medium text-foreground">Resources</h1>
         <p className="mb-8 max-w-[41rem] text-sm text-pretty text-muted-foreground">
           A curated collection of design guidelines, courses, and utilities that
-          I learn from and use in daily engineering work.
+          I learn from and use in daily engineering work. The agent skills I keep installed
+          live on <Link href="/agent-skills" className="text-foreground underline decoration-border underline-offset-4 transition-colors duration-150 hover:decoration-foreground">their own page</Link>.
         </p>
 
-        <div className="mb-8 flex flex-wrap gap-2">
-          {CATEGORIES.map((cat) => (
+        <FilterBar
+          label="Resource type"
+          noun={["resource", "resources"]}
+          options={OPTIONS}
+          value={filter}
+          onValueChange={(value) => setFilter(value as ResourceCategory)}
+          countFor={countFor}
+          shown={shown}
+          query={query}
+          onQueryChange={setQuery}
+          searchPlaceholder="Search…"
+          segmentedFrom="md"
+        />
+
+        {shown === 0 && (
+          <div className="flex flex-col items-center gap-3 border-y border-border py-12 text-center">
+            <p className="text-sm text-muted-foreground">
+              No resources match{deferredQuery ? <> &ldquo;{query.trim()}&rdquo;</> : " this filter"}.
+            </p>
             <button
-              key={cat}
               type="button"
-              onClick={() => setFilter(cat)}
-              aria-pressed={filter === cat}
-              className={`min-h-10 cursor-pointer rounded-md px-3.5 py-2 text-xs font-medium transition-[background-color,color,box-shadow,scale] duration-150 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
-                filter === cat
-                  ? "bg-card text-foreground shadow-[var(--elevation-raised)]"
-                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-              }`}
+              onClick={() => {
+                setQuery("");
+                setFilter("all");
+              }}
+              className="inline-flex min-h-11 cursor-pointer items-center rounded-md bg-secondary px-4 text-sm font-medium text-foreground transition-transform duration-150 ease-[var(--ease-smooth-out)] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              {getCategoryLabel(cat)}
+              Clear filters
             </button>
-          ))}
-        </div>
+          </div>
+        )}
 
         <div className="space-y-10">
           {groups.map(({ cat, rows }) => (

@@ -129,7 +129,7 @@ export default function Skills() {
           <div className="flex flex-wrap gap-2">
             <SkillBadge
               icon={
-                <SiReact className="text-[#61DAFB] motion-safe:animate-[spin_20s_linear_infinite]" />
+                <SiReact className="text-[#61DAFB]" />
               }
               name="React"
             />
