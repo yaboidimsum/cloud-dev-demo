@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { ChevronDown, Zap } from "lucide-react";
 import { Battery, ChargerRow, Choice, Navigate, focusRing } from "./controls";
 import { StopMap } from "./map";
+import { Meet } from "./meet";
 import { DriveIn, NearHome } from "./spklu";
 import { duration, leaveBy, plan, type Choices, type Day, type Stop } from "./trip";
 import { useStored } from "./use-stored";
@@ -106,13 +107,14 @@ function DaySection({ day, children }: { day: Day; children?: React.ReactNode })
   );
 }
 
-// The whole trip in order: the toll drive in, three days, then every SPKLU near the stay.
+// The whole trip in order: the meeting point, the toll drive in, three days, then every SPKLU near the stay.
 // Choices sit in the day they change.
 export function Timeline() {
   const [choices, save] = useStored<Choices>("bandung-2026", { night1: "braga", day2: "ciwidey" });
   const days = plan(choices);
   return (
     <div className="space-y-14">
+      <Meet />
       <DriveIn />
       <DaySection day={days[0]}>
         <Choice label="Tonight (Day 2 gets the other one)" name="night" options={NIGHTS} value={choices.night1} onChange={(night1) => save({ ...choices, night1 })} />

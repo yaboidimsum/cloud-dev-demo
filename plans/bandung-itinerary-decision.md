@@ -8,7 +8,7 @@ night. The page has to answer "where next, when do I leave, and where do I charg
   change.
 - Each stop shows its nearest SPKLU. The Google map and the other SPKLU open under it.
 - Each day ends with the fast SPKLU on the way back to Ciwalk, and whether charging is needed.
-- The toll drive comes before Day 1, and every SPKLU near the stay comes after Day 3.
+- The meeting point (LRT Bekasi Barat) and the toll drive come before Day 1, and every SPKLU near the stay comes after Day 3.
 - Numbers: map height 340px, battery 100% leaving Cibubur and 90% on the Day 2 and 3 mornings,
   real range 65% of the official 300 km.
 - The car is fixed to the Dynamic (30.08 kWh, 30 kW DC). The Premium switch is gone.
