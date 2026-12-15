@@ -2,40 +2,31 @@
 
 import { useState } from "react";
 import { Zap } from "lucide-react";
-import { Battery, Navigate, focusRing } from "./controls";
+import { Battery, Navigate, PickRow } from "./controls";
 import { GoogleMap } from "./map";
-import { CAR, DRIVE, DRIVE_BATTERY, HOME, NEAR_HOME, atCharger, duration, isFast, routeMap, type NearCharger } from "./trip";
+import { CAR, DRIVE, DRIVE_BATTERY, HOME, MEET, NEAR_HOME, atCharger, duration, isFast, routeMap, type NearCharger } from "./trip";
 
-// A row that picks its SPKLU on the map above; Navigate leaves for Google Maps.
-function PickRow({ near, active, onPick, children }: { near: NearCharger; active: boolean; onPick: () => void; children?: React.ReactNode }) {
+function ChargerPick({ near, active, onPick, children }: { near: NearCharger; active: boolean; onPick: () => void; children?: React.ReactNode }) {
   const { charger: c, km } = near;
   return (
-    <li className={`flex items-center gap-1 rounded-lg pr-1 transition-colors duration-150 ${active ? "bg-card shadow-[var(--elevation-raised)]" : ""}`}>
-      <button
-        type="button"
-        aria-pressed={active}
-        onClick={onPick}
-        className={`flex min-h-11 min-w-0 flex-1 cursor-pointer touch-manipulation items-start gap-3 rounded-lg p-3 text-left ${focusRing}`}
-      >
-        <Zap aria-hidden="true" className={`mt-0.5 size-4 shrink-0 ${isFast(c) ? "fill-current text-foreground" : "text-muted-foreground"}`} />
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-medium text-foreground">{c.name}</span>
-          <span className="block text-xs text-pretty tabular-nums text-muted-foreground">
-            {km} km · {c.kw} kW · {c.address}
-          </span>
-          {c.note && <span className="block text-xs text-pretty text-muted-foreground">{c.note}</span>}
-          {children}
-        </span>
-      </button>
-      <Navigate to={c.to} label={c.name} compact />
-    </li>
+    <PickRow
+      icon={<Zap className={`size-4 ${isFast(c) ? "fill-current text-foreground" : "text-muted-foreground"}`} />}
+      title={c.name}
+      detail={`${km} km · ${c.kw} kW · ${c.address}`}
+      note={c.note}
+      active={active}
+      onPick={onPick}
+      action={<Navigate to={c.to} label={c.name} compact />}
+    >
+      {children}
+    </PickRow>
   );
 }
 
-const heading = "text-xl font-medium text-balance text-foreground";
-const sub = "mt-1 max-w-[60ch] text-sm text-pretty tabular-nums text-muted-foreground";
+export const heading = "text-xl font-medium text-balance text-foreground";
+export const sub = "mt-1 max-w-[60ch] text-sm text-pretty tabular-nums text-muted-foreground";
 
-/** Cibubur to Ciwalk: the rest areas with an SPKLU on the Bandung-bound side, in driving order. */
+/** Meeting point to Ciwalk: the rest areas with an SPKLU on the Bandung-bound side, in driving order. */
 export function DriveIn() {
   const [at, setAt] = useState(DRIVE.pick);
   const left = DRIVE_BATTERY;
@@ -43,32 +34,33 @@ export function DriveIn() {
   const minutes = Math.round(Math.max(0, 80 - Math.max(0, atPick)) * 0.6);
   return (
     <section aria-labelledby="drive">
-      <h2 id="drive" className={heading}>Getting there. Cibubur to Ciwalk</h2>
+      <h2 id="drive" className={heading}>Getting there. Bekasi Barat to Ciwalk</h2>
       <p className={sub}>
-        {DRIVE.km} km, about {duration(DRIVE.min)}, by the Cimanggis-Cibitung, Cikampek and Cipularang tolls
+        {DRIVE.fromMeet.km} km, about {duration(DRIVE.fromMeet.min)} without stops, by the Cikampek and Cipularang tolls
       </p>
       <p className="mt-4 max-w-[60ch] text-sm text-pretty tabular-nums text-foreground">
-        Stop once, at KM 88A. You get there with about {Math.max(0, Math.round(atPick))}%
+        Leave Cibubur full and stop once, at KM 88A. You get there with about {Math.max(0, Math.round(atPick))}%
         {minutes > 0 && <>, and {minutes} minutes takes you to 80%</>}. You then reach Ciwalk with about {Math.round(left.arrive)}%.
         Without a stop it would be {left.end <= 0 ? "nothing left" : `about ${Math.round(left.end)}%`}.
       </p>
       <GoogleMap
-        src={routeMap(DRIVE.origin, DRIVE.stops[at].charger.to)}
-        title={`Route from Cibubur to ${DRIVE.stops[at].charger.name}`}
+        src={routeMap(MEET.to, DRIVE.stops[at].charger.to)}
+        title={`Route from ${MEET.name} to ${DRIVE.stops[at].charger.name}`}
         className="mt-4"
       />
       <ol className="mt-2 space-y-1">
         {DRIVE.stops.map((s, i) => (
-          <PickRow key={s.charger.name} near={s} active={i === at} onPick={() => setAt(i)}>
+          <ChargerPick key={s.charger.name} near={s} active={i === at} onPick={() => setAt(i)}>
             <span className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
               Battery on arrival <Battery pct={left.at[i]} />
             </span>
-          </PickRow>
+          </ChargerPick>
         ))}
       </ol>
       <p className="mt-3 max-w-[65ch] text-xs text-pretty text-muted-foreground">
-        In some traffic Google sends you by Jagorawi and JORR instead, about 6 km longer. All four rest areas are still on the way,
-        and you also pass KM 19A (DC 50 and 24 kW). Going home, use the Jakarta side: KM 125B, 97B, 88B and 72B.
+        Distances are from Cibubur, on the ground-level toll. Google may send you up the MBZ elevated toll instead: about 10 km longer,
+        and it passes over KM 19A and 39A, so you can&rsquo;t charge there. KM 57A, 72A and 88A come after it. Going home, use the
+        Jakarta side: KM 125B, 97B, 88B and 72B.
       </p>
     </section>
   );
@@ -81,7 +73,7 @@ export function NearHome() {
   const [picked, setPicked] = useState(fast[0]);
   const list = (rows: NearCharger[]) => (
     <ul className="space-y-1 sm:columns-2 sm:gap-3 [&>li]:break-inside-avoid">
-      {rows.map((n) => <PickRow key={n.charger.name} near={n} active={n === picked} onPick={() => setPicked(n)} />)}
+      {rows.map((n) => <ChargerPick key={n.charger.name} near={n} active={n === picked} onPick={() => setPicked(n)} />)}
     </ul>
   );
   return (

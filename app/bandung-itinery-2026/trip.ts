@@ -50,6 +50,7 @@ const CH = {
   cemerlang: c("PLN Hotel Cemerlang", "Jl. HOS Cokroaminoto 45", 22, "-6.912297,107.597774"),
   pvj: c("Parking+, Paris Van Java", "Jl. Sukajadi 131-139", 22, "-6.888577,107.596507"),
   uid: c("PLN UID Jawa Barat", "Jl. Asia Afrika 63", 22, "-6.920545,107.608166"),
+  km19: c("Rest Area KM 19A", "Jakarta-Cikampek toll. DC 50 and 24 kW", 50, "Rest Area KM 19A Tol Jakarta Cikampek"),
   km39: c("Rest Area KM 39A", "Jakarta-Cikampek toll. DC 50 kW", 50, "Rest Area KM 39A Tol Jakarta Cikampek"),
   km57: c("Rest Area KM 57A", "Jakarta-Cikampek toll. DC 200 and 50 kW, AC 22 kW", 200, "Rest Area KM 57A Tol Jakarta Cikampek", "Often the longest queue on this road"),
   km72: c("Rest Area KM 72A", "Cipularang toll. DC 50 and 24 kW", 50, "-6.466612,107.444503"),
@@ -194,14 +195,35 @@ export const NEAR_HOME: NearCharger[] = [
   near(CH.iconPlus, 4.4),
 ];
 
-/** Cibubur to Ciwalk by the Cimanggis-Cibitung, Cikampek and Cipularang tolls. `km` is from Cibubur. */
+export type Traveller = { who: string; how: string; min: number; by: "car" | "train"; from: string; wait?: number; note?: string };
+/** Where friends join the car. Google times on a Tuesday evening, 15 Dec 2026. */
+export const MEET = {
+  name: "LRT Bekasi Barat",
+  to: "Stasiun LRT Bekasi Barat",
+  time: "07.30",
+  travellers: [
+    { who: "From Cibubur", how: "26 km by car", min: 42, by: "car", from: "Cibubur Junction, Jakarta Timur" },
+    { who: "From Jakarta Garden City", how: "15 km by taxi", min: 31, by: "car", from: "AEON Mall Jakarta Garden City", note: "No car left behind for three days" },
+    {
+      who: "From LRT Setiabudi",
+      how: "Direct train",
+      min: 42,
+      by: "train",
+      from: "Stasiun LRT Setiabudi",
+      wait: 8,
+      note: "Bekasi Line towards Jati Mulya, not the Cibubur Line",
+    },
+  ] satisfies Traveller[] as Traveller[],
+};
+
+/** Cibubur to Ciwalk by way of the meeting point, on the ground-level Cikampek toll. `km` is from Cibubur. */
 export const DRIVE = {
-  origin: "Cibubur Junction, Jakarta Timur",
-  km: 143,
-  min: 155,
-  stops: [near(CH.km39, 44), near(CH.km57, 63), near(CH.km72, 78), near(CH.km88, 94)],
+  km: 152,
+  /** From the meeting point, without the charging stop. */
+  fromMeet: { km: 126, min: 153 },
+  stops: [near(CH.km19, 32), near(CH.km39, 53), near(CH.km57, 71), near(CH.km72, 86), near(CH.km88, 102)],
   /** KM 88A: the most fast units, and only the climb to Bandung left after it. */
-  pick: 3,
+  pick: 4,
 };
 
 export type Night = "braga" | "dago";
@@ -228,7 +250,7 @@ export const DRIVE_BATTERY = (() => {
 
 /** Whether to charge tonight: enough for tomorrow with 20% to spare means it can wait. */
 function advise(battery: number, need: number, next: boolean) {
-  const what = next ? "Tomorrow" : "The drive back to Cibubur";
+  const what = next ? "Tomorrow" : "The drive back by Bekasi Barat";
   const have = `You get there with about ${Math.max(0, Math.round(battery))}%. ${what} needs about ${Math.round(need)}%`;
   if (battery - need >= 20) return `${have}, so tonight is optional.`;
   // 80% would leave under 20% to spare.
@@ -303,7 +325,8 @@ export function leaveBy(time: string, min: number) {
 const embed = (params: Record<string, string>) =>
   `https://www.google.com/maps?${new URLSearchParams({ ...params, output: "embed" })}`;
 export const pinMap = (p: Place) => embed({ q: p.query, z: "15" });
-export const routeMap = (from: string, to: string) => embed({ saddr: from, daddr: to, dirflg: "d" });
+export const routeMap = (from: string, to: string, by: Traveller["by"] = "car") =>
+  embed({ saddr: from, daddr: to, dirflg: by === "car" ? "d" : "r" });
 export const chargerMap = (p: Place, ch: Charger) => routeMap(p.origin ?? p.query, ch.to);
 
 export const directions = (to: string) =>

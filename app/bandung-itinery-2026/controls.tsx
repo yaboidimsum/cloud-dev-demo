@@ -61,6 +61,47 @@ export function Navigate({ to, label, compact = false }: { to: string; label: st
   );
 }
 
+// A row that picks what the map above it shows. `action` sits outside the button.
+export function PickRow({
+  icon,
+  title,
+  detail,
+  note,
+  active,
+  onPick,
+  action,
+  children,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  detail: string;
+  note?: string;
+  active: boolean;
+  onPick: () => void;
+  action?: React.ReactNode;
+  children?: React.ReactNode;
+}) {
+  return (
+    <li className={`flex items-center gap-1 rounded-lg pr-1 transition-colors duration-150 ${active ? "bg-card shadow-[var(--elevation-raised)]" : ""}`}>
+      <button
+        type="button"
+        aria-pressed={active}
+        onClick={onPick}
+        className={`flex min-h-11 min-w-0 flex-1 cursor-pointer touch-manipulation items-start gap-3 rounded-lg p-3 text-left ${focusRing}`}
+      >
+        <span aria-hidden="true" className="mt-0.5 shrink-0">{icon}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-medium text-foreground">{title}</span>
+          <span className="block text-xs text-pretty tabular-nums text-muted-foreground">{detail}</span>
+          {note && <span className="block text-xs text-pretty text-muted-foreground">{note}</span>}
+          {children}
+        </span>
+      </button>
+      {action}
+    </li>
+  );
+}
+
 export function ChargerRow({ near }: { near: NearCharger }) {
   const { charger: c, km } = near;
   return (
