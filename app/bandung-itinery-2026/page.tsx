@@ -1,9 +1,18 @@
 import type { Metadata } from "next";
 import { Timeline } from "./timeline";
 
+const description = "Three days in Bandung in a BYD Atto 1 Dynamic, with the nearest charger for every stop.";
+
 export const metadata: Metadata = {
   title: "Bandung itinerary 2026",
-  description: "Three days in Bandung in a BYD Atto 1 Dynamic, with the nearest charger for every stop.",
+  description,
+  // The image is opengraph-image.png in this folder.
+  openGraph: {
+    title: "Bandung, three days by EV",
+    description,
+    url: "/bandung-itinery-2026",
+    type: "website",
+  },
   // A personal plan: reachable by link, kept out of search.
   robots: { index: false, follow: false },
 };
