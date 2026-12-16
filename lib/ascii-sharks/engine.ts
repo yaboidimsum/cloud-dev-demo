@@ -99,6 +99,13 @@ export class OceanEngine {
     window.removeEventListener("blur", this.onPointerLeave);
   }
 
+  /** Freeze on the current frame, or carry on from it (local patch). */
+  setStill(still: boolean) {
+    if (still === this.still) return;
+    this.still = still;
+    this.onMotionPreference();
+  }
+
   /** A single frame instead of a loop: asked for, or the user's motion preference. */
   private get frozen() {
     return this.still || this.reducedMotion.matches;

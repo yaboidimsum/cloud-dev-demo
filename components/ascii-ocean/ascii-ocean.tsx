@@ -40,11 +40,16 @@ export function AsciiOcean() {
   const dark = useDarkTheme();
   // The site-wide iso pause toggle (and prefers-reduced-motion) freezes it on one still frame.
   const paused = useIsoPaused();
-  // The dock's background-effects switch removes it entirely.
+  // The dock's background-effects switch hides the canvas. The engine stops drawing while its
+  // canvas is off screen, so switching back on carries on from where the sharks were.
   const on = useEffectsOn() && OCEAN.enabled;
 
   useEffect(() => {
     if (!on) return;
+    if (engineRef.current) {
+      engineRef.current.setStill(paused);
+      return;
+    }
     const engine = new OceanEngine(canvasRef.current!, roster(), {
       fish: OCEAN.fish,
       theme: document.documentElement.classList.contains("dark") ? "dark" : "light",
@@ -58,23 +63,30 @@ export function AsciiOcean() {
     engine.timeScale = OCEAN.speed;
     engine.world.sharkSpeed = OCEAN.sharkSpeed;
     engineRef.current = engine;
-    return () => {
-      engine.destroy();
-      engineRef.current = null;
-    };
   }, [paused, on]);
+
+  useEffect(
+    () => () => {
+      engineRef.current?.destroy();
+      engineRef.current = null;
+    },
+    [],
+  );
 
   // Read the class, not `dark`: on first render `dark` is still false and would flash paper.
   useEffect(() => {
     const isDark = document.documentElement.classList.contains("dark");
-    engineRef.current?.renderer.setTheme(isDark ? "dark" : "light");
+    const engine = engineRef.current;
+    if (!engine) return;
+    engine.renderer.setTheme(isDark ? "dark" : "light");
+    // Repaint now: while hidden or paused, no frame is coming to replace the old theme's colours.
+    engine.renderer.render(engine.world, 0);
   }, [dark]);
-
-  if (!on) return null;
 
   return (
     <canvas
       ref={canvasRef}
+      hidden={!on}
       data-ascii-ocean=""
       aria-hidden="true"
       className="pointer-events-none fixed top-0 left-0 -z-10 h-lvh w-full select-none font-mono"
