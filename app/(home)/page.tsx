@@ -1,0 +1,21 @@
+import { getBlogPostList } from "@/app/helpers/file-helpers";
+import HomeContributions from "@/components/home-contributions";
+import SeasonalSnowfall from "@/components/seasonal-snowfall";
+import HomeView from "./home-view";
+
+export default async function Home() {
+  const projects = await getBlogPostList("projects");
+  const featured = projects
+    .filter((p) => typeof p.featured === "number")
+    .toSorted((a, b) => (a.featured ?? 0) - (b.featured ?? 0))
+    .slice(0, 4);
+
+  return (
+    <div className="relative pt-10 pb-16">
+      <SeasonalSnowfall />
+      <div className="relative z-10">
+        <HomeView work={featured} activity={<HomeContributions />} />
+      </div>
+    </div>
+  );
+}
