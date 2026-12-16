@@ -5,10 +5,53 @@ import { B, DITHER, classColor, onFrame, reducedMotion, scanBand, skeletonMounte
 
 type Block = { x0: number; x1: number; y0: number; y1: number; r: number; paper: boolean };
 
+// Ghost mode: the box of every visible text line, image and icon under `root`, cut to whatever
+// clips it, so truncated, line-clamped and sr-only text count only for what shows.
+function ghostBoxes(root: HTMLElement) {
+  const boxes: { box: DOMRect; radius: number }[] = [];
+  const add = (r: DOMRect, from: HTMLElement | null, inset: number, radius = 0) => {
+    let { left, right } = r;
+    let top = r.top + inset;
+    let bottom = r.bottom - inset;
+    for (let p = from; p && p !== root; p = p.parentElement) {
+      if (getComputedStyle(p).overflow === "visible") continue;
+      const c = p.getBoundingClientRect();
+      left = Math.max(left, c.left);
+      right = Math.min(right, c.right);
+      top = Math.max(top, c.top);
+      bottom = Math.min(bottom, c.bottom);
+    }
+    if (right - left > 2 && bottom - top > 2)
+      boxes.push({ box: new DOMRect(left, top, right - left, bottom - top), radius });
+  };
+  const range = document.createRange();
+  const text = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (text.nextNode()) {
+    range.selectNodeContents(text.currentNode);
+    // 2px off the top and bottom keeps a gap between wrapped lines.
+    for (const r of range.getClientRects()) add(r, text.currentNode.parentElement, 2);
+  }
+  for (const media of root.querySelectorAll<HTMLElement>("img, svg")) {
+    const parent = media.parentElement!;
+    const { overflow, borderTopLeftRadius } = getComputedStyle(parent);
+    add(media.getBoundingClientRect(), parent, 0, overflow === "visible" ? 4 : parseFloat(borderTopLeftRadius) || 0);
+  }
+  return boxes;
+}
+
 // Wraps a loading skeleton. Every `.dither-block` inside is painted as ordered dither by one
 // canvas, under a scan band shared by the whole page. Until the canvas is ready the blocks
 // keep their plain pulse, so the skeleton never renders empty.
-export function DitherSkeleton({ className = "", children, ...rest }: HTMLAttributes<HTMLDivElement>) {
+//
+// `ghost` takes the page's real markup instead of hand-sized blocks: its text and images turn
+// invisible and inert, and each one's own box is dithered, so the skeleton can't be a different
+// size from the page.
+export function DitherSkeleton({
+  className = "",
+  ghost = false,
+  children,
+  ...rest
+}: HTMLAttributes<HTMLDivElement> & { ghost?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -48,6 +91,18 @@ export function DitherSkeleton({ className = "", children, ...rest }: HTMLAttrib
           paper: br.height > 48,
         };
       });
+      const ghosted = el.querySelector<HTMLElement>(":scope > [data-ghost]");
+      if (!ghosted) return;
+      for (const { box, radius } of ghostBoxes(ghosted))
+        blocks.push({
+          x0: Math.round((box.left - r.left) / cell),
+          x1: Math.round((box.right - r.left) / cell),
+          y0: Math.round((box.top - r.top) / cell),
+          y1: Math.round((box.bottom - r.top) / cell),
+          // rounded-full computes to a huge radius; cap it at a circle.
+          r: Math.min(radius, box.width / 2, box.height / 2) / cell,
+          paper: false,
+        });
     };
 
     const draw = (t: number) => {
@@ -106,11 +161,17 @@ export function DitherSkeleton({ className = "", children, ...rest }: HTMLAttrib
 
   return (
     <div ref={root} {...rest} className={`relative ${className}`}>
-      {children}
+      {ghost ? (
+        <div data-ghost="" inert>
+          {children}
+        </div>
+      ) : (
+        children
+      )}
       <canvas
         ref={canvas}
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-0 [image-rendering:pixelated]"
+        className="pointer-events-none absolute top-0 left-0 z-10 [image-rendering:pixelated]"
       />
     </div>
   );

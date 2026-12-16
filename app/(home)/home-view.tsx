@@ -5,10 +5,7 @@ import type React from "react";
 import AvailabilityIndicator from "@/components/availability-indicator";
 import ContactSheet from "@/components/contact-sheet";
 import ExperienceTimeline from "@/components/experience-timeline";
-import HomeContributions from "@/components/home-contributions";
 import PressCards from "@/components/press-cards";
-import SeasonalSnowfall from "@/components/seasonal-snowfall";
-import { getBlogPostList } from "@/app/helpers/file-helpers";
 import experienceData from "@/data/experience.json";
 
 const PROFILES = [
@@ -61,17 +58,26 @@ function SectionHeading({
   );
 }
 
-export default async function Home() {
-  const projects = await getBlogPostList("projects");
-  const featured = projects
-    .filter((p) => typeof p.featured === "number")
-    .toSorted((a, b) => (a.featured ?? 0) - (b.featured ?? 0))
-    .slice(0, 4);
+export type WorkItem = {
+  slug: string;
+  title: string;
+  abstract: string;
+  publishedOn: string;
+  /** Left out by the loading skeleton, which dithers the empty thumbnail. */
+  src?: string;
+};
 
+// The whole home page apart from its data. page.tsx fills it in and loading.tsx dithers it,
+// so the skeleton always has the page's exact layout.
+export default function HomeView({
+  work,
+  activity,
+}: {
+  work: WorkItem[];
+  activity: React.ReactNode;
+}) {
   return (
-    <div className="relative pt-10 pb-16">
-      <SeasonalSnowfall />
-      <div className="relative z-10">
+    <>
       <header className="mb-10">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -134,7 +140,7 @@ export default async function Home() {
         </dl>
       </section>
 
-      {featured.length > 0 && (
+      {work.length > 0 && (
         <section aria-labelledby="work-heading" className="mb-12">
           <SectionHeading
             id="work-heading"
@@ -151,19 +157,23 @@ export default async function Home() {
             Selected work
           </SectionHeading>
           <ul className="space-y-1">
-            {featured.map((p) => (
+            {work.map((p) => (
               <li
                 key={p.slug}
                 className="group relative -mx-2 flex items-center gap-4 rounded-lg px-2 py-2.5 transition-colors duration-150 hover:bg-secondary active:bg-secondary"
               >
-                <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-md bg-muted">
-                  <Image
-                    src={p.src}
-                    alt=""
-                    fill
-                    sizes="80px"
-                    className="object-cover -outline-offset-1 outline-1 outline-black/10 dark:outline-white/10"
-                  />
+                <div
+                  className={`relative h-12 w-20 shrink-0 overflow-hidden rounded-md bg-muted ${p.src ? "" : "dither-block"}`}
+                >
+                  {p.src && (
+                    <Image
+                      src={p.src}
+                      alt=""
+                      fill
+                      sizes="80px"
+                      className="object-cover -outline-offset-1 outline-1 outline-black/10 dark:outline-white/10"
+                    />
+                  )}
                 </div>
                 <div className="min-w-0 flex-1">
                   <h3 className="truncate text-sm font-medium text-foreground">
@@ -230,9 +240,8 @@ export default async function Home() {
 
       <section aria-labelledby="activity-heading">
         <SectionHeading id="activity-heading">GitHub activity</SectionHeading>
-        <HomeContributions />
+        {activity}
       </section>
-      </div>
-    </div>
+    </>
   );
 }

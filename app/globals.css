@@ -630,3 +630,12 @@ pre code.hljs {
   background: transparent;
   animation: none;
 }
+
+/* Ghost skeletons render the real page: its text and images keep their space but don't show. */
+[data-ghost] * {
+  color: transparent;
+  text-decoration-color: transparent;
+}
+[data-ghost] :is(img, svg) {
+  opacity: 0;
+}
