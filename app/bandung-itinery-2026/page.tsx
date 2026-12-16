@@ -42,6 +42,13 @@ export default function BandungItineraryPage() {
         <ul className="max-w-[65ch] list-disc space-y-2 pl-5 text-pretty">
           <li>Check each charger in PLN Mobile first. This list doesn&rsquo;t know if one is broken or busy.</li>
           <li>
+            How many kWh to buy, how to pay in PLN Mobile, and how to save battery on the climb to Pangalengan:{" "}
+            <a href="https://share.gemini.google/ad9L38aATfjP" target="_blank" rel="noopener noreferrer" className="text-foreground underline decoration-border underline-offset-4 transition-colors duration-150 hover:decoration-foreground">
+              Gemini conversation, in Indonesian
+            </a>
+            .
+          </li>
+          <li>
             One guide claims 50 kW fast charging at PLN Lembang and in Soreang. The directory says 22 kW,
             so this plan assumes slow.
           </li>
