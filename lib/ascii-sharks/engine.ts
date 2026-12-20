@@ -1,7 +1,7 @@
 // Vendored from github.com/stackedlol/ascii-sharks (MIT, (c) 2026 drewdi). See ./LICENSE.
 import { Life } from "./life";
 import { AsciiRenderer, type Stage, type Theme } from "./renderer";
-import { World, type SharkSpec } from "./world";
+import { World, type SharkSpec, type WorldSnapshot } from "./world";
 
 const STEP = 1 / 60;
 const MAX_STEPS = 4;
@@ -27,6 +27,11 @@ export interface OceanOptions {
   cellSize?: number;
   /** Run a Game of Life on the same cells, seeded by this function on every resize. */
   life?: (life: Life) => void;
+  /**
+   * A sessionStorage key: the fish and sharks are saved under it when the page is hidden and
+   * picked up again on reload, so the ocean carries on in that tab (local patch).
+   */
+  persist?: string;
 }
 
 /**
@@ -49,6 +54,7 @@ export class OceanEngine {
   private resizeObserver: ResizeObserver;
   private intersectionObserver: IntersectionObserver;
   private disposed = false;
+  private persist?: string;
 
   constructor(private canvas: HTMLCanvasElement, sharks?: SharkSpec[], options: OceanOptions = {}) {
     this.world = new World(sharks, options.fish, options.clearCentre ?? true, options.contain ?? false);
@@ -62,6 +68,12 @@ export class OceanEngine {
     if (options.cellSize) this.renderer.cellSize = options.cellSize;
     this.pointer = options.pointer ?? true;
     this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    this.persist = options.persist;
+    if (this.persist) {
+      this.world.restoreFrom = readSnapshot(this.persist);
+      window.addEventListener("pagehide", this.save);
+      document.addEventListener("visibilitychange", this.save);
+    }
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(canvas);
@@ -88,7 +100,10 @@ export class OceanEngine {
   }
 
   destroy() {
+    this.save();
     this.disposed = true;
+    window.removeEventListener("pagehide", this.save);
+    document.removeEventListener("visibilitychange", this.save);
     cancelAnimationFrame(this.raf);
     this.resizeObserver.disconnect();
     this.intersectionObserver.disconnect();
@@ -98,6 +113,16 @@ export class OceanEngine {
     document.documentElement.removeEventListener("pointerleave", this.onPointerLeave);
     window.removeEventListener("blur", this.onPointerLeave);
   }
+
+  private save = (e?: Event) => {
+    if (!this.persist || this.disposed || this.world.width === 0) return;
+    if (e?.type === "visibilitychange" && document.visibilityState === "visible") return;
+    try {
+      sessionStorage.setItem(this.persist, JSON.stringify(this.world.snapshot()));
+    } catch {
+      // Storage full or blocked: the next load starts a fresh ocean.
+    }
+  };
 
   /** Freeze on the current frame, or carry on from it (local patch). */
   setStill(still: boolean) {
@@ -201,4 +226,13 @@ export class OceanEngine {
   private onPointerLeave = () => {
     this.world.pointer.active = false;
   };
+}
+
+function readSnapshot(key: string): WorldSnapshot | null {
+  try {
+    const raw = sessionStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as WorldSnapshot) : null;
+  } catch {
+    return null;
+  }
 }
