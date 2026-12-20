@@ -163,6 +163,12 @@ export class OceanEngine {
 
   private frame = (now: number) => {
     const dt = Math.min(0.1, (now - this.last) / 1000) * this.timeScale;
+    // Local patch: the first frame after (re)starting can land on or before `last`. A step of
+    // 0 divides 0 by 0 in the turn rates, and the NaN spreads to every fish and stops the loop.
+    if (!(dt > 0)) {
+      this.raf = requestAnimationFrame(this.frame);
+      return;
+    }
     this.last = now;
     if (this.smooth) {
       // Every frame moves the sharks, so a 120 Hz screen gets 120 positions a second.
