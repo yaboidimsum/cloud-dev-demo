@@ -23,6 +23,7 @@ const PAGES: IndexEntry[] = [
   { value: "page:/blogs", href: "/blogs", title: "Writing", group: "Pages", keywords: ["blog", "posts"] },
   { value: "page:/resources", href: "/resources", title: "Resources", group: "Pages", keywords: ["links", "bookmarks"] },
   { value: "page:/agent-skills", href: "/agent-skills", title: "Agent skills", group: "Pages", keywords: ["skills", "ai", "claude", "npx", "install", "prompts"] },
+  { value: "page:/kaleidoscope", href: "/kaleidoscope", title: "Kaleidoscope", group: "Pages", keywords: ["memories", "memory lane", "photos", "years", "timeline"] },
   { value: "page:/card", href: "/card", title: "Contact card", group: "Pages", keywords: ["vcard", "contact", "qr"] },
 ];
 
