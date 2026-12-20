@@ -59,6 +59,8 @@ export function AsciiOcean() {
       still: paused,
       smooth: OCEAN.smooth,
       cellSize: OCEAN.cellSize || undefined,
+      // A reload in the same tab picks the sharks up where they were.
+      persist: "ascii-ocean",
     });
     engine.timeScale = OCEAN.speed;
     engine.world.sharkSpeed = OCEAN.sharkSpeed;

@@ -74,6 +74,16 @@ export interface Shark {
   depth: number;
 }
 
+/** Everything needed to carry a world over a page reload (local patch). */
+export interface WorldSnapshot {
+  width: number;
+  height: number;
+  time: number;
+  lastSpawn: number;
+  fish: Fish[];
+  sharks: (Omit<Shark, "nodes" | "target"> & { nodes: number[]; target: number })[];
+}
+
 export interface WorldEvent {
   kind: "eat" | "splash";
   x: number;
@@ -110,6 +120,8 @@ export class World {
   private tmp = { x: 0, y: 0 };
   /** Shark cruise-speed multiplier; fish keep their pace (local patch). */
   sharkSpeed = 1;
+  /** Used instead of a fresh seed on the first resize, if it fits this world (local patch). */
+  restoreFrom: WorldSnapshot | null = null;
 
   /**
    * fishCount overrides the area-based population (the sidebar wants a single small school).
@@ -161,6 +173,7 @@ export class World {
     this.perception = Math.max(cellH * 3, cellW * 5.5);
     this.foreignSep = cellW * 3;
 
+    if (first && this.restore()) return;
     if (first || this.fish.length === 0) {
       this.seed();
       return;
@@ -169,6 +182,58 @@ export class World {
       f.x = clamp(f.x, 0, width);
       f.y = clamp(f.y, 0, height);
     }
+  }
+
+  /** The current state, as plain JSON (local patch). */
+  snapshot(): WorldSnapshot {
+    return {
+      width: this.width,
+      height: this.height,
+      time: this.time,
+      lastSpawn: this.lastSpawn,
+      fish: this.fish,
+      sharks: this.sharks.map((sh) => ({
+        ...sh,
+        nodes: Array.from(sh.nodes),
+        target: sh.target ? this.fish.indexOf(sh.target) : -1,
+      })),
+    };
+  }
+
+  /**
+   * Take over a snapshot's fish and sharks (local patch). Positions scale to the new size; each
+   * shark moves as a whole so its body keeps its shape. Returns false, so the caller seeds a fresh
+   * world, when the snapshot has a different cast or fish count.
+   */
+  private restore() {
+    const snap = this.restoreFrom;
+    this.restoreFrom = null;
+    const total = this.fishCount ?? clamp(Math.round((this.width * this.height) / 4400), 85, 340);
+    if (
+      !snap ||
+      !(snap.width > 0 && snap.height > 0) ||
+      snap.fish.length !== total ||
+      snap.sharks.length !== this.sharkSpecs.length ||
+      snap.sharks.some((sh) => !this.sharkSpecs.some((spec) => spec.kind === sh.kind)) ||
+      snap.sharks.some((sh) => sh.nodes.length !== SHARK_NODES * 2)
+    )
+      return false;
+    const kx = this.width / snap.width;
+    const ky = this.height / snap.height;
+    this.time = snap.time;
+    this.lastSpawn = snap.lastSpawn;
+    this.fish = snap.fish.map((f) => ({ ...f, x: f.x * kx, y: f.y * ky }));
+    this.sharks = snap.sharks.map((sh) => {
+      const dx = sh.nodes[0] * (kx - 1);
+      const dy = sh.nodes[1] * (ky - 1);
+      return {
+        ...sh,
+        nodes: Float32Array.from(sh.nodes, (v, i) => v + (i % 2 ? dy : dx)),
+        target: this.fish[sh.target] ?? null,
+      };
+    });
+    this.bucketNext = new Int32Array(this.fish.length);
+    return true;
   }
 
   seed() {
