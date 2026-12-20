@@ -222,6 +222,10 @@ export class World {
     const ky = this.height / snap.height;
     this.time = snap.time;
     this.lastSpawn = snap.lastSpawn;
+    // JSON turns NaN and Infinity into null; a snapshot like that is not worth keeping.
+    const finite = (v: unknown) => typeof v === "number" && Number.isFinite(v);
+    if (!snap.fish.every((f) => finite(f.x) && finite(f.y) && finite(f.vx) && finite(f.vy) && finite(f.turn))) return false;
+    if (!snap.sharks.every((sh) => finite(sh.turn) && finite(sh.heading) && sh.nodes.every(finite))) return false;
     this.fish = snap.fish.map((f) => ({ ...f, x: f.x * kx, y: f.y * ky }));
     this.sharks = snap.sharks.map((sh) => {
       const dx = sh.nodes[0] * (kx - 1);
