@@ -468,10 +468,10 @@
   --tabs-bar-bg: rgba(255, 255, 255, 0.88);
   --tabs-pill-bg: #e5e5e0;
   --contrib-0: #e5e5e0;
-  --contrib-1: #c4c4bd;
-  --contrib-2: #8f8f8a;
-  --contrib-3: #52524f;
-  --contrib-4: #22221f;
+  --contrib-1: oklch(0.86 0.065 215);
+  --contrib-2: oklch(0.74 0.1 217);
+  --contrib-3: oklch(0.57 0.1 224);
+  --contrib-4: oklch(0.38 0.072 230);
 }
 
 .dark {
@@ -480,10 +480,10 @@
   --tabs-bar-bg: rgba(18, 18, 17, 0.9);
   --tabs-pill-bg: #22221f;
   --contrib-0: #1c1c1a;
-  --contrib-1: #3a3a37;
-  --contrib-2: #62625e;
-  --contrib-3: #a1a19e;
-  --contrib-4: #e5e5e0;
+  --contrib-1: oklch(0.34 0.05 224);
+  --contrib-2: oklch(0.47 0.078 221);
+  --contrib-3: oklch(0.65 0.105 218);
+  --contrib-4: oklch(0.86 0.085 212);
 }
 
 .t-tabs {
