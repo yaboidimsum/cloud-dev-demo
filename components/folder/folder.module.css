@@ -1,0 +1,16 @@
+/* Folder stock, shared by the site footer and the press pocket (plans/footer-decision.md).
+   One blue hue front and back; the back sheet is a step darker. */
+.folder {
+  --f-front: oklch(0.89 0.05 215);
+  --f-back: oklch(0.8 0.08 216);
+  --f-ink: oklch(0.27 0.045 230);
+  --f-ink-2: oklch(0.44 0.055 226);
+  --f-edge: rgb(255 255 255 / 0.5);
+}
+:global(.dark) .folder {
+  --f-front: oklch(0.29 0.04 222);
+  --f-back: oklch(0.23 0.036 224);
+  --f-ink: oklch(0.92 0.025 215);
+  --f-ink-2: oklch(0.73 0.04 216);
+  --f-edge: rgb(255 255 255 / 0.08);
+}
