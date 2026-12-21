@@ -18,7 +18,7 @@ function PlaceCard({ place: { name, mark, hue, title, when } }: { place: Place }
     <button
       type="button"
       aria-expanded={open}
-      aria-label={`${name}: ${title}, ${when}`}
+      aria-label={`${name.replace("\n", " ")}: ${title}, ${when}`}
       onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
       onPointerLeave={(e) => e.pointerType === "mouse" && setHovered(false)}
       onClick={() => setHeld((h) => !h)}
@@ -38,7 +38,7 @@ function PlaceCard({ place: { name, mark, hue, title, when } }: { place: Place }
           </span>
         }
       >
-        <span className="flex items-center gap-2 px-2 text-[15px] leading-tight font-semibold tracking-[-0.015em] text-balance">
+        <span className="flex items-center gap-2 px-2 text-sm leading-tight max-[379px]:gap-1.5 max-[379px]:text-[13px] font-semibold tracking-[-0.01em] whitespace-pre-line sm:text-[15px] sm:tracking-[-0.015em]">
           {mark && (
             // A mask, so the logo takes the text's colour in both themes.
             <span

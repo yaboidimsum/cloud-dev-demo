@@ -65,7 +65,7 @@ export function Paper({ open = false, under, children }: { open?: boolean; under
     // A spring, so letting go half way runs back from there.
     running.current = animate(peeled.current, target, {
       type: "spring",
-      duration: open ? 0.7 : 0.55,
+      duration: open ? 0.55 : 0.4,
       bounce: 0,
       onUpdate: draw,
       onComplete: () => draw(target),

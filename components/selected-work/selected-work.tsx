@@ -13,7 +13,7 @@ export type WorkItem = {
 
 export default function SelectedWork({ items }: { items: WorkItem[] }) {
   return (
-    <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2">
       {items.map((item) => {
         const cover = COVERS[item.slug];
         return (

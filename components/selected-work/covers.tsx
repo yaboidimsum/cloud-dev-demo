@@ -120,28 +120,28 @@ export const COVERS: Record<string, Cover> = {
   // Games: the title screen, then the game being played.
   spacesheep: {
     name: "SpaceSheep!",
-    line: "Herd sheep by hand or head, on the App Store",
+    line: "Herd sheep by head, on the App Store",
     background: "#2b3a36",
     art: <TitleScreen src="/portfolio/projects/spacesheep/title.webp" x={0.5} y={0.4} zoom={1.36} />,
     shot: { src: "/portfolio/projects/spacesheep/ufo-beam.webp", x: 0.5, y: 0.5, zoom: 1 },
   },
   "once-upon-a-trench": {
     name: "Once Upon a Trench",
-    line: "Deep-sea platformer, #12 of 42 in its game jam",
+    line: "Deep-sea platformer, #12 of 42 in a jam",
     background: "#1457a8",
     art: <TitleScreen src="/portfolio/projects/once-upon-a-trench/cover.jpg" x={0.5} y={0.5} zoom={1} />,
     shot: { src: "/portfolio/projects/once-upon-a-trench/image-2.jpg", x: 0.5, y: 0.3, zoom: 1 },
   },
   "all-points-south": {
     name: "All Points South",
-    line: "Wartime train arcade, #9 of 16 in its game jam",
+    line: "Wartime train arcade, #9 of 16 in a jam",
     background: "#1c1f1c",
     art: <TitleScreen src="/portfolio/projects/all-points-south/image-1.jpg" x={0.5} y={0.4} zoom={1} />,
     shot: { src: "/portfolio/projects/all-points-south/image-2.jpg", x: 0.5, y: 0.6, zoom: 1 },
   },
   "forest-patrol": {
     name: "Forest Patrol",
-    line: "Mystery thriller, won its game jam",
+    line: "Mystery thriller, first place in a jam",
     background: "#06140f",
     art: <TitleScreen src="/portfolio/projects/forest-patrol/image-1.jpg" x={0} y={0.76} zoom={1.74} />,
     shot: { src: "/portfolio/projects/forest-patrol/image-2.jpg", x: 0.6, y: 0.35, zoom: 1.15 },
