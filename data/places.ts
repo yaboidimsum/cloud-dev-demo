@@ -6,6 +6,7 @@ import experience from "@/data/experience.json";
 const PLACES: {
   /** The start of the company name in experience.json. */
   company: string;
+  /** A newline is where it breaks on the card. */
   name: string;
   /** In public/experience/marks, with its width over its height. Without one, just the name. */
   mark?: { file: string; ratio: number };
@@ -14,11 +15,12 @@ const PLACES: {
   /** A shorter title than the one in experience.json. */
   title?: string;
 }[] = [
+  { company: "Apple Developer Academy", name: "Apple Developer\nAcademy", mark: { file: "apple-developer-academy", ratio: 0.84 }, hue: 257, title: "Product Development Engineer, iOS" },
   { company: "Avalon AI", name: "Avalon AI", mark: { file: "avalon-ai", ratio: 1.36 }, hue: 225 },
   { company: "Engramind", name: "Engramind", hue: 300 },
   { company: "Astra Insurance", name: "Astra Insurance", mark: { file: "astra-insurance", ratio: 1.14 }, hue: 252, title: "UI/UX Designer, Design System" },
   { company: "Bangkit", name: "Bangkit", mark: { file: "bangkit", ratio: 1 }, hue: 28 },
-  { company: "Software House TC", name: "Software House TC", mark: { file: "its", ratio: 1.84 }, hue: 262 },
+  { company: "Software House TC", name: "Software\nHouse TC", mark: { file: "its", ratio: 1.84 }, hue: 262 },
   { company: "Alpha Academy", name: "Alpha Academy", mark: { file: "alpha-academy", ratio: 0.64 }, hue: 62 },
   { company: "COMPFEST", name: "COMPFEST", mark: { file: "compfest", ratio: 1.01 } },
   { company: "Smart City", name: "KCKS Lab, ITS", hue: 262 },
