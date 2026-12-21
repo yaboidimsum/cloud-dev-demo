@@ -46,7 +46,7 @@ function Tool({
           middle of the capitals (SF's cap height is 0.7em). */}
       <Icon
         aria-hidden="true"
-        className={`mr-[0.3em] inline-block size-[1.1em] overflow-hidden rounded-[0.25em] align-[-0.2em] shadow-[0_0_0_0.5px_rgb(255_255_255/0.2)] ${tiled ? "bg-[radial-gradient(circle_closest-side,#fff_88%,transparent_92%)]" : "p-[0.17em] text-white"}`}
+        className={`mr-[0.3em] inline-block size-[1.1em] overflow-hidden rounded-[0.25em] align-[-0.2em] shadow-[0_0_0_0.5px_rgb(255_255_255/0.2)] ${tiled ? "bg-[linear-gradient(#fff,#fff)] bg-size-[92%_92%] bg-center bg-no-repeat" : "p-[0.17em] text-white"}`}
         style={tiled ? { color } : { background: color }}
       />
       {children}
