@@ -1,15 +1,18 @@
-import { ArrowRight, FileText, Github, Linkedin } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FileText, Github, Linkedin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type React from "react";
 import type { IconType } from "react-icons";
 import { SiClaude, SiOpenai, SiReact, SiSwift } from "react-icons/si";
 import AvailabilityIndicator from "@/components/availability-indicator";
+import BookCall from "@/components/book-call/book-call";
 import ContactSheet from "@/components/contact-sheet";
-import ExperienceTimeline from "@/components/experience-timeline";
 import PressCards from "@/components/press-cards";
+import { PlaceCards } from "@/components/previously-at/place-cards";
 import SelectedWork, { type WorkItem } from "@/components/selected-work/selected-work";
+import Testimonials from "@/components/testimonials";
 import experienceData from "@/data/experience.json";
+import { places } from "@/data/places";
 
 const PROFILES = [
   { label: "GitHub", href: "https://github.com/yaboidimsum", icon: Github },
@@ -87,9 +90,11 @@ function SectionHeading({
 // so the skeleton always has the page's exact layout.
 export default function HomeView({
   work,
+  games,
   activity,
 }: {
   work: WorkItem[];
+  games: WorkItem[];
   activity: React.ReactNode;
 }) {
   return (
@@ -174,9 +179,37 @@ export default function HomeView({
         </section>
       )}
 
-      <section aria-labelledby="experience-heading" className="mb-12">
-        <SectionHeading id="experience-heading">Experience</SectionHeading>
-        <ExperienceTimeline />
+      {games.length > 0 && (
+        <section aria-labelledby="games-heading" className="mb-12">
+          <SectionHeading
+            id="games-heading"
+            aside={
+              <a
+                href="https://dimasps32.itch.io"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground ${focusRing}`}
+              >
+                Play on itch.io
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="sr-only"> (opens in new tab)</span>
+              </a>
+            }
+          >
+            Games
+          </SectionHeading>
+          <SelectedWork items={games} />
+        </section>
+      )}
+
+      <section aria-labelledby="testimonials-heading" className="mb-12">
+        <SectionHeading id="testimonials-heading">What others are saying</SectionHeading>
+        <Testimonials />
+      </section>
+
+      <section aria-labelledby="places-heading" className="mb-12">
+        <SectionHeading id="places-heading">Previously at</SectionHeading>
+        <PlaceCards places={places} />
       </section>
 
       <section aria-labelledby="education-heading" className="mb-12">
@@ -215,9 +248,14 @@ export default function HomeView({
         </p>
       </section>
 
-      <section aria-labelledby="activity-heading">
+      <section aria-labelledby="activity-heading" className="mb-12">
         <SectionHeading id="activity-heading">GitHub activity</SectionHeading>
         {activity}
+      </section>
+
+      <section aria-labelledby="book-heading">
+        <SectionHeading id="book-heading">Book a call</SectionHeading>
+        <BookCall />
       </section>
     </>
   );

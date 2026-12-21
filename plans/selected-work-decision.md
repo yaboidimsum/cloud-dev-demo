@@ -27,3 +27,9 @@
   - Resolve: big blocks that sharpen. The busiest, and unreadable at first.
   - Tuck: the cover shrinks into the corner. Hid part of the screenshot.
 - Small movements in the logos on hover: one motion per card is enough.
+
+## Games
+- A second grid under Selected work, with the same cards and the same reveal. The cover is the
+  game's own title screen; it dissolves into the game being played. Forest Patrol has no title
+  screen on file, so its cover is the radio scene.
+- Every project with `category: "game"` shows up, newest first.
