@@ -50,7 +50,8 @@ export default function BottomNavDock({ searchIndex }: { searchIndex: IndexEntry
   };
   const effectsOn = useEffectsOn();
 
-  if (pathname === "/card") return null;
+  // Pages that fill the screen on their own.
+  if (pathname === "/card" || pathname === "/context-aware-hover") return null;
 
   const nextTheme = theme === "light" ? "dark" : "light";
   const ThemeIcon = theme === "light" ? Moon : Sun;
