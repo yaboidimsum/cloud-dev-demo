@@ -1,0 +1,44 @@
+/* Words and rows arriving, one after another. */
+.arrive {
+  animation: arrive 360ms cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms) both;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    translate: 0 5px;
+  }
+}
+
+/* The light at the edge of the screen: a turning disc of colour, seen only near the four edges. */
+.edge {
+  --e: clamp(20px, 3vw, 34px);
+  mask:
+    linear-gradient(to right, #000, transparent var(--e), transparent calc(100% - var(--e)), #000),
+    linear-gradient(to bottom, #000, transparent var(--e), transparent calc(100% - var(--e)), #000);
+  mask-composite: add;
+}
+.edge > span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150vmax;
+  height: 150vmax;
+  margin: -75vmax;
+  animation: turn 7s linear infinite;
+}
+.edge[data-off] > span {
+  animation-play-state: paused;
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrive,
+  .edge > span {
+    animation: none;
+  }
+}

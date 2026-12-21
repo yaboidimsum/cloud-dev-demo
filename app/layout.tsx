@@ -91,7 +91,8 @@ export default async function RootLayout({
             <BottomNavDock searchIndex={await getSearchIndex()} />
             {/* With no footer to sit on, main clears the dock itself. */}
             <div className="flex min-w-0 flex-1 flex-col peer-data-dock:[&:not(:has(>footer))>main]:pb-[calc(7rem+env(safe-area-inset-bottom,0px))]">
-              <main id="main-content" className="shrink-0 grow overflow-auto p-4 pt-0 md:p-6 lg:overflow-visible lg:p-8">
+              {/* On Home, the booking menus open past main's end, over the footer. */}
+              <main id="main-content" className="shrink-0 grow overflow-auto has-[#book-heading]:overflow-visible p-4 pt-0 md:p-6 lg:overflow-visible lg:p-8">
                 <div className="mx-auto w-full max-w-[732px] px-4">
                   {children}
                 </div>

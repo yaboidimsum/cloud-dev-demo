@@ -1,10 +1,12 @@
 "use client";
 
 import { ArrowUpRight, Check } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import folder from "@/components/folder/folder.module.css";
 import { fillClass, useFill } from "./blank";
 import { homeTime, HOME_ZONE, requestLinks, useBooking, type Booking, type Field } from "./booking";
+import { Flow, Piece } from "./flow";
 import { MenuBlank } from "./menu-blank";
 import { Roll } from "./roll";
 import { WheelBlank } from "./wheel-blank";
@@ -57,6 +59,15 @@ function Request({ touch }: { touch: boolean }) {
   const [wheel, setWheel] = useState<string | null>(null);
   const { topic, length, day, time } = booking.fields;
 
+  // Picks made on the keyboard don't animate, and time only follows the day.
+  const still = useReducedMotion();
+  const texts = [topic, length, day, time].map((field) => field.options[field.index].text);
+  const shown = useRef(texts);
+  const typed = [topic, length, day].some((field, i) => field.how === "key" && texts[i] !== shown.current[i]);
+  useEffect(() => {
+    shown.current = texts;
+  });
+
   const blank = (field: Field) =>
     touch ? (
       <WheelBlank
@@ -74,17 +85,24 @@ function Request({ touch }: { touch: boolean }) {
   return (
     <div className="in-data-ghost:invisible">
       {/* A div: the menus and wheels inside it can't go in a paragraph. */}
-      <div className={sentence}>
-        <span className={plain}>Let’s talk about </span>
-        {blank(topic)}
-        <span className={plain}> for </span>
-        {blank(length)}
-        <span className={plain}>{booking.dayIsNear ? " " : " on "}</span>
-        {blank(day)}
-        <span className={plain}> at </span>
-        {blank(time)}
-        <span className={plain}>.</span>
-      </div>
+      <Flow layoutKey={texts.join("|")} instant={typed || !!still} className={sentence}>
+        <span className={plain}>Let’s talk about</span> <Piece id="topic">{blank(topic)}</Piece>{" "}
+        <Piece id="for">
+          <span className={plain}>for</span>
+        </Piece>{" "}
+        <Piece id="length">{blank(length)}</Piece>{" "}
+        <Piece id="on" gone={booking.dayIsNear}>
+          <span className={plain}>on</span>
+        </Piece>{" "}
+        <Piece id="day">{blank(day)}</Piece>{" "}
+        <Piece id="at">
+          <span className={plain}>at</span>
+        </Piece>{" "}
+        <Piece id="time">
+          {blank(time)}
+          <span className={plain}>.</span>
+        </Piece>
+      </Flow>
       <Send booking={booking} />
     </div>
   );
