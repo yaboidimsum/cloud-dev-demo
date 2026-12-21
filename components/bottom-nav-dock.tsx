@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Bookmark, Fish, FishOff, Home, LayoutGrid, Moon, Palette, Search, Sun } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Bookmark, Fish, FishOff, Home, LayoutGrid, Moon, Palette, Search, Sun, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { setEffectsOn, useEffectsOn } from "@/components/background-effects";
 import CommandPalette from "@/components/command-palette";
+import { useDockLens } from "@/components/use-dock-lens";
 import { useTheme } from "@/context/theme-context";
 import type { IndexEntry } from "@/lib/search-index";
 
@@ -19,35 +20,35 @@ const NAV_ITEMS = [
 const itemClass =
   "t-tab group relative flex h-11 w-11 items-center justify-center rounded-full active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-// Mouse hover waits 300ms so passing over the dock doesn't flash every label; once one
-// label has shown, neighbours show instantly until the pointer has been off the dock for
-// 300ms. Keyboard focus shows it immediately. Touch never sees it (labels are aria-label).
-// Esc hides labels until the pointer or focus leaves the dock (WCAG 1.4.13).
+// Shows at once, with the lens. Touch never sees it (labels are aria-label). Esc hides labels
+// until the pointer or focus leaves the dock (WCAG 1.4.13).
 function Tooltip({ children }: { children: string }) {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-md bg-foreground px-2 py-1 text-xs font-medium whitespace-nowrap text-background opacity-0 transition-opacity duration-150 group-focus-visible:opacity-100 in-data-tips-hidden:hidden [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-hover:delay-300 in-data-tips-warm:duration-0 [@media(hover:hover)]:in-data-tips-warm:group-hover:delay-0"
+      className="pointer-events-none absolute bottom-full left-1/2 mb-2.5 -translate-x-1/2 rounded-md bg-foreground px-2 py-1 text-xs font-medium whitespace-nowrap text-background opacity-0 group-focus-visible:opacity-100 in-data-tips-hidden:hidden [@media(hover:hover)]:group-hover:opacity-100"
     >
       {children}
     </span>
   );
 }
 
+/** The wrapper outlives the icon, so it stays magnified when a click swaps what's inside. */
+const Glyph = ({ icon: Icon }: { icon: LucideIcon }) => (
+  <span data-magnify>
+    <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+  </span>
+);
+
 export default function BottomNavDock({ searchIndex }: { searchIndex: IndexEntry[] }) {
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
   const [tipsHidden, setTipsHidden] = useState(false);
-  const [tipsWarm, setTipsWarm] = useState(false);
   const [modKey, setModKey] = useState("⌘");
   useEffect(() => {
     if (!/Mac|iPhone|iPad/.test(navigator.platform)) setModKey("Ctrl ");
   }, []);
-  const warmTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const warmAfter = (ms: number, warm: boolean) => {
-    clearTimeout(warmTimer.current);
-    warmTimer.current = setTimeout(() => setTipsWarm(warm), ms);
-  };
+  const { dock, lens, onPointerEnter, onPointerMove, onPointerLeave } = useDockLens();
   const effectsOn = useEffectsOn();
 
   // Pages that fill the screen on their own.
@@ -62,20 +63,26 @@ export default function BottomNavDock({ searchIndex }: { searchIndex: IndexEntry
       className="peer fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-1/2 z-50 -translate-x-1/2 sm:bottom-8"
     >
       <nav
+        ref={dock}
         aria-label="Primary"
         className="t-tabs flex items-center shadow-[var(--elevation-raised)]"
         data-tips-hidden={tipsHidden || undefined}
-        data-tips-warm={tipsWarm || undefined}
         onKeyDown={(e) => e.key === "Escape" && setTipsHidden(true)}
-        onPointerEnter={(e) => e.pointerType === "mouse" && !tipsWarm && warmAfter(300, true)}
+        onPointerEnter={onPointerEnter}
+        onPointerMove={onPointerMove}
         onPointerLeave={() => {
           setTipsHidden(false);
-          warmAfter(300, false);
+          onPointerLeave();
         }}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget)) setTipsHidden(false);
         }}
       >
+        <span
+          ref={lens}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1 -left-[26px] h-11 w-[52px] rounded-full bg-white/90 opacity-0 shadow-[inset_0_0_0_1px_rgb(255_255_255),inset_0_-6px_10px_-6px_rgb(0_0_0/0.12),0_0_0_1px_rgb(0_0_0/0.05),0_4px_12px_-2px_rgb(0_0_0/0.2)] dark:bg-white/16 dark:shadow-[inset_0_1px_1px_rgb(255_255_255/0.35),inset_0_0_0_1px_rgb(255_255_255/0.12),0_4px_12px_-2px_rgb(0_0_0/0.6)]"
+        />
         {NAV_ITEMS.map((item) => {
           const isActive =
             pathname === item.href ||
@@ -88,7 +95,7 @@ export default function BottomNavDock({ searchIndex }: { searchIndex: IndexEntry
               aria-label={item.name}
               className={itemClass}
             >
-              <item.icon className="h-[18px] w-[18px]" aria-hidden="true" />
+              <Glyph icon={item.icon} />
               <span
                 aria-hidden="true"
                 className={`absolute bottom-1 h-1 w-1 rounded-full bg-current transition-opacity duration-150 ${
@@ -104,7 +111,7 @@ export default function BottomNavDock({ searchIndex }: { searchIndex: IndexEntry
           entries={searchIndex}
           triggerClassName={`${itemClass} cursor-pointer border-0 bg-transparent p-0 font-normal text-inherit`}
         >
-          <Search className="h-[18px] w-[18px]" aria-hidden="true" />
+          <Glyph icon={Search} />
           <Tooltip>{`Search ${modKey}K`}</Tooltip>
         </CommandPalette>
 
@@ -116,7 +123,7 @@ export default function BottomNavDock({ searchIndex }: { searchIndex: IndexEntry
           aria-label={`Switch to ${nextTheme} mode`}
           className={`${itemClass} cursor-pointer`}
         >
-          <ThemeIcon className="h-[18px] w-[18px]" aria-hidden="true" />
+          <Glyph icon={ThemeIcon} />
           <Tooltip>{nextTheme === "dark" ? "Dark mode" : "Light mode"}</Tooltip>
         </button>
 
@@ -128,11 +135,7 @@ export default function BottomNavDock({ searchIndex }: { searchIndex: IndexEntry
           aria-label="Background effects"
           className={`${itemClass} cursor-pointer`}
         >
-          {effectsOn ? (
-            <Fish className="h-[18px] w-[18px]" aria-hidden="true" />
-          ) : (
-            <FishOff className="h-[18px] w-[18px]" aria-hidden="true" />
-          )}
+          <Glyph icon={effectsOn ? Fish : FishOff} />
           <Tooltip>{effectsOn ? "Turn off effects" : "Turn on effects"}</Tooltip>
         </button>
       </nav>

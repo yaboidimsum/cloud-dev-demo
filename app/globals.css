@@ -326,6 +326,11 @@
     scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
   }
 
+  /* On Home, clear of the notch at the top too */
+  html:has([data-notch]) {
+    scroll-padding-top: 3.5rem;
+  }
+
   [id] {
     scroll-margin-top: 5rem;
   }

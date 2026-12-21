@@ -13,7 +13,8 @@ export default async function Home() {
   const games = projects.filter((p) => p.category === "game");
 
   return (
-    <div className="relative pt-10 pb-16">
+    // On phones the notch hangs over the profile links, so the page starts below it.
+    <div className="relative pt-10 pb-16 max-sm:pt-16">
       <SeasonalSnowfall />
       <div className="relative z-10">
         <HomeView work={featured} games={games} activity={<HomeContributions />} />

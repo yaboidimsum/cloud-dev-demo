@@ -11,7 +11,7 @@ const ROWS = Array.from({ length: 4 }, (_, i) => ({
 // In its own route group so pages without a loading file don't fall back to Home's skeleton.
 export default function HomeLoading() {
   return (
-    <DitherSkeleton ghost className="pt-10 pb-16">
+    <DitherSkeleton ghost className="pt-10 pb-16 max-sm:pt-16">
       <HomeView
         work={ROWS}
         games={ROWS}

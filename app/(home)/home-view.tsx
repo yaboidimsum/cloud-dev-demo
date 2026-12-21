@@ -4,7 +4,6 @@ import Link from "next/link";
 import type React from "react";
 import type { IconType } from "react-icons";
 import { SiClaude, SiOpenai, SiReact, SiSwift } from "react-icons/si";
-import AvailabilityIndicator from "@/components/availability-indicator";
 import BookCall from "@/components/book-call/book-call";
 import ContactSheet from "@/components/contact-sheet";
 import PressCards from "@/components/press-cards";
@@ -146,18 +145,6 @@ export default function HomeView({
 
         <ContactSheet />
       </header>
-
-      <section aria-labelledby="now-heading" className="mb-12">
-        <h2 id="now-heading" className="sr-only">
-          Now
-        </h2>
-        <dl className="grid grid-cols-[5.5rem_1fr] gap-x-4 gap-y-2.5 border-y border-border py-4 text-sm">
-          <dt className="text-muted-foreground">Status</dt>
-          <dd>
-            <AvailabilityIndicator available={true} />
-          </dd>
-        </dl>
-      </section>
 
       {work.length > 0 && (
         <section aria-labelledby="work-heading" className="mb-12">
