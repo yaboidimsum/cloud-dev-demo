@@ -27,7 +27,28 @@ export default function BookCall() {
     () => matchMedia(TOUCH).matches,
     () => null,
   );
-  return <div className="min-h-[15.75rem] sm:min-h-[12.75rem]">{touch !== null && <Request touch={touch} />}</div>;
+  return touch === null ? <Space /> : <Request touch={touch} />;
+}
+
+const sentence = "text-[25px] leading-[1.65] font-medium tracking-[-0.022em] text-foreground sm:text-[30px]";
+const HINT = "Opens Google Calendar with me as a guest. I’ll confirm from there.";
+
+/** The section's exact height at any width: the opening sentence, laid out but not shown. */
+function Space() {
+  // Padding, caret and all, as wide as a Blank.
+  const blank = (text: string) => <span className="inline-block pr-[1.02em] pl-[0.32em] leading-[1.38] whitespace-nowrap">{text}</span>;
+  return (
+    <div aria-hidden="true" className="invisible">
+      <div className={sentence}>
+        Let’s talk about {blank("an iOS app")} for {blank("30 minutes")} {blank("tomorrow")} at {blank("10:00")}.
+      </div>
+      <div className="mt-7 flex flex-wrap gap-2 text-[15px] font-medium">
+        <span className="h-11 px-5 pr-[2.6rem]">Send an invite</span>
+        <span className="h-11 px-4 max-[379px]:px-0">Email me instead</span>
+      </div>
+      <p className="mt-3 text-[13px] text-pretty">{HINT}</p>
+    </div>
+  );
 }
 
 function Request({ touch }: { touch: boolean }) {
@@ -53,7 +74,7 @@ function Request({ touch }: { touch: boolean }) {
   return (
     <div className="in-data-ghost:invisible">
       {/* A div: the menus and wheels inside it can't go in a paragraph. */}
-      <div className="text-[25px] leading-[1.65] font-medium tracking-[-0.022em] text-foreground sm:text-[30px]">
+      <div className={sentence}>
         <span className={plain}>Let’s talk about </span>
         {blank(topic)}
         <span className={plain}> for </span>
@@ -118,7 +139,7 @@ function Send({ booking }: { booking: Booking }) {
         </a>
         <a
           href={email}
-          className="inline-flex h-11 touch-manipulation items-center rounded-full px-4 text-[15px] font-medium text-foreground transition-[background-color,scale] duration-150 ease-out hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.97]"
+          className="inline-flex h-11 touch-manipulation items-center rounded-full px-4 text-[15px] max-[379px]:px-0 font-medium text-foreground transition-[background-color,scale] duration-150 ease-out hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.97]"
         >
           Email me instead
         </a>
@@ -130,7 +151,7 @@ function Send({ booking }: { booking: Booking }) {
             {home.day} for me in Jakarta.
           </>
         ) : (
-          "Opens Google Calendar with me as a guest. I’ll confirm from there."
+          HINT
         )}
       </p>
     </div>

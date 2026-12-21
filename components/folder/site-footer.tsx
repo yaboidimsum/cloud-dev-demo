@@ -13,7 +13,7 @@ import { paper, RISE, TabShoulder } from "./parts";
 const WITHOUT = /^\/(card|card-dina|bandung-itinery-2026|context-aware-hover|experimental|proto)(\/|$)/;
 
 const TILT = [-3, 2.5, -1.5, 3];
-const wrap = "mx-auto w-full max-w-5xl px-8";
+const wrap = "mx-auto w-full max-w-5xl px-8 md:px-10 lg:px-8";
 
 type Lift = {
   onPointerEnter: (e: PointerEvent) => void;

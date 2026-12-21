@@ -93,7 +93,7 @@ function Wheel({ field, done }: { field: Field; done: (index: number, how: How) 
       ref={box}
       initial={still ? { opacity: 0 } : { opacity: 0, scaleX: 0.96, scaleY: 0.4 }}
       animate={{ opacity: 1, scaleX: 1, scaleY: 1 }}
-      exit={{ opacity: 0, scaleY: still ? 1 : 0.6, transition: { duration: 0.14 } }}
+      exit={{ opacity: 0, scaleY: still ? 1 : 0.6, pointerEvents: "none", transition: { duration: 0.14 } }}
       transition={{ type: "spring", duration: 0.34, bounce: 0.12 }}
       style={{ x: "-50%", y: "-50%" }}
       className="absolute top-1/2 left-1/2 rounded-2xl bg-popover shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_18px_44px_-12px_rgb(0_0_0/0.3)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.12)]"

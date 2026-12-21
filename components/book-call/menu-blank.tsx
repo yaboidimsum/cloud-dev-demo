@@ -115,7 +115,7 @@ function Popover({ origin, still, children }: { origin: string; still: boolean; 
       ref={ref}
       initial={still ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: -4 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: still ? 1 : 0.98, transition: { duration: 0.12 } }}
+      exit={{ opacity: 0, scale: still ? 1 : 0.98, pointerEvents: "none", transition: { duration: 0.12 } }}
       transition={{ type: "spring", duration: 0.26, bounce: 0 }}
       style={{ transformOrigin: `${origin} 0px` }}
       className="absolute top-[calc(100%+6px)] left-0 min-w-full rounded-xl bg-popover p-1 shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_4px_10px_-2px_rgb(0_0_0/0.08),0_18px_36px_-12px_rgb(0_0_0/0.25)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.12)]"

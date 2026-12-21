@@ -16,7 +16,7 @@ export default function HomeLoading() {
         work={ROWS}
         games={ROWS}
         // The height ContributionGraph renders at.
-        activity={<div className="dither-block h-[194px] rounded-md bg-muted sm:h-[172px]" />}
+        activity={<div className="dither-block h-[174px] rounded-md bg-muted sm:h-[152px]" />}
       />
     </DitherSkeleton>
   );

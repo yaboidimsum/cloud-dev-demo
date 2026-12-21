@@ -135,7 +135,7 @@ export default function HomeView({
         </div>
 
         <p className="mt-4 max-w-[52ch] text-[17px] leading-[1.7] text-pretty text-muted-foreground">
-          Jakarta-based design engineer, 3 years in. I use{" "}
+          Jakarta-based design engineer, 3&nbsp;years in. I use{" "}
           <Tool icon={SiClaude} color="#d97757">Claude</Tool>,{" "}
           <Tool icon={SiOpenai} color="#161615">Codex</Tool> and other AI tools to design systems and
           interfaces, and to ship them in <Tool icon={SiReact} color="#0b7ea4">React</Tool> and{" "}
@@ -218,9 +218,9 @@ export default function HomeView({
           {experienceData.education.slice(0, 2).map((school) => (
             <li
               key={`${school.institution}-${school.period}`}
-              className="grid grid-cols-[4.5rem_1fr] gap-x-4 border-b border-border py-3 sm:grid-cols-[6rem_1fr]"
+              className="grid grid-cols-[5.25rem_1fr] gap-x-3 border-b border-border py-3 sm:grid-cols-[6rem_1fr]"
             >
-              <span className="pt-px text-sm tabular-nums text-muted-foreground">
+              <span className="pt-px text-sm whitespace-nowrap tabular-nums text-muted-foreground">
                 {yearRange(school.period)}
               </span>
               <div className="min-w-0">
