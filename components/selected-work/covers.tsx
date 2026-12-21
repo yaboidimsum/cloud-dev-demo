@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 
 function HitchMark() {
@@ -26,14 +27,32 @@ function AxenMark() {
   );
 }
 
+/** What a picture shows of itself: x and y as in object-position, then scaled up around that point. */
+type Framing = { src: string; x: number; y: number; zoom: number };
+
+/** A game's own title screen, filling the cover. */
+function TitleScreen({ src, x, y, zoom }: Framing) {
+  const at = `${x * 100}% ${y * 100}%`;
+  return (
+    <Image
+      src={src}
+      alt=""
+      fill
+      sizes={`(min-width: 640px) ${Math.round(344 * zoom)}px, ${Math.round(90 * zoom)}vw`}
+      className="object-cover"
+      style={{ objectPosition: at, transformOrigin: at, scale: zoom }}
+    />
+  );
+}
+
 export type Cover = {
   /** The product's short name, shown instead of the project's full title. */
   name: string;
   line: string;
   background: string;
   art: ReactNode;
-  /** What the cover dissolves into, and the part of it to frame (x and y as in object-position). */
-  shot: { src: string; x: number; y: number; zoom: number };
+  /** What the cover dissolves into. */
+  shot: Framing;
 };
 
 /** Covers by project slug. A featured project without one falls back to its header image. */
@@ -96,5 +115,35 @@ export const COVERS: Record<string, Cover> = {
       </span>
     ),
     shot: { src: "/portfolio/projects/axen-software/header.png", x: 0.3, y: 0, zoom: 1.6 },
+  },
+
+  // Games: the title screen, then the game being played.
+  spacesheep: {
+    name: "SpaceSheep!",
+    line: "Herd sheep by hand or head, on the App Store",
+    background: "#2b3a36",
+    art: <TitleScreen src="/portfolio/projects/spacesheep/title.webp" x={0.5} y={0.4} zoom={1.36} />,
+    shot: { src: "/portfolio/projects/spacesheep/ufo-beam.webp", x: 0.5, y: 0.5, zoom: 1 },
+  },
+  "once-upon-a-trench": {
+    name: "Once Upon a Trench",
+    line: "Deep-sea platformer, #12 of 42 in its game jam",
+    background: "#1457a8",
+    art: <TitleScreen src="/portfolio/projects/once-upon-a-trench/cover.jpg" x={0.5} y={0.5} zoom={1} />,
+    shot: { src: "/portfolio/projects/once-upon-a-trench/image-2.jpg", x: 0.5, y: 0.3, zoom: 1 },
+  },
+  "all-points-south": {
+    name: "All Points South",
+    line: "Wartime train arcade, #9 of 16 in its game jam",
+    background: "#1c1f1c",
+    art: <TitleScreen src="/portfolio/projects/all-points-south/image-1.jpg" x={0.5} y={0.4} zoom={1} />,
+    shot: { src: "/portfolio/projects/all-points-south/image-2.jpg", x: 0.5, y: 0.6, zoom: 1 },
+  },
+  "forest-patrol": {
+    name: "Forest Patrol",
+    line: "Mystery thriller, won its game jam",
+    background: "#06140f",
+    art: <TitleScreen src="/portfolio/projects/forest-patrol/image-1.jpg" x={0} y={0.76} zoom={1.74} />,
+    shot: { src: "/portfolio/projects/forest-patrol/image-2.jpg", x: 0.6, y: 0.35, zoom: 1.15 },
   },
 };

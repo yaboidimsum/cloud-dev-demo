@@ -14,6 +14,7 @@ export default function HomeLoading() {
     <DitherSkeleton ghost className="pt-10 pb-16">
       <HomeView
         work={ROWS}
+        games={ROWS}
         // The height ContributionGraph renders at.
         activity={<div className="dither-block h-[194px] rounded-md bg-muted sm:h-[172px]" />}
       />

@@ -1,0 +1,11 @@
+/* Under each card: one pastel recipe, turned to the company's hue (`--hue`, `--tint` 0 for grey). */
+.under {
+  --front: oklch(0.9 calc(0.052 * var(--tint)) var(--hue));
+  --ink: oklch(0.3 calc(0.07 * var(--tint)) var(--hue));
+  --ink-2: oklch(0.45 calc(0.07 * var(--tint)) var(--hue));
+}
+:global(.dark) .under {
+  --front: oklch(0.31 calc(0.055 * var(--tint)) var(--hue));
+  --ink: oklch(0.93 calc(0.03 * var(--tint)) var(--hue));
+  --ink-2: oklch(0.77 calc(0.05 * var(--tint)) var(--hue));
+}
