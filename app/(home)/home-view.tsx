@@ -2,6 +2,8 @@ import { ArrowRight, FileText, Github, Linkedin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type React from "react";
+import type { IconType } from "react-icons";
+import { SiClaude, SiOpenai, SiReact, SiSwift } from "react-icons/si";
 import AvailabilityIndicator from "@/components/availability-indicator";
 import ContactSheet from "@/components/contact-sheet";
 import ExperienceTimeline from "@/components/experience-timeline";
@@ -24,6 +26,33 @@ const PROFILES = [
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+/** A tool's name with its logo, kept on one line. */
+function Tool({
+  icon: Icon,
+  color,
+  tiled = false,
+  children,
+}: {
+  icon: IconType;
+  color: string;
+  /** The logo is already a tile with the mark cut out of it, so it fills ours. */
+  tiled?: boolean;
+  children: string;
+}) {
+  return (
+    <span className="font-medium whitespace-nowrap text-foreground">
+      {/* 1.1em tile. Its bottom sits 0.2em under the baseline, which puts its middle on the
+          middle of the capitals (SF's cap height is 0.7em). */}
+      <Icon
+        aria-hidden="true"
+        className={`mr-[0.3em] inline-block size-[1.1em] overflow-hidden rounded-[0.25em] align-[-0.2em] shadow-[0_0_0_0.5px_rgb(255_255_255/0.2)] ${tiled ? "bg-[linear-gradient(#fff,#fff)] bg-size-[92%_92%] bg-center bg-no-repeat" : "p-[0.17em] text-white"}`}
+        style={tiled ? { color } : { background: color }}
+      />
+      {children}
+    </span>
+  );
+}
 
 function publishedYear(iso: string) {
   const date = new Date(iso);
@@ -94,9 +123,6 @@ export default function HomeView({
               </div>
               <h1 className="text-xl font-medium text-foreground">Awan</h1>
             </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              iOS &amp; Design Engineer · Jakarta
-            </p>
           </div>
 
           <nav aria-label="Profiles" className="-mt-2 -mr-2.5 flex">
@@ -116,11 +142,12 @@ export default function HomeView({
           </nav>
         </div>
 
-        <p className="mt-4 max-w-[60ch] text-pretty text-muted-foreground">
-          I design and build native iOS apps in SwiftUI, from Figma prototype to
-          TestFlight. Right now I&apos;m shipping apps at the Apple Developer
-          Academy. Before that I built design systems and web products in React
-          at Avalon AI.
+        <p className="mt-4 max-w-[52ch] text-[17px] leading-[1.7] text-pretty text-muted-foreground">
+          Jakarta-based design engineer, 3 years in. I use{" "}
+          <Tool icon={SiClaude} color="#d97757">Claude</Tool>,{" "}
+          <Tool icon={SiOpenai} color="#161615">Codex</Tool> and other AI tools to design systems and
+          interfaces, and to ship them in <Tool icon={SiReact} color="#0b7ea4">React</Tool> and{" "}
+          <Tool icon={SiSwift} color="#f05138" tiled>SwiftUI</Tool>.
         </p>
 
         <PressCards className="mt-6" />

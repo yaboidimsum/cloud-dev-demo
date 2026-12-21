@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The footer's © year and "Updated" month. Inlined, so server and client agree.
+  env: { BUILD_DATE: new Date().toISOString() },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

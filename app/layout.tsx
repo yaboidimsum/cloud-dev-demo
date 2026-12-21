@@ -5,6 +5,7 @@ import BottomNavDock from "@/components/bottom-nav-dock";
 import { getSearchIndex } from "@/lib/search-index";
 import { ThemeProvider } from "@/context/theme-context";
 import MotionProvider from "@/components/motion-provider";
+import SiteFooter from "@/components/folder/site-footer";
 import { AsciiOcean } from "@/components/ascii-ocean/ascii-ocean";
 
 export const viewport: Viewport = {
@@ -25,9 +26,6 @@ export const metadata: Metadata = {
     template: "%s · Awan",
   },
   description: "iOS and design engineer building native apps in SwiftUI and interfaces in React.",
-  icons: {
-    icon: "/favicon_io/favicon.ico",
-  },
   openGraph: {
     title: "Awan · iOS & Design Engineer",
     description: "iOS and design engineer building native apps in SwiftUI and interfaces in React.",
@@ -91,14 +89,15 @@ export default async function RootLayout({
           <div className="isolate flex min-h-dvh bg-background text-foreground">
             <AsciiOcean />
             <BottomNavDock searchIndex={await getSearchIndex()} />
-            <main
-              id="main-content"
-              className="flex-1 overflow-auto p-4 pt-0 peer-data-dock:pb-[calc(7rem+env(safe-area-inset-bottom,0px))] md:p-6 md:peer-data-dock:pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:overflow-visible lg:p-8 lg:peer-data-dock:pb-[calc(7rem+env(safe-area-inset-bottom,0px))]"
-            >
-              <div className="mx-auto w-full max-w-[732px] px-4">
-                {children}
-              </div>
-            </main>
+            {/* With no footer to sit on, main clears the dock itself. */}
+            <div className="flex min-w-0 flex-1 flex-col peer-data-dock:[&:not(:has(>footer))>main]:pb-[calc(7rem+env(safe-area-inset-bottom,0px))]">
+              <main id="main-content" className="shrink-0 grow overflow-auto p-4 pt-0 md:p-6 lg:overflow-visible lg:p-8">
+                <div className="mx-auto w-full max-w-[732px] px-4">
+                  {children}
+                </div>
+              </main>
+              <SiteFooter />
+            </div>
           </div>
           </MotionProvider>
         </ThemeProvider>
