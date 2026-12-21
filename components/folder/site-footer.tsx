@@ -9,8 +9,8 @@ import { CONTACT, PAGES, PRINTS, WORK } from "@/data/footer";
 import styles from "./folder.module.css";
 import { paper, RISE, TabShoulder } from "./parts";
 
-// Pages that stand alone: the contact cards, the trip plan and the throwaway prototypes.
-const WITHOUT = /^\/(card|card-dina|bandung-itinery-2026|experimental|proto)(\/|$)/;
+// Pages that stand alone: the contact cards, the trip plan, the hover demo and the prototypes.
+const WITHOUT = /^\/(card|card-dina|bandung-itinery-2026|context-aware-hover|experimental|proto)(\/|$)/;
 
 const TILT = [-3, 2.5, -1.5, 3];
 const wrap = "mx-auto w-full max-w-5xl px-8";
