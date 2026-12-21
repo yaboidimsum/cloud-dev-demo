@@ -8,6 +8,7 @@ import AvailabilityIndicator from "@/components/availability-indicator";
 import ContactSheet from "@/components/contact-sheet";
 import ExperienceTimeline from "@/components/experience-timeline";
 import PressCards from "@/components/press-cards";
+import SelectedWork, { type WorkItem } from "@/components/selected-work/selected-work";
 import experienceData from "@/data/experience.json";
 
 const PROFILES = [
@@ -54,11 +55,6 @@ function Tool({
   );
 }
 
-function publishedYear(iso: string) {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? "" : String(date.getFullYear());
-}
-
 // "Aug 2021 - Aug 2025" → "2021–2025", "Feb 2026 - Present" → "2026–Now"
 function yearRange(period: string) {
   const [from, to] = period.split(/\s+-\s+/);
@@ -86,15 +82,6 @@ function SectionHeading({
     </div>
   );
 }
-
-export type WorkItem = {
-  slug: string;
-  title: string;
-  abstract: string;
-  publishedOn: string;
-  /** Left out by the loading skeleton, which dithers the empty thumbnail. */
-  src?: string;
-};
 
 // The whole home page apart from its data. page.tsx fills it in and loading.tsx dithers it,
 // so the skeleton always has the page's exact layout.
@@ -183,44 +170,7 @@ export default function HomeView({
           >
             Selected work
           </SectionHeading>
-          <ul className="space-y-1">
-            {work.map((p) => (
-              <li
-                key={p.slug}
-                className="group relative -mx-2 flex items-center gap-4 rounded-lg px-2 py-2.5 transition-colors duration-150 hover:bg-secondary active:bg-secondary"
-              >
-                <div
-                  className={`relative h-12 w-20 shrink-0 overflow-hidden rounded-md bg-muted ${p.src ? "" : "dither-block"}`}
-                >
-                  {p.src && (
-                    <Image
-                      src={p.src}
-                      alt=""
-                      fill
-                      sizes="80px"
-                      className="object-cover -outline-offset-1 outline-1 outline-black/10 dark:outline-white/10"
-                    />
-                  )}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-sm font-medium text-foreground">
-                    <Link
-                      href={`/projects/${p.slug}`}
-                      className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring"
-                    >
-                      {p.title}
-                    </Link>
-                  </h3>
-                  <p className="truncate text-sm text-muted-foreground">
-                    {p.abstract}
-                  </p>
-                </div>
-                <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
-                  {publishedYear(p.publishedOn)}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <SelectedWork items={work} />
         </section>
       )}
 
