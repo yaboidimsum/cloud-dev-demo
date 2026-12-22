@@ -46,7 +46,8 @@ export default function Shape({
     <motion.div
       style={{ width: shapeWidth, height, borderRadius: corner }}
       // Drop shadows, as its shoulders curve out past its box into the edge of the screen.
-      className="pointer-events-auto absolute top-0 origin-top drop-shadow-[0_6px_10px_rgb(0_0_0/0.16)] transition-[scale] duration-200 ease-[var(--ease-smooth-out)] before:absolute before:top-0 before:-left-2.5 before:size-2.5 before:bg-[radial-gradient(circle_at_0_100%,transparent_9.5px,#000_10px)] after:absolute after:top-0 after:-right-2.5 after:size-2.5 after:bg-[radial-gradient(circle_at_100%_100%,transparent_9.5px,#000_10px)] has-[>button:active]:scale-[0.98] dark:drop-shadow-[0_0_0.75px_rgb(255_255_255/0.55)]"
+      // Closed, it grows a little under the pointer, to say it opens. Tailwind's hover: is mouse only.
+      className={`pointer-events-auto absolute top-0 origin-top drop-shadow-[0_6px_10px_rgb(0_0_0/0.16)] transition-[scale] duration-200 ease-[var(--ease-smooth-out)] ${open ? "" : "hover:scale-[1.04]"} before:absolute before:top-0 before:-left-2.5 before:size-2.5 before:bg-[radial-gradient(circle_at_0_100%,transparent_9.5px,#000_10px)] after:absolute after:top-0 after:-right-2.5 after:size-2.5 after:bg-[radial-gradient(circle_at_100%_100%,transparent_9.5px,#000_10px)] has-[>button:active]:scale-[0.98] dark:drop-shadow-[0_0_0.75px_rgb(255_255_255/0.55)]`}
     >
       {/* Under the status bar, where the page runs up behind it. */}
       <span aria-hidden="true" className="absolute -inset-x-2.5 bottom-[calc(100%-0.5px)] h-[env(safe-area-inset-top,0px)] bg-black" />

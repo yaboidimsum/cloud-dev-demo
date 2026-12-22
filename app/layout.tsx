@@ -8,6 +8,7 @@ import MotionProvider from "@/components/motion-provider";
 import SiteFooter from "@/components/folder/site-footer";
 import { AsciiOcean } from "@/components/ascii-ocean/ascii-ocean";
 import Notch from "@/components/notch/notch";
+import Friends from "@/components/notch/friends/friends";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -63,6 +64,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const searchIndex = await getSearchIndex();
   return (
     <html
       lang="en"
@@ -90,13 +92,14 @@ export default async function RootLayout({
           <div className="isolate flex min-h-dvh bg-background text-foreground">
             <AsciiOcean />
             {/* Here, so it stays put from page to page. */}
-            <Notch available />
-            <BottomNavDock searchIndex={await getSearchIndex()} />
+            <Notch available entries={searchIndex} />
+            <Friends entries={searchIndex} />
+            <BottomNavDock searchIndex={searchIndex} />
             {/* With no footer to sit on, main clears the dock itself. */}
             <div className="flex min-w-0 flex-1 flex-col peer-data-dock:[&:not(:has(>footer))>main]:pb-[calc(7rem+env(safe-area-inset-bottom,0px))]">
               {/* Every page starts clear of the notch; Home leaves that room itself.
                   On Home, the booking menus open past main's end, over the footer. */}
-              <main id="main-content" className="shrink-0 grow overflow-auto px-4 pt-14 pb-4 has-[#book-heading]:overflow-visible has-[#book-heading]:pt-0 md:px-6 md:pb-6 md:has-[#book-heading]:pt-6 lg:overflow-visible lg:px-8 lg:pb-8 lg:has-[#book-heading]:pt-8">
+              <main id="main-content" className="shrink-0 grow overflow-auto px-4 pt-14 pb-4 has-[[data-home]]:overflow-visible has-[[data-home]]:pt-0 md:px-6 md:pb-6 md:has-[[data-home]]:pt-6 lg:overflow-visible lg:px-8 lg:pb-8 lg:has-[[data-home]]:pt-8">
                 <div className="mx-auto w-full max-w-[732px] px-4">
                   {children}
                 </div>

@@ -6,6 +6,7 @@ import { useIsoPaused } from "@/components/iso/iso-motion";
 import { OceanEngine } from "@/lib/ascii-sharks/engine";
 import type { SharkKind, SharkSpec } from "@/lib/ascii-sharks/world";
 import { OCEAN } from "./config";
+import { live } from "./live";
 
 const MIXED: SharkKind[] = ["hammerhead", "mako", "nurse", "whale"];
 
@@ -65,12 +66,15 @@ export function AsciiOcean() {
     engine.timeScale = OCEAN.speed;
     engine.world.sharkSpeed = OCEAN.sharkSpeed;
     engineRef.current = engine;
+    live.engine = engine;
+    live.canvas = canvasRef.current;
   }, [paused, on]);
 
   useEffect(
     () => () => {
       engineRef.current?.destroy();
       engineRef.current = null;
+      live.engine = live.canvas = null;
     },
     [],
   );

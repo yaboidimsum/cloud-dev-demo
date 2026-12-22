@@ -20,3 +20,15 @@ Replaces Home's Experience timeline.
 - **Cards**: the reference as it is. Said where, never what.
 - **Index**: logo tiles beside one open role. The most detail, but logos without names.
 - **Line**: the names in a sentence. No roles or dates.
+
+## Folders (replaces the peel cards; decided from /proto/places)
+
+- A macOS folder per place, in the company's hue (`places.ts`; grey-blue 250 without one), its logo
+  pressed into the front with a mask. Name underneath.
+- Mouse hover, a tap or Enter tips the front forward (rotateX −38°) and the sheet inside rises until
+  the whole role and its dates sit above the front, however long the role. Closed, the sheet is tucked
+  in with 10px peeking, clipped at the folder's bottom edge. 420ms, a slight overshoot
+  (cubic-bezier(0.34, 1.25, 0.64, 1)); reduced motion: no movement.
+- An open folder sits above its neighbours. Seven, then "+7 more". Three across on phones, four wider.
+- Rejected: Wallet passes (tall, one role at a time), a Settings-style list (clear but plain), and
+  home-screen icons (names cut off on phones, roles hidden behind a tap).

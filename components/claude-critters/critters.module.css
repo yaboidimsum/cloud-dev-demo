@@ -1,0 +1,51 @@
+/* Walking: the two leg frames take turns, and the body rises a pixel on each step. */
+.walk {
+  animation: bob 300ms steps(1) infinite;
+}
+.walk .legsA {
+  animation: legs-a 300ms steps(1) infinite;
+}
+.walk .legsB {
+  animation: legs-b 300ms steps(1) infinite;
+}
+/* Inside the <svg>, lengths are grid pixels (3 CSS px each): this is the same 2px step. */
+@keyframes bob {
+  50% {
+    transform: translateY(-0.6667px);
+  }
+}
+@keyframes legs-a {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes legs-b {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+/* Popping in where it lives. */
+.pop {
+  transition:
+    scale 380ms cubic-bezier(0.34, 1.5, 0.64, 1),
+    opacity 200ms ease-out;
+  @starting-style {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .walk,
+  .walk .legsA {
+    animation: none;
+  }
+  .walk .legsB {
+    display: none;
+  }
+  .pop {
+    transition: none;
+  }
+}

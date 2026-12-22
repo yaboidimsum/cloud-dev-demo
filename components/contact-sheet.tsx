@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Check, ChevronUp, Copy, Download } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Download } from "lucide-react";
+import Link from "next/link";
 import {
   Drawer,
   DrawerBackdrop,
@@ -53,15 +54,18 @@ export default function ContactSheet() {
   return (
     <>
       <Drawer>
-        <DrawerTrigger
-          className={`group mt-3 inline-flex h-auto min-h-11 cursor-pointer items-center gap-1.5 rounded-none border-0 bg-transparent px-0 text-sm font-medium text-foreground hover:bg-transparent ${focusRing}`}
-        >
-          <span className="underline decoration-foreground/30 underline-offset-4 transition-colors duration-150 group-hover:decoration-foreground">
-            {contact.email}
-          </span>
-          <ChevronUp aria-hidden="true" className="h-3.5 w-3.5 text-muted-foreground" />
-          <span className="sr-only">, contact options</span>
-        </DrawerTrigger>
+        {/* One more line of the intro: the words do the linking, the address waits in the sheet. */}
+        <p className="mt-3 max-w-[52ch] text-[17px] leading-[1.7] text-pretty text-muted-foreground">
+          Say hello{" "}
+          <DrawerTrigger className={`inline h-auto min-h-0 rounded-none border-0 bg-transparent p-0 text-[17px] leading-[1.7] font-normal hover:bg-transparent cursor-pointer text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors duration-150 hover:decoration-foreground ${focusRing}`}>
+            by email
+          </DrawerTrigger>
+          , or{" "}
+          <Link href="#book-heading" className={`cursor-pointer text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors duration-150 hover:decoration-foreground ${focusRing}`}>
+            book a call
+          </Link>
+          .
+        </p>
         <DrawerBackdrop className="bg-black/30" />
         <DrawerContent className="mx-auto w-full max-w-md gap-0 rounded-t-[1.75rem] border-border bg-card px-3 pt-2.5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] shadow-2xl">
           <div aria-hidden="true" className="mx-auto h-1.5 w-10 rounded-full bg-muted-foreground/30" />

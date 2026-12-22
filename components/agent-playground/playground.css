@@ -1,0 +1,240 @@
+/* /agent-playground. The little loops: steam, the arcade's screen, the ball, a nap. */
+.ap-steam {
+  animation: ap-steam 1.6s ease-out infinite;
+  opacity: 0;
+}
+@keyframes ap-steam {
+  30% {
+    opacity: 1;
+  }
+  100% {
+    translate: 0 -10px;
+    opacity: 0;
+  }
+}
+.ap-frame-a {
+  animation: ap-a 520ms steps(1) infinite;
+}
+.ap-frame-b {
+  animation: ap-b 520ms steps(1) infinite;
+}
+@keyframes ap-a {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes ap-b {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+/* Kicked across in a straight line while it rises and falls: two animations on two elements. */
+.ap-ball-x {
+  animation: ap-ball-x 900ms linear infinite alternate;
+}
+.ap-ball-y {
+  animation: ap-ball-y 450ms cubic-bezier(0.33, 1, 0.68, 1) infinite alternate;
+}
+@keyframes ap-ball-x {
+  to {
+    translate: var(--ball-d) 0;
+  }
+}
+@keyframes ap-ball-y {
+  to {
+    translate: 0 var(--ball-h);
+  }
+}
+.ap-z {
+  animation: ap-z 2.4s ease-out infinite;
+  opacity: 0;
+}
+@keyframes ap-z {
+  20% {
+    opacity: 1;
+  }
+  100% {
+    translate: 6px -16px;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-steam,
+  .ap-frame-a,
+  .ap-frame-b,
+  .ap-ball-x,
+  .ap-ball-y,
+  .ap-z {
+    animation: none;
+  }
+  .ap-frame-b {
+    display: none;
+  }
+}
+
+/* Round 2: the house. Walls by room, light and dark; the sky; snow; lights that take turns. */
+.ap-house {
+  --ap-frame: oklch(0.97 0.01 80);
+  --wall-lobby: oklch(0.92 0.02 70);
+  --wall-kitchen: oklch(0.94 0.035 95);
+  --wall-living: oklch(0.93 0.03 150);
+  --wall-dining: oklch(0.93 0.03 45);
+  --wall-bedroom: oklch(0.93 0.025 245);
+  --wall-bath: oklch(0.95 0.015 210);
+  --wall-games: oklch(0.91 0.035 295);
+  --wall-stairs: oklch(0.87 0.012 70);
+  --slab: oklch(0.5 0.07 55);
+  --slab-top: oklch(0.66 0.08 65);
+  --shell: oklch(0.56 0.11 35);
+  --shell-dark: oklch(0.47 0.1 35);
+  --hall: oklch(0.83 0.02 70);
+  --street: oklch(0.42 0.01 260);
+  --pavement: oklch(0.78 0.01 260);
+}
+.dark .ap-house {
+  --ap-frame: oklch(0.45 0.02 70);
+  --wall-lobby: oklch(0.31 0.015 70);
+  --wall-kitchen: oklch(0.32 0.025 95);
+  --wall-living: oklch(0.31 0.025 150);
+  --wall-dining: oklch(0.31 0.025 45);
+  --wall-bedroom: oklch(0.31 0.025 245);
+  --wall-bath: oklch(0.33 0.015 210);
+  --wall-games: oklch(0.3 0.03 295);
+  --wall-stairs: oklch(0.27 0.01 70);
+  --slab: oklch(0.36 0.05 55);
+  --slab-top: oklch(0.46 0.06 60);
+  --shell: oklch(0.42 0.08 35);
+  --shell-dark: oklch(0.35 0.07 35);
+  --hall: oklch(0.26 0.01 70);
+  --street: oklch(0.24 0.01 260);
+  --pavement: oklch(0.4 0.01 260);
+}
+.ap-sky {
+  background: linear-gradient(oklch(0.8 0.07 235), oklch(0.91 0.04 220));
+}
+.dark .ap-sky {
+  background: linear-gradient(oklch(0.22 0.05 265), oklch(0.32 0.06 260));
+}
+.ap-sky-night {
+  background: linear-gradient(oklch(0.24 0.06 268), oklch(0.37 0.07 258));
+}
+/* Snow: every flake a full-height column that slides down its own height, carrying a dot that sways */
+.ap-flake {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--x);
+  width: var(--s);
+  translate: 0 var(--p);
+  animation: ap-flake var(--d) linear var(--delay) infinite;
+}
+.ap-flake > i {
+  position: absolute;
+  top: calc(var(--s) * -1);
+  left: 0;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: oklch(0.98 0.008 250);
+  opacity: var(--o);
+  animation: ap-sway var(--sd) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes ap-flake {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 100%;
+  }
+}
+@keyframes ap-sway {
+  from {
+    translate: calc(var(--sway) * -1) 0;
+  }
+  to {
+    translate: var(--sway) 0;
+  }
+}
+.ap-tw-a {
+  animation: ap-tw 1.6s steps(1) infinite;
+}
+.ap-tw-b {
+  animation: ap-tw 1.6s steps(1) -0.8s infinite;
+}
+@keyframes ap-tw {
+  50% {
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-flake,
+  .ap-flake > i,
+  .ap-tw-a,
+  .ap-tw-b {
+    animation: none;
+  }
+}
+/* Floors, seen from above */
+.ap-floor-boards {
+  background: repeating-linear-gradient(to bottom, oklch(0.76 0.06 66) 0 11px, oklch(0.7 0.06 62) 11px 12px);
+}
+.dark .ap-floor-boards {
+  background: repeating-linear-gradient(to bottom, oklch(0.37 0.04 60) 0 11px, oklch(0.33 0.04 58) 11px 12px);
+}
+.ap-floor-tiles {
+  background: repeating-conic-gradient(oklch(0.94 0.01 220) 0 25%, oklch(0.88 0.015 220) 0 50%) 0 0 / 18px 18px;
+}
+.dark .ap-floor-tiles {
+  background: repeating-conic-gradient(oklch(0.36 0.01 220) 0 25%, oklch(0.32 0.012 220) 0 50%) 0 0 / 18px 18px;
+}
+.ap-floor-deck {
+  background: repeating-linear-gradient(to right, oklch(0.62 0.07 55) 0 14px, oklch(0.55 0.07 52) 14px 15px);
+}
+.ap-floor-snow {
+  background: oklch(0.97 0.01 250);
+}
+
+/* Smoke from the chimney: a puff rises, drifts and thins out */
+.ap-puff {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: ap-puff 4.2s linear infinite;
+}
+@keyframes ap-puff {
+  0% {
+    opacity: 0.85;
+    transform: translate(0, 0) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(14px, -38px) scale(1.8);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-puff {
+    animation: none;
+    opacity: 0.6;
+  }
+  .ap-puff + .ap-puff {
+    opacity: 0;
+  }
+}
+
+/* The room the house takes before it's drawn, the same height Street's room() gives it once it knows the width. */
+.ap-street {
+  container-type: inline-size;
+}
+.ap-room {
+  min-height: max(520px, 520px + (100cqw - 412px) * 0.284);
+  min-height: max(520px, round(down, 520px + (100cqw - 412px) * 0.284, 2px));
+}
+@container (min-width: 600px) {
+  .ap-room {
+    min-height: max(520px, 520px + (min(100cqw - 144px, 600px) - 388px) * 0.284);
+    min-height: max(520px, round(down, 520px + (min(100cqw - 144px, 600px) - 388px) * 0.284, 2px));
+  }
+}
