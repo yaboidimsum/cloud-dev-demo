@@ -1,6 +1,7 @@
 import { useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { answer, type Reply } from "./answers";
+import type { IndexEntry } from "@/lib/search-index";
+import { answer, pageOf, type Reply } from "./page";
 
 export type Phase = "closed" | "menu" | "listening" | "thinking" | "answer";
 type Asked = { id: number; question: string };
@@ -9,12 +10,15 @@ export const WORD = 170; // ms a tapped question takes per word, as if it were s
 const SCROLLED = 24; // px
 
 /** What the notch is doing. Any of it can be cut short: a new question, or closing, cancels what was coming. */
-export function useAssistant(available: boolean) {
+export function useAssistant(available: boolean, entries: IndexEntry[], path: string) {
   const still = useReducedMotion();
   const [phase, setPhase] = useState<Phase>("closed");
   const [asked, setAsked] = useState<Asked | null>(null);
   // The last question that has its answer, which is still there while the next one is thought about.
   const [shown, setShown] = useState<(Asked & { reply: Reply }) | null>(null);
+  // The answer whose places on the page are being pointed at. It outlives the open notch: a touch to
+  // scroll closes the notch, and that's exactly when the arrows are needed.
+  const [guide, setGuide] = useState<number | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -28,6 +32,7 @@ export function useAssistant(available: boolean) {
 
   const ask = (question: string, how: "tapped" | "typed") => {
     cancel();
+    setGuide(null);
     focus.current = !root.current!.contains(document.activeElement) ? "none" : how === "typed" ? "field" : "keep";
     const next = { id: Date.now(), question };
     setAsked(next);
@@ -36,15 +41,20 @@ export function useAssistant(available: boolean) {
     setPhase(listening ? "listening" : "thinking");
     if (listening) after(listening, () => setPhase("thinking"));
     after(listening + 1000 + Math.random() * 1000, () => {
-      setShown({ ...next, reply: answer(question, available) });
+      setShown({ ...next, reply: answer(question, pageOf(path, entries), entries, available) });
       setPhase("answer");
+      setGuide(next.id);
     });
   };
   const close = useCallback(
     (refocus = false) => {
       cancel();
       setPhase("closed");
-      if (refocus) button.current!.focus({ preventScroll: true });
+      // Closed on purpose, with the button or Escape: the page comes back too.
+      if (refocus) {
+        setGuide(null);
+        button.current!.focus({ preventScroll: true });
+      }
     },
     [cancel],
   );
@@ -64,7 +74,7 @@ export function useAssistant(available: boolean) {
     if (phase === "closed") return;
     const from = scrollY;
     const press = (e: PointerEvent) => {
-      if (!root.current!.contains(e.target as Node)) close();
+      if (!root.current!.contains(e.target as Node) && !(e.target as Element).closest?.("[data-kumo-beacon]")) close();
     };
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") close(true);
@@ -82,11 +92,12 @@ export function useAssistant(available: boolean) {
     };
   }, [phase, close]);
 
-  return { available, phase, asked, shown, root, button, ask, close, toggle };
+  const endGuide = useCallback(() => setGuide(null), []);
+  return { available, phase, asked, shown, root, button, ask, close, toggle, guide, endGuide };
 }
 export type Assistant = ReturnType<typeof useAssistant>;
 
-/** Scrolls to the section that answers, and dims the rest of Home until the visitor scrolls on. */
+/** On Home: scrolls to the section that answers, and dims the rest until the visitor scrolls on. */
 export function useGuide(section: string | undefined, id: number | undefined) {
   const still = useReducedMotion();
   useEffect(() => {

@@ -28,3 +28,12 @@ Replaces the Status row on Home. The row said I was available but led nowhere.
 - **Round 3, its design:** Pill (a floating card), Call (one row, icon-only buttons), Split (a
   separate call bubble), Glass (translucent, with a menu).
 - **Round 4, the blur:** Focus (content only), Melt (the notch's own edge softens too).
+
+## Header: no raw email (decided from /proto/email)
+
+- The underlined Gmail address under the press cards is gone. Right after the intro, before the press
+  cards: "Say hello by email, or book a call." in the intro's own type. "by email" opens the Get in
+  touch sheet (the address, copy, LinkedIn, GitHub, résumé, save contact); "book a call" goes to the
+  booking section.
+- Rejected: "Say hello" + "Copy email" buttons (two buttons competing with the press cards), and an
+  iOS Contacts-style "Get in touch" row (a second card stacked under the press cards).

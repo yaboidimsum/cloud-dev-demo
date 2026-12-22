@@ -42,3 +42,26 @@
     animation: none;
   }
 }
+
+/* An edge arrow nods toward what it points at, twice, then rests. */
+.beacon svg {
+  animation: nudge 900ms cubic-bezier(0.45, 0, 0.55, 1) 2;
+}
+@keyframes nudge {
+  50% {
+    translate: 0 3px;
+  }
+}
+.beacon[data-up] svg {
+  animation-name: nudge-up;
+}
+@keyframes nudge-up {
+  50% {
+    translate: 0 -3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .beacon svg {
+    animation: none;
+  }
+}

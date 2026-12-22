@@ -5,9 +5,13 @@ import type React from "react";
 import type { IconType } from "react-icons";
 import { SiClaude, SiOpenai, SiReact, SiSwift } from "react-icons/si";
 import BookCall from "@/components/book-call/book-call";
+import Critters from "@/components/claude-critters/critters";
+import { Door } from "@/components/claude-critters/door";
+import { Summon } from "@/components/claude-critters/summon";
 import ContactSheet from "@/components/contact-sheet";
 import PressCards from "@/components/press-cards";
-import { PlaceCards } from "@/components/previously-at/place-cards";
+import { Passes } from "@/components/education/passes";
+import { Folders } from "@/components/previously-at/folders";
 import SelectedWork, { type WorkItem } from "@/components/selected-work/selected-work";
 import Testimonials from "@/components/testimonials";
 import experienceData from "@/data/experience.json";
@@ -58,14 +62,6 @@ function Tool({
 }
 
 // "Aug 2021 - Aug 2025" → "2021–2025", "Feb 2026 - Present" → "2026–Now"
-function yearRange(period: string) {
-  const [from, to] = period.split(/\s+-\s+/);
-  const start = from?.match(/\d{4}/)?.[0];
-  const end = to && /present/i.test(to) ? "Now" : to?.match(/\d{4}/)?.[0];
-  if (!end || start === end) return start ?? period;
-  return `${start}–${end}`;
-}
-
 function SectionHeading({
   id,
   children,
@@ -98,7 +94,9 @@ export default function HomeView({
 }) {
   return (
     <>
-      <header className="mb-10">
+      {/* data-home is how the layout's <main> knows it's Home. It's on the first thing in the
+          document, so a slow connection paints Home with its own padding from the start. */}
+      <header data-home className="mb-10">
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2.5">
@@ -113,6 +111,7 @@ export default function HomeView({
                 />
               </div>
               <h1 className="text-xl font-medium text-foreground">Awan</h1>
+              <Door />
             </div>
           </div>
 
@@ -135,15 +134,18 @@ export default function HomeView({
 
         <p className="mt-4 max-w-[52ch] text-[17px] leading-[1.7] text-pretty text-muted-foreground">
           Jakarta-based design engineer, 3&nbsp;years in. I use{" "}
-          <Tool icon={SiClaude} color="#d97757">Claude</Tool>,{" "}
+          <Summon>
+            <Tool icon={SiClaude} color="#d97757">Claude</Tool>
+          </Summon>
+          ,{" "}
           <Tool icon={SiOpenai} color="#161615">Codex</Tool> and other AI tools to design systems and
           interfaces, and to ship them in <Tool icon={SiReact} color="#0b7ea4">React</Tool> and{" "}
           <Tool icon={SiSwift} color="#f05138" tiled>SwiftUI</Tool>.
         </p>
 
-        <PressCards className="mt-6" />
-
         <ContactSheet />
+
+        <PressCards className="mt-6" />
       </header>
 
       {work.length > 0 && (
@@ -196,27 +198,12 @@ export default function HomeView({
 
       <section aria-labelledby="places-heading" className="mb-12">
         <SectionHeading id="places-heading">Previously at</SectionHeading>
-        <PlaceCards places={places} />
+        <Folders places={places} />
       </section>
 
       <section aria-labelledby="education-heading" className="mb-12">
         <SectionHeading id="education-heading">Education</SectionHeading>
-        <ul className="border-t border-border">
-          {experienceData.education.slice(0, 2).map((school) => (
-            <li
-              key={`${school.institution}-${school.period}`}
-              className="grid grid-cols-[5.25rem_1fr] gap-x-3 border-b border-border py-3 sm:grid-cols-[6rem_1fr]"
-            >
-              <span className="pt-px text-sm whitespace-nowrap tabular-nums text-muted-foreground">
-                {yearRange(school.period)}
-              </span>
-              <div className="min-w-0">
-                <h3 className="text-sm font-medium text-foreground">{school.degree}</h3>
-                <p className="text-sm text-muted-foreground">{school.institution}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <Passes schools={experienceData.education.slice(0, 2)} />
         <p className="mt-3 text-sm text-muted-foreground">
           More:{" "}
           <Link
@@ -244,6 +231,7 @@ export default function HomeView({
         <SectionHeading id="book-heading">Book a call</SectionHeading>
         <BookCall />
       </section>
+      <Critters />
     </>
   );
 }
