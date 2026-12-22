@@ -45,6 +45,9 @@ export function useAssistant(available: boolean) {
       cancel();
       setPhase("closed");
       if (refocus) button.current!.focus({ preventScroll: true });
+      // Safari focuses the notch itself when a link in it is clicked. Left there, it scrolls the
+      // next page to keep the closing notch in view, past the section the link went to.
+      else if (root.current!.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
     },
     [cancel],
   );
