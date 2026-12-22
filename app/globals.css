@@ -331,6 +331,12 @@
     scroll-padding-top: 3.5rem;
   }
 
+  /* Safari's scroll anchoring moves the page 192px after a link from another page lands on a
+     Home section (Book a call, Previously at), as Home's sections finish rendering. */
+  main:has(#book-heading) {
+    overflow-anchor: none;
+  }
+
   [id] {
     scroll-margin-top: 5rem;
   }

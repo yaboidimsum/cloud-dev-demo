@@ -2,6 +2,7 @@
 
 import { ArrowUp, ArrowUpRight, FileText, Mail, Phone, X } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, type CSSProperties } from "react";
 import { contact } from "@/data/contact";
 import { FIRST, TOPICS, type Card } from "./answers";
@@ -27,6 +28,7 @@ export default function Notch({ available }: { available: boolean }) {
   const assistant = useAssistant(available);
   const { phase, asked, shown, root } = assistant;
   const time = useJakarta();
+  const home = usePathname() === "/";
   const reply = shown?.reply;
   useGuide(phase === "answer" ? reply?.section : undefined, shown?.id);
 
@@ -99,6 +101,12 @@ export default function Notch({ available }: { available: boolean }) {
                         <X aria-hidden="true" className="size-4" />
                       </button>
                     </div>
+                    {!home && reply?.section && (
+                      <Link href={reply.section === "top" ? "/" : `/#${reply.section}`} onClick={() => assistant.close()} className={`flex min-h-11 items-center gap-3 rounded-[16px] bg-white/8 px-3 text-[15px] font-medium hover:bg-white/12 ${press}`}>
+                        Show me on Home
+                        <ArrowUpRight aria-hidden="true" className="ml-auto size-4 text-white/65" />
+                      </Link>
+                    )}
                     {shown?.reply.card && <AnswerCard key={shown.id} card={shown.reply.card} question={shown.question} time={time} />}
                     {!!reply?.next.length && <Chips ids={reply.next} assistant={assistant} />}
                     <AskField assistant={assistant} placeholder="Ask something else" />
@@ -115,6 +123,7 @@ export default function Notch({ available }: { available: boolean }) {
 
 function Menu({ assistant, clock }: { assistant: Assistant; clock?: string }) {
   const { available, close } = assistant;
+  const home = usePathname() === "/";
   const tile = `flex h-[68px] flex-1 flex-col items-center justify-center gap-1.5 rounded-[18px] text-[13px] font-medium ${press}`;
   return (
     <div className={wide}>
@@ -128,7 +137,7 @@ function Menu({ assistant, clock }: { assistant: Assistant; clock?: string }) {
         {available && (
           <>
             {/* Link, not a plain anchor: the router doesn't see those, and Back would show the wrong page. */}
-            <Link href="#book-heading" onClick={() => close()} className={`${tile} bg-[oklch(0.72_0.18_150)] text-black`}>
+            <Link href={home ? "#book-heading" : "/#book-heading"} onClick={() => close()} className={`${tile} bg-[oklch(0.72_0.18_150)] text-black`}>
               <Phone aria-hidden="true" className="size-5 fill-current" strokeWidth={0} />
               Book a call
             </Link>
