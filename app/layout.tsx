@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/context/theme-context";
 import MotionProvider from "@/components/motion-provider";
 import SiteFooter from "@/components/folder/site-footer";
 import { AsciiOcean } from "@/components/ascii-ocean/ascii-ocean";
+import Notch from "@/components/notch/notch";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -88,11 +89,14 @@ export default async function RootLayout({
           {/* isolate: the ocean canvas (-z-10) paints over this background but under the page. */}
           <div className="isolate flex min-h-dvh bg-background text-foreground">
             <AsciiOcean />
+            {/* Here, so it stays put from page to page. */}
+            <Notch available />
             <BottomNavDock searchIndex={await getSearchIndex()} />
             {/* With no footer to sit on, main clears the dock itself. */}
             <div className="flex min-w-0 flex-1 flex-col peer-data-dock:[&:not(:has(>footer))>main]:pb-[calc(7rem+env(safe-area-inset-bottom,0px))]">
-              {/* On Home, the booking menus open past main's end, over the footer. */}
-              <main id="main-content" className="shrink-0 grow overflow-auto has-[#book-heading]:overflow-visible p-4 pt-0 md:p-6 lg:overflow-visible lg:p-8">
+              {/* Every page starts clear of the notch; Home leaves that room itself.
+                  On Home, the booking menus open past main's end, over the footer. */}
+              <main id="main-content" className="shrink-0 grow overflow-auto px-4 pt-14 pb-4 has-[#book-heading]:overflow-visible has-[#book-heading]:pt-0 md:px-6 md:pb-6 md:has-[#book-heading]:pt-6 lg:overflow-visible lg:px-8 lg:pb-8 lg:has-[#book-heading]:pt-8">
                 <div className="mx-auto w-full max-w-[732px] px-4">
                   {children}
                 </div>

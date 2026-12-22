@@ -3,8 +3,11 @@
 Replaces the Status row on Home. The row said I was available but led nowhere.
 
 ## Kept: Notch, with Depth
-- A black notch fixed to the top edge, on Home only: "Open to work" and a green dot. It never
+- A black notch fixed to the top edge, on every page: "Open to work" and a green dot. It never
   changes with scroll. Opens into three tiles: Book a call, Résumé, Email.
+- It lives in the root layout so it stays put between pages; main starts 56px down to clear it.
+  Away from Home, Book a call goes to Home's booking section, and Kumo's answers add
+  "Show me on Home" instead of scrolling a page that doesn't have the section.
 - Shape: 36px tall (44px to touch), 10px shoulders curving into the edge, corners 18px closed and
   32px open (an 18px tile plus 14px of padding).
 - One spring moves everything: 420ms, bounce 0.3. The content scales with the shape, so the edge
