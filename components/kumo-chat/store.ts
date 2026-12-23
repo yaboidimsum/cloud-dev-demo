@@ -57,7 +57,7 @@ const out = (label: string): LinkTo => ({ title: label, href: contact.links.find
 const EMAIL: LinkTo = { title: "Email Awan", href: `mailto:${contact.email}`, kind: "mail" };
 const CALL: LinkTo = { title: "Book a call", href: "/#book-heading", kind: "call" };
 const project = (slug: string, title: string, kind: Kind): LinkTo => ({ title, href: `/projects/${slug}`, kind });
-const LINKS: Record<TopicId, LinkTo[]> = {
+const LINKS: Partial<Record<TopicId, LinkTo[]>> = {
   you: [EMAIL],
   press: [{ title: "In the press", href: "/#press-heading", kind: "page" }, project("spacesheep", "SpaceSheep!", "game")],
   games: [
@@ -75,6 +75,13 @@ const LINKS: Record<TopicId, LinkTo[]> = {
   work: [project("hitch-ride-proposal", "Hitch", "mobile"), project("bisindo-sign-language-coreml", "Stella", "mobile"), project("axen-software", "Axen", "web")],
   contact: [EMAIL, out("LinkedIn"), out("GitHub")],
   about: [{ title: "Contact card", href: "/card", kind: "page" }, { title: "All projects", href: "/projects", kind: "page" }],
+  rate: [CALL],
+  testimonials: [{ title: "What others are saying", href: "/#testimonials-heading", kind: "page" }],
+  education: [{ title: "Education", href: "/#education-heading", kind: "page" }],
+  years: [{ title: "Previously at", href: "/#places-heading", kind: "page" }],
+  role: [{ title: "All projects", href: "/projects", kind: "page" }],
+  writing: [{ title: "Writing", href: "/blogs", kind: "page" }],
+  craft: [{ title: "All demos", href: "/art", kind: "page" }],
 };
 
 const words = (text: string): string[] => text.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? [];
@@ -93,10 +100,10 @@ export function reply(q: string, entries: IndexEntry[]): Omit<Turn, "id" | "q"> 
       if (named.length === 1 && named[0].abstract) return { say: `${named[0].title}. ${named[0].abstract.replace(/[.!?]?$/, (end) => end || ".")}`, links: [linkTo(named[0])], next: ["work", "games"] };
     }
   const r = answer(q, true);
-  const id = (Object.keys(TOPICS) as TopicId[]).find((k) => TOPICS[k] === r);
+  const id = r.topic;
   if (id) {
     const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" }).format(new Date());
-    return { say: id === "time" ? `${r.say} ${clock}.` : r.say, links: LINKS[id], next: r.next };
+    return { say: id === "time" ? `${r.say} ${clock}.` : r.say, links: LINKS[id] ?? [], next: r.next };
   }
   if (r.card !== "ask") return { say: r.say, links: [], next: r.next };
   const near = entries.filter((e) => asked.some((w) => words([e.title, ...(e.keywords ?? [])].join(" ")).includes(w))).slice(0, 3);
