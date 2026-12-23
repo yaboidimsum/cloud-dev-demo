@@ -19,6 +19,8 @@ export function setOut(value: boolean) {
 
 /** Whether the Claudes are out right now. */
 export const useOut = () => useSyncExternalStore(subscribe, () => out, () => false);
+/** The same, read once, outside React. */
+export const isOut = () => out;
 
 /** The intro's Claude icon, as a toggle: it lets the Claudes out, and sends them home again. Until someone has, it hints. */
 export function Summon({ children }: { children: ReactNode }) {
