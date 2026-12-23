@@ -8,7 +8,7 @@ import { Critter, type Face } from "./critter";
 import styles from "./critters.module.css";
 import { DIZZY, pick, SHARKS, SPOTS } from "./lines";
 import { label, type Look } from "./looks";
-import { reach } from "./outfits";
+import { reach, type Outfit } from "./outfits";
 import { nearestShark, sharksOn, watchMeals } from "./sharks";
 import { setOut, SUMMON } from "./summon";
 
@@ -45,17 +45,38 @@ export type Direct = { key: string; to?: { x: number; y: number }; ms?: number; 
 export const DIRECT = "claude:direct";
 /** Asks where everyone is: the engine answers through `reply`, with each one's spot in page coordinates. */
 export const WHO = "claude:who";
-export type Who = { reply: (out: { key: string; look: string; x: number; y: number }[]) => void };
-type Bug = { key: string; x: number; y: number; ms: number; walking: boolean; facing: 1 | -1; blinking: boolean; face: Face; arms: boolean };
+export type Who = { reply: (out: { key: string; look: string; x: number; y: number; walking: boolean; facing: 1 | -1; lent: boolean }[]) => void };
+/**
+ * A moment's reaction that doesn't lend the Claude out: a face, its arms, a line, a hat to wear, a turn,
+ * a tilt (degrees, from its feet), a little move. After `ms` the face, arms, hat and tilt go back to what
+ * they were, or the face to `after`, unless something else has changed them since; `ms: 0` keeps them.
+ * One that arrives while the Claude is being pressed makes the press something other than a tap.
+ */
+export type Reaction = {
+  key: string;
+  face?: Face;
+  after?: Face;
+  arms?: boolean;
+  say?: string;
+  wear?: Outfit | null;
+  facing?: 1 | -1;
+  tilt?: number;
+  move?: "wriggle" | "jump" | "sit" | "wake";
+  ms?: number;
+};
+export const REACT = "claude:react";
+type Bug = { key: string; x: number; y: number; ms: number; walking: boolean; facing: 1 | -1; blinking: boolean; face: Face; arms: boolean; wear?: Outfit | null };
 type Said = { key: string; line: string; n: number; out: boolean };
 // Where each one stood (how far along its heading) and how far through its lines it got, so letting
 // them out again, even after a reload, picks up where they left off.
 type Left = { at: Record<string, { dx: number; facing: 1 | -1 }>; said: Record<string, number> };
 type Nodes = { wrap: HTMLDivElement | null; spin: HTMLSpanElement | null; squash: HTMLSpanElement | null };
-type Perch = { x1: number; x2: number; y: number; name: string };
+export type Perch = { x1: number; x2: number; y: number; name: string };
+/** A Claude's own stretch: the line it stands on (y), and how far along it may pace, in page coordinates. */
+export type Turf = { y: number; min: number; max: number };
 
 /** The heading a section's Claude lives on, and the stretch of it they pace, in page coordinates. */
-function territory(id: string) {
+function territory(id: string): Turf | null {
   let anchor: Element | null = null;
   let area: Element | null = null;
   if (id === "top") anchor = area = document.querySelector("main header h1");
@@ -122,11 +143,23 @@ export default function Engine({
   store,
   line,
   tap,
+  auto = false,
+  turfOf = territory,
+  ledges = perches,
+  where = (m) => SPOTS.find((s) => s.id === m.spot)?.label ?? "this page",
 }: {
   roster: Member[];
   store: string;
   line: (m: Member, n: number) => string;
   tap?: (m: Member) => string | undefined;
+  /** Out as soon as it mounts, instead of waiting for the Claude icon. */
+  auto?: boolean;
+  /** Where each spot's Claude stands and paces. Home's sections by default. */
+  turfOf?: (spot: string) => Turf | null;
+  /** What a thrown Claude can land on. Home's by default. */
+  ledges?: () => Perch[];
+  /** What to call a spot, for screen readers. */
+  where?: (m: Member) => string;
 }) {
   const still = !!useReducedMotion();
   const [bugs, setBugs] = useState<Bug[]>([]);
@@ -146,14 +179,15 @@ export default function Engine({
   const perched = useRef(new Set<string>()); // sitting where it landed; still tappable
   const held = useRef(new Set<string>()); // picked up, thrown or perched: the visitor's until it's home, so nothing else steers it
   const posts = useRef<Record<string, Post>>({}); // where a lent-out one goes back to after a throw
+  const placed = useRef<Record<number, { left: number; below: boolean }>>({}); // where each bubble opened
   const drag = useRef<{ key: string; id: number; x0: number; y0: number; ox: number; oy: number; on: boolean; tilt: number; frame: number; samples: { x: number; y: number; t: number }[] } | null>(null);
   const dragged = useRef(false);
   // The latest props, so the timers and listeners set up once keep reading the current looks.
-  const props = useRef({ roster, line, tap });
-  props.current = { roster, line, tap };
+  const props = useRef({ roster, line, tap, turfOf, ledges, where });
+  props.current = { roster, line, tap, turfOf, ledges, where };
 
   const member = useCallback((key: string) => props.current.roster.find((m) => m.key === key)!, []);
-  const turf = useCallback((key: string) => territory(member(key).spot), [member]);
+  const turf = useCallback((key: string) => props.current.turfOf(member(key).spot), [member]);
   const later = useCallback((ms: number, f: () => void) => {
     timers.current.push(setTimeout(f, ms));
   }, []);
@@ -195,7 +229,10 @@ export default function Engine({
     (keys: number[]) => {
       if (!keys.length) return;
       put((s) => s.map((x) => (keys.includes(x.n) ? { ...x, out: true } : x)));
-      later(170, () => put((s) => s.filter((x) => !keys.includes(x.n))));
+      later(170, () => {
+        put((s) => s.filter((x) => !keys.includes(x.n)));
+        keys.forEach((n) => delete placed.current[n]);
+      });
     },
     [later, put],
   );
@@ -355,19 +392,66 @@ export default function Engine({
     update(d.key, { x: to.x, y: to.y, ms, walking: ms > 0, ...(facing && { facing }), ...look });
     if (ms) laterFor(d.key, ms, () => update(d.key, { walking: false }));
   };
+  const reactNow = useRef<(r: Reaction) => void>(() => {});
+  reactNow.current = (r) => {
+    const b = bugsNow.current.find((x) => x.key === r.key);
+    const n = nodes.current[r.key];
+    if (!b || !n?.squash || held.current.has(r.key)) return;
+    if (drag.current?.key === r.key && !drag.current.on) dragged.current = true;
+    if (r.say) speak(r.key, r.say);
+    const was = { face: b.face, arms: b.arms, wear: b.wear };
+    const set: Partial<Bug> = {
+      ...(r.face && { face: r.face }),
+      ...(r.arms !== undefined && { arms: r.arms }),
+      ...(r.wear !== undefined && { wear: r.wear }),
+      ...(r.facing && !b.walking && { facing: r.facing }),
+    };
+    update(r.key, set);
+    const sq = n.squash;
+    sq.style.transformOrigin = "50% 100%";
+    if (r.tilt !== undefined) {
+      sq.style.transition = still ? "" : "rotate 240ms cubic-bezier(0.23, 1, 0.32, 1)";
+      sq.style.rotate = r.tilt ? `${r.tilt}deg` : "";
+    }
+    const sat = "translateY(3px) scale(1.05, 0.86)";
+    const ease = "cubic-bezier(0.34, 1.56, 0.64, 1)";
+    if (r.move === "wake") sq.getAnimations().forEach((a) => a.cancel());
+    if (!still && r.move === "wriggle") sq.animate([{ transform: "none" }, { transform: "scale(1.1, 0.88)" }, { transform: "scale(0.96, 1.05)" }, { transform: "none" }], { duration: 520, easing: ease });
+    if (!still && r.move === "jump") sq.animate([{ transform: "none" }, { transform: "translateY(-8px)" }, { transform: "none" }], { duration: 380, easing: ease });
+    if (!still && r.move === "sit") sq.animate([{ transform: "none" }, { transform: sat }], { duration: 420, easing: ease, fill: "forwards" });
+    if (!still && r.move === "wake") sq.animate([{ transform: sat }, { transform: "translateY(-6px) scale(0.96, 1.06)" }, { transform: "none" }], { duration: 360, easing: ease });
+    const ms = r.ms ?? 1600;
+    if (!ms) return;
+    later(ms, () => {
+      const now = bugsNow.current.find((x) => x.key === r.key);
+      if (!now || held.current.has(r.key)) return;
+      update(r.key, {
+        ...(set.face && now.face === set.face && { face: r.after ?? was.face }),
+        ...(set.arms !== undefined && now.arms === set.arms && { arms: was.arms }),
+        ...(set.wear !== undefined && now.wear === set.wear && { wear: was.wear }),
+      });
+      if (r.tilt) sq.style.rotate = "";
+    });
+  };
+
   useEffect(() => {
     const direct = (e: Event) => directNow.current((e as CustomEvent<Direct>).detail);
+    const react = (e: Event) => reactNow.current((e as CustomEvent<Reaction>).detail);
     const who = (e: Event) =>
       (e as CustomEvent<Who>).detail.reply(
         bugsNow.current.flatMap((b) => {
           const r = nodes.current[b.key]?.wrap?.getBoundingClientRect();
-          return r && drag.current?.key !== b.key && !held.current.has(b.key) ? [{ key: b.key, look: member(b.key).look.id, x: r.left + scrollX, y: r.top + scrollY }] : [];
+          return r && drag.current?.key !== b.key && !held.current.has(b.key)
+            ? [{ key: b.key, look: member(b.key).look.id, x: r.left + scrollX, y: r.top + scrollY, walking: b.walking, facing: b.facing, lent: busy.current.has(b.key) }]
+            : [];
         }),
       );
     addEventListener(DIRECT, direct);
+    addEventListener(REACT, react);
     addEventListener(WHO, who);
     return () => {
       removeEventListener(DIRECT, direct);
+      removeEventListener(REACT, react);
       removeEventListener(WHO, who);
     };
   }, [member]);
@@ -405,7 +489,7 @@ export default function Engine({
     const n = nodes.current[key];
     if (!n?.wrap || !n.spin) return;
     if (still) return hopHome(key, x, y);
-    const ledges = perches();
+    const ledges = props.current.ledges();
     update(key, { face: Math.hypot(vx, vy) > 350 ? "squint" : "wide", arms: true });
     let t0 = performance.now();
     let hit = 0;
@@ -589,7 +673,10 @@ export default function Engine({
   useEffect(() => {
     const summon = (e: Event) => {
       if (bugsNow.current.length) return home();
-      const from = (e as CustomEvent<{ x: number; y: number }>).detail;
+      letOut((e as CustomEvent<{ x: number; y: number } | null>).detail);
+    };
+    /** Everyone to their spots: where they stood last time, or anywhere along it. `from` is the icon they hop out of. */
+    const letOut = (from: { x: number; y: number } | null) => {
       const left = recall();
       counts.current = left.said;
       const keys = props.current.roster.map((m) => m.key).filter((k) => turf(k));
@@ -598,7 +685,7 @@ export default function Engine({
         const was = left.at[key];
         const start = was
           ? { x: Math.min(Math.max(t.min + was.dx, t.min), t.max), y: t.y, facing: was.facing }
-          : key === "top" && !still
+          : key === "top" && from && !still
             ? { x: from.x, y: from.y - TALL + 4, facing: 1 as const } // the first one hops out of the icon
             : { x: t.min + Math.random() * (t.max - t.min), y: t.y, facing: (Math.random() < 0.5 ? -1 : 1) as 1 | -1 };
         return { key, ...start, ms: 0, walking: false, blinking: false, face: "open", arms: false };
@@ -609,15 +696,20 @@ export default function Engine({
       later(60, () => {
         for (const key of keys) {
           const x = out.find((b) => b.key === key)!.x;
-          if (key === "top" && !left.at.top) pace(key, x, 160);
+          if (key === "top" && from && !left.at.top) pace(key, x, 160);
           else laterFor(key, 1000 + Math.random() * 2500, () => pace(key, x));
           if (!still) blink(key);
         }
       });
     };
     addEventListener(SUMMON, summon);
-    return () => removeEventListener(SUMMON, summon);
-  }, [home, pace, blink, still, recall, turf, later, laterFor]);
+    // Off Home they're already out: the page has laid out by the next frame.
+    const frame = auto ? requestAnimationFrame(() => letOut(null)) : 0;
+    return () => {
+      removeEventListener(SUMMON, summon);
+      cancelAnimationFrame(frame);
+    };
+  }, [auto, home, pace, blink, still, recall, turf, later, laterFor]);
 
   const present = bugs.length > 0 && !leaving;
   const standing = useCallback(() => bugsNow.current.filter((b) => !b.walking && !busy.current.has(b.key)), []);
@@ -722,7 +814,8 @@ export default function Engine({
         const screenX = b.x - scrollX;
         const bubbleLeft = Math.min(Math.max(screenX + 30, 12), vw - bubbleW - 12) - screenX;
         // A tall hat lifts the bubble; near the top of the screen it drops below instead.
-        const lift = reach(m.look.outfit) * (SIZE / 16);
+        const outfit = b.wear ?? m.look.outfit;
+        const lift = reach(outfit) * (SIZE / 16);
         const below = b.y - lift - scrollY < 150;
         const ref = (nodes.current[b.key] ??= { wrap: null, spin: null, squash: null });
         return (
@@ -734,7 +827,8 @@ export default function Engine({
           >
             <button
               type="button"
-              aria-label={`${label(m.look)}, at ${SPOTS.find((s) => s.id === m.spot)!.label}. Tap for another look, or pick it up and throw it`}
+              data-claude={b.key}
+              aria-label={`${label(m.look)}, at ${where(m)}. Tap ${tap ? "for another look" : "for something about this page"}, or pick it up and throw it`}
               onPointerDown={(e) => down(b.key, e)}
               onPointerMove={move}
               onPointerUp={(e) => up(e)}
@@ -752,19 +846,23 @@ export default function Engine({
               <span ref={(el) => void (ref.spin = el)} className="block">
                 <span ref={(el) => void (ref.squash = el)} className="block">
                   {/* A new look pops on */}
-                  <span key={m.look.id} className="block transition-[scale] duration-300 ease-[cubic-bezier(0.34,1.5,0.64,1)] starting:scale-[0.7] motion-reduce:transition-none">
-                    <Critter size={SIZE} walking={b.walking} blinking={b.blinking} flip={b.facing < 0} outfit={m.look.outfit} face={b.face} arms={b.arms} />
+                  <span key={b.wear?.name ?? m.look.id} className="block transition-[scale] duration-300 ease-[cubic-bezier(0.34,1.5,0.64,1)] starting:scale-[0.7] motion-reduce:transition-none">
+                    <Critter size={SIZE} walking={b.walking} blinking={b.blinking} flip={b.facing < 0} outfit={outfit} face={b.face} arms={b.arms} />
                   </span>
                 </span>
               </span>
             </button>
             {said
               .filter((s) => s.key === b.key)
-              .map((s) => (
-                <div key={s.n} className="absolute" style={{ left: bubbleLeft, width: bubbleW, ...(below ? { top: "calc(100% + 6px)" } : { bottom: `calc(100% + ${4 + lift}px)` }) }}>
-                  <Bubble line={s.line} out={s.out} origin={`${SIZE / 2 - bubbleLeft}px ${below ? "0" : "100%"}`} />
-                </div>
-              ))}
+              .map((s) => {
+                // Placed when the line starts: scrolling while it talks doesn't flip it.
+                const at = (placed.current[s.n] ??= { left: bubbleLeft, below });
+                return (
+                  <div key={s.n} className="absolute" style={{ left: at.left, width: bubbleW, ...(at.below ? { top: "calc(100% + 6px)" } : { bottom: `calc(100% + ${4 + lift}px)` }) }}>
+                    <Bubble line={s.line} out={s.out} origin={`${SIZE / 2 - at.left}px ${at.below ? "0" : "100%"}`} />
+                  </div>
+                );
+              })}
           </div>
         );
       })}

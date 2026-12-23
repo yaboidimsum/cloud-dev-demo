@@ -1,6 +1,7 @@
 import { useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { IndexEntry } from "@/lib/search-index";
+import { lit } from "./guide";
 import { answer, pageOf, type Reply } from "./page";
 
 export type Phase = "closed" | "menu" | "listening" | "thinking" | "answer";
@@ -112,7 +113,11 @@ export function useGuide(section: string | undefined, id: number | undefined) {
       el.style.transition = "opacity 450ms ease";
       el.style.opacity = "0.18";
     }
-    const restore = () => rest.forEach((el) => (el.style.opacity = ""));
+    lit([target]);
+    const restore = () => {
+      rest.forEach((el) => (el.style.opacity = ""));
+      lit([]);
+    };
     addEventListener("wheel", restore, { passive: true, once: true });
     addEventListener("touchmove", restore, { passive: true, once: true });
     return () => {

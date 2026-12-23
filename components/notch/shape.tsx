@@ -44,6 +44,7 @@ export default function Shape({
   const open = phase !== "closed";
   return (
     <motion.div
+      data-notch-shape
       style={{ width: shapeWidth, height, borderRadius: corner }}
       // Drop shadows, as its shoulders curve out past its box into the edge of the screen.
       // Closed, it grows a little under the pointer, to say it opens. Tailwind's hover: is mouse only.

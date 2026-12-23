@@ -9,10 +9,17 @@ import styles from "./notch.module.css";
 type Where = "up" | "down" | "here";
 const DIM = "0.18"; // as on Home
 
+/** Fired on window whenever the places Kumo lights up change: the places, or none once it's over. */
+export const GUIDE = "kumo:guide";
+export const lit = (targets: Element[]) => dispatchEvent(new CustomEvent<Element[]>(GUIDE, { detail: targets }));
+/** Fired on window whenever the notch changes what it's doing: "closed", "menu", "listening", "thinking" or "answer". */
+export const PHASE = "kumo:phase";
+
 /** Everything in the page except the targets and what holds them goes quiet. Returns the undo. */
 function focus(targets: Element[]) {
   const main = document.querySelector("main");
   if (!main) return () => {};
+  lit(targets);
   const keep = new Set<Element>();
   for (const t of targets) for (let x: Element | null = t; x && x !== main; x = x.parentElement) keep.add(x);
   const quiet = new Set<HTMLElement>();
@@ -21,7 +28,10 @@ function focus(targets: Element[]) {
     el.style.transition = "opacity 450ms ease";
     el.style.opacity = DIM;
   }
-  return () => quiet.forEach((el) => (el.style.opacity = ""));
+  return () => {
+    quiet.forEach((el) => (el.style.opacity = ""));
+    lit([]);
+  };
 }
 
 /**
