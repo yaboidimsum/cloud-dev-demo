@@ -155,3 +155,19 @@ The Claude tile in the intro is the only door to the Claudes, and nothing said i
 - Left behind: Whisper (a dotted underline and a hover tip). The underline reads as a definition or a link, and touch never hears the tip.
 - Left behind: Psst (a Claude Code bubble saying "psst… we're in here. Click me?"). The words give the egg away, and on a phone the bubble covers the profile links.
 - Left behind: Peek alone. One peek after 3s is easy to miss. Knock alone, a tile that wiggles with nobody inside, reads as a notification badge.
+
+## Everywhere: Troupe, decided in place across the site
+
+Once a visitor lets the Claudes out on Home, they stay out on every page, for that tab. Decided from an in-place prototype that ran on the real pages and the real notch.
+
+- Direction: Troupe. Up to four Claudes on each page: one on the title, the rest spread down its headings and cards, pacing their stretch and saying something about the page every few seconds, one bubble at a time.
+- Each page dresses them, three looks per page, taken in turn: /projects a hard hat, a kopi susu, a headset. A project page leads with its kind (a controller for games, a phone for mobile, a laptop for web, a headset for software). /art a beret and brush. /blogs reading glasses. /resources a deerstalker. /apple-dev a mortarboard. /kaleidoscope a camera. /agent-skills a new wizard hat. The phone, laptop and wizard hat are drawn for this, on the same 16×10 grid.
+- Following the notch: when Kumo's answer lights places up, the nearest Claude on screen hops onto the first one the visitor can see (on screen, above the dock, not under the open answer), puts its arms up, and says "Here! Forest Patrol." or "Kumo means this one: …", adding how many more were lit. On Home, the lit section's own Claude speaks up instead ("That's mine, games. …"), through the engine's DIRECT.
+- Back home after the guide only when it won't jump at the visitor: if neither the Claude nor its heading is on screen, it's simply there; otherwise it waits until the page has been still for 700ms and it's done talking, then hops.
+- Motion: the engine's hop, a ballistic arc that starts from wherever the Claude is that frame, 0.5–1.2s by distance. A bubble picks above or below when its line starts, and scrolling doesn't flip it (Home's too).
+- Out or home is the tab's (sessionStorage): Home's Claude icon flips it. Back on Home with them out, Home's own come out to meet you. Off Home, a "Send the Claudes home" pill sits where Home's "Met" pill does.
+- Not on pages with a life of their own: /card, /card-dina, /context-aware-hover, /agent-playground (it has its own Claudes), /bandung-itinery-2026, /certificate.
+- Home's own engine runs them on every page (`Engine` with `auto`, `turfOf`, `ledges`, `where`), so they can be picked up and thrown anywhere, land on the page's headings and cards, and hop back. A tap gets a line about the page. Following the notch is the engine's DIRECT hop with a post, so one thrown off its spot comes back to it.
+- Left behind: Companion (one Claude riding the dock, leaping off it to whatever Kumo lit). Calmer, but one Claude loses the crew, and on a phone it sat on the dock's edge.
+- Left behind: Kumo's runner (one Claude hanging on a thread under the notch, lowered to the spot). Ties the Claudes to Kumo, but it's easy to miss until you ask, and it's hidden whenever the notch is open.
+- Left behind in the motion: a CSS transition for the line plus a separate WAAPI arc, ended by a timer. It landed 25px off in one frame and would have restarted its arc mid-air when interrupted.

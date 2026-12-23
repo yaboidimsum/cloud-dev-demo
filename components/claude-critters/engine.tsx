@@ -52,10 +52,12 @@ type Said = { key: string; line: string; n: number; out: boolean };
 // them out again, even after a reload, picks up where they left off.
 type Left = { at: Record<string, { dx: number; facing: 1 | -1 }>; said: Record<string, number> };
 type Nodes = { wrap: HTMLDivElement | null; spin: HTMLSpanElement | null; squash: HTMLSpanElement | null };
-type Perch = { x1: number; x2: number; y: number; name: string };
+export type Perch = { x1: number; x2: number; y: number; name: string };
+/** A Claude's own stretch: the line it stands on (y), and how far along it may pace, in page coordinates. */
+export type Turf = { y: number; min: number; max: number };
 
 /** The heading a section's Claude lives on, and the stretch of it they pace, in page coordinates. */
-function territory(id: string) {
+function territory(id: string): Turf | null {
   let anchor: Element | null = null;
   let area: Element | null = null;
   if (id === "top") anchor = area = document.querySelector("main header h1");
@@ -122,11 +124,23 @@ export default function Engine({
   store,
   line,
   tap,
+  auto = false,
+  turfOf = territory,
+  ledges = perches,
+  where = (m) => SPOTS.find((s) => s.id === m.spot)?.label ?? "this page",
 }: {
   roster: Member[];
   store: string;
   line: (m: Member, n: number) => string;
   tap?: (m: Member) => string | undefined;
+  /** Out as soon as it mounts, instead of waiting for the Claude icon. */
+  auto?: boolean;
+  /** Where each spot's Claude stands and paces. Home's sections by default. */
+  turfOf?: (spot: string) => Turf | null;
+  /** What a thrown Claude can land on. Home's by default. */
+  ledges?: () => Perch[];
+  /** What to call a spot, for screen readers. */
+  where?: (m: Member) => string;
 }) {
   const still = !!useReducedMotion();
   const [bugs, setBugs] = useState<Bug[]>([]);
@@ -146,14 +160,15 @@ export default function Engine({
   const perched = useRef(new Set<string>()); // sitting where it landed; still tappable
   const held = useRef(new Set<string>()); // picked up, thrown or perched: the visitor's until it's home, so nothing else steers it
   const posts = useRef<Record<string, Post>>({}); // where a lent-out one goes back to after a throw
+  const placed = useRef<Record<number, { left: number; below: boolean }>>({}); // where each bubble opened
   const drag = useRef<{ key: string; id: number; x0: number; y0: number; ox: number; oy: number; on: boolean; tilt: number; frame: number; samples: { x: number; y: number; t: number }[] } | null>(null);
   const dragged = useRef(false);
   // The latest props, so the timers and listeners set up once keep reading the current looks.
-  const props = useRef({ roster, line, tap });
-  props.current = { roster, line, tap };
+  const props = useRef({ roster, line, tap, turfOf, ledges, where });
+  props.current = { roster, line, tap, turfOf, ledges, where };
 
   const member = useCallback((key: string) => props.current.roster.find((m) => m.key === key)!, []);
-  const turf = useCallback((key: string) => territory(member(key).spot), [member]);
+  const turf = useCallback((key: string) => props.current.turfOf(member(key).spot), [member]);
   const later = useCallback((ms: number, f: () => void) => {
     timers.current.push(setTimeout(f, ms));
   }, []);
@@ -195,7 +210,10 @@ export default function Engine({
     (keys: number[]) => {
       if (!keys.length) return;
       put((s) => s.map((x) => (keys.includes(x.n) ? { ...x, out: true } : x)));
-      later(170, () => put((s) => s.filter((x) => !keys.includes(x.n))));
+      later(170, () => {
+        put((s) => s.filter((x) => !keys.includes(x.n)));
+        keys.forEach((n) => delete placed.current[n]);
+      });
     },
     [later, put],
   );
@@ -405,7 +423,7 @@ export default function Engine({
     const n = nodes.current[key];
     if (!n?.wrap || !n.spin) return;
     if (still) return hopHome(key, x, y);
-    const ledges = perches();
+    const ledges = props.current.ledges();
     update(key, { face: Math.hypot(vx, vy) > 350 ? "squint" : "wide", arms: true });
     let t0 = performance.now();
     let hit = 0;
@@ -589,7 +607,10 @@ export default function Engine({
   useEffect(() => {
     const summon = (e: Event) => {
       if (bugsNow.current.length) return home();
-      const from = (e as CustomEvent<{ x: number; y: number }>).detail;
+      letOut((e as CustomEvent<{ x: number; y: number } | null>).detail);
+    };
+    /** Everyone to their spots: where they stood last time, or anywhere along it. `from` is the icon they hop out of. */
+    const letOut = (from: { x: number; y: number } | null) => {
       const left = recall();
       counts.current = left.said;
       const keys = props.current.roster.map((m) => m.key).filter((k) => turf(k));
@@ -598,7 +619,7 @@ export default function Engine({
         const was = left.at[key];
         const start = was
           ? { x: Math.min(Math.max(t.min + was.dx, t.min), t.max), y: t.y, facing: was.facing }
-          : key === "top" && !still
+          : key === "top" && from && !still
             ? { x: from.x, y: from.y - TALL + 4, facing: 1 as const } // the first one hops out of the icon
             : { x: t.min + Math.random() * (t.max - t.min), y: t.y, facing: (Math.random() < 0.5 ? -1 : 1) as 1 | -1 };
         return { key, ...start, ms: 0, walking: false, blinking: false, face: "open", arms: false };
@@ -609,15 +630,20 @@ export default function Engine({
       later(60, () => {
         for (const key of keys) {
           const x = out.find((b) => b.key === key)!.x;
-          if (key === "top" && !left.at.top) pace(key, x, 160);
+          if (key === "top" && from && !left.at.top) pace(key, x, 160);
           else laterFor(key, 1000 + Math.random() * 2500, () => pace(key, x));
           if (!still) blink(key);
         }
       });
     };
     addEventListener(SUMMON, summon);
-    return () => removeEventListener(SUMMON, summon);
-  }, [home, pace, blink, still, recall, turf, later, laterFor]);
+    // Off Home they're already out: the page has laid out by the next frame.
+    const frame = auto ? requestAnimationFrame(() => letOut(null)) : 0;
+    return () => {
+      removeEventListener(SUMMON, summon);
+      cancelAnimationFrame(frame);
+    };
+  }, [auto, home, pace, blink, still, recall, turf, later, laterFor]);
 
   const present = bugs.length > 0 && !leaving;
   const standing = useCallback(() => bugsNow.current.filter((b) => !b.walking && !busy.current.has(b.key)), []);
@@ -734,7 +760,7 @@ export default function Engine({
           >
             <button
               type="button"
-              aria-label={`${label(m.look)}, at ${SPOTS.find((s) => s.id === m.spot)!.label}. Tap for another look, or pick it up and throw it`}
+              aria-label={`${label(m.look)}, at ${where(m)}. Tap ${tap ? "for another look" : "for something about this page"}, or pick it up and throw it`}
               onPointerDown={(e) => down(b.key, e)}
               onPointerMove={move}
               onPointerUp={(e) => up(e)}
@@ -760,11 +786,15 @@ export default function Engine({
             </button>
             {said
               .filter((s) => s.key === b.key)
-              .map((s) => (
-                <div key={s.n} className="absolute" style={{ left: bubbleLeft, width: bubbleW, ...(below ? { top: "calc(100% + 6px)" } : { bottom: `calc(100% + ${4 + lift}px)` }) }}>
-                  <Bubble line={s.line} out={s.out} origin={`${SIZE / 2 - bubbleLeft}px ${below ? "0" : "100%"}`} />
-                </div>
-              ))}
+              .map((s) => {
+                // Placed when the line starts: scrolling while it talks doesn't flip it.
+                const at = (placed.current[s.n] ??= { left: bubbleLeft, below });
+                return (
+                  <div key={s.n} className="absolute" style={{ left: at.left, width: bubbleW, ...(at.below ? { top: "calc(100% + 6px)" } : { bottom: `calc(100% + ${4 + lift}px)` }) }}>
+                    <Bubble line={s.line} out={s.out} origin={`${SIZE / 2 - at.left}px ${at.below ? "0" : "100%"}`} />
+                  </div>
+                );
+              })}
           </div>
         );
       })}
