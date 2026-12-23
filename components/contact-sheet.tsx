@@ -30,6 +30,10 @@ const swap =
 const swapOut = "scale-50 opacity-0 blur-[2px] motion-reduce:scale-100 motion-reduce:blur-none";
 const rowClass = `flex min-h-14 w-full items-center justify-between gap-4 rounded-lg px-3 text-left transition-colors duration-150 hover:bg-muted active:bg-muted ${focusRing}`;
 
+/** Fired on window when the email's been copied from the sheet, and when the sheet has finished closing. */
+export const COPIED = "contact:copied";
+export const CLOSED = "contact:closed";
+
 export default function ContactSheet() {
   const [toaster] = useState(() => createToaster());
   const [copied, setCopied] = useState(false);
@@ -45,6 +49,7 @@ export default function ContactSheet() {
     try {
       await navigator.clipboard.writeText(contact.email);
       setCopied(true);
+      dispatchEvent(new CustomEvent(COPIED));
       toaster("Email copied", { id: "copied", description: contact.email, duration: 3500 });
     } catch {
       toaster.error("Couldn't copy", { id: "copied", description: `Select it instead: ${contact.email}` });
@@ -53,7 +58,7 @@ export default function ContactSheet() {
 
   return (
     <>
-      <Drawer>
+      <Drawer onOpenChangeComplete={(open) => !open && dispatchEvent(new CustomEvent(CLOSED))}>
         {/* One more line of the intro: the words do the linking, the address waits in the sheet. */}
         <p className="mt-3 max-w-[52ch] text-[17px] leading-[1.7] text-pretty text-muted-foreground">
           Say hello{" "}

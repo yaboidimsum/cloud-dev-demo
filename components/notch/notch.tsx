@@ -8,7 +8,7 @@ import { contact } from "@/data/contact";
 import { Switch, SwitchThumb } from "@ui-sdk/react/switch";
 import type { IndexEntry } from "@/lib/search-index";
 import { setOn, useWorld, type Mood } from "./friends/world";
-import { Beacon } from "./guide";
+import { Beacon, PHASE } from "./guide";
 import Kumo, { SKY } from "./kumo";
 import styles from "./notch.module.css";
 import { firstQuestions, pageOf, type LinkOut, type Page, type Reply } from "./page";
@@ -41,6 +41,7 @@ export default function Notch({ available, entries }: { available: boolean; entr
   const peeking = usePeek(page.kind !== "home", path);
   // Arrows for one page don't follow you to the next.
   useEffect(() => endGuide(), [path, endGuide]);
+  useEffect(() => void dispatchEvent(new CustomEvent(PHASE, { detail: phase })), [phase]);
 
   const lit = phase === "listening" || phase === "thinking" || phase === "answer";
   const status = available ? "Open to work" : "Not open right now";

@@ -171,3 +171,21 @@ Once a visitor lets the Claudes out on Home, they stay out on every page, for th
 - Left behind: Companion (one Claude riding the dock, leaping off it to whatever Kumo lit). Calmer, but one Claude loses the crew, and on a phone it sat on the dock's edge.
 - Left behind: Kumo's runner (one Claude hanging on a thread under the notch, lowered to the spot). Ties the Claudes to Kumo, but it's easy to miss until you ask, and it's hidden whenever the notch is open.
 - Left behind in the motion: a CSS transition for the line plus a separate WAAPI arc, ended by a timer. It landed 25px off in one frame and would have restarted its arc mid-air when interrupted.
+
+## Small reactions: Pixel, with Chatty's lines — decided in place across the site
+
+Nine small things the Claudes notice, decided from an in-place prototype with a panel of switches and a Try button for each. Mixed: Pixel's effects and squash, with Chatty's lines on every one.
+
+- Petting: three back-and-forth rubs over a Claude with the mouse, or a finger held still on it for 500ms. Hearts rise and it wriggles; it smiles and says "…okay, one more." / "Mm. Right there." / "I'm not Kumo. Keep going anyway." On touch the hearts come while the finger is down, the rest when it lifts, and that lift doesn't count as a tap.
+- Looking at what you hover (mouse only): Claudes standing within 260px of a link or button turn to face it, and turn back 900ms after you leave it. Now and then a "?" rises; every sixth time one says "Ooh, that one." / "Good pick."
+- Welcome back: back in the tab after 35s or more away, the Claude nearest the middle jumps, a "!" rises, and it says "Oh, you're back." / "There you are." / "Welcome back. I kept your spot." Once a visit.
+- Idle: 50s with no input at all, the Claude nearest the middle sits down with its eyes shut ("Mm… still here?" / "*yawn*"), Z's rising every 1.5s. Anything at all and it's up with a start.
+- Kumo thinking: while the notch thinks, the Claudes in view turn toward it and tilt their heads 12° up, a few "?" rising; when it answers, one says "Kumo knows. It reads along." / "Told you it reads the page."
+- Dark mode: a slow blink down the line, 120ms apart; the one nearest the middle puts the nightcap on for 8s ("Lights out." / "Night mode. Finally."), Z's rising. Back to light: wide eyes, "Morning!" / "Too bright. Too bright."
+- Email copied from the contact sheet: once the sheet closes, the Claude nearest the middle smiles with its arms up, two hearts, "Copied? Go on, say hi." / "Awan answers, I promise."
+- High-five: two Claudes standing within 100px of each other, level, face each other, jump, arms up, a spark between them, "Up top!" / "Nice." Not the same pair again for 25s.
+- Thrown into the dock or the notch: only the one just thrown, while it's flying. The dock icon it hits bumps 10px; the notch wobbles. A spark at the hit, and another Claude says "Ooh. That'll leave a mark." / "Sorry, Kumo!" / "The dock's fine. Probably."
+- Every sprite is drawn here, on the Claudes' 3px grid: a heart, a Z, a spark, "?" and "!". Reduced motion: no jumps, sits or wriggles; the sprites only fade.
+- Reactions go through the engine's `claude:react`: a face, arms, a line, a hat, a turn or a tilt for a moment, without lending the Claude out, so one that's following the notch or cheering carries on.
+- Left behind: Quiet (faces and turns only: the copied email and the welcome had nothing to say), Chatty alone (lines without the hearts and sparks read slower), and the mood without lines (Pixel alone: hearts with no "one more" felt mute).
+- Left behind: fast-scroll "hold on" (8 in the list): it would fire all the time on a phone.

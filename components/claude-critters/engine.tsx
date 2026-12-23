@@ -8,7 +8,7 @@ import { Critter, type Face } from "./critter";
 import styles from "./critters.module.css";
 import { DIZZY, pick, SHARKS, SPOTS } from "./lines";
 import { label, type Look } from "./looks";
-import { reach } from "./outfits";
+import { reach, type Outfit } from "./outfits";
 import { nearestShark, sharksOn, watchMeals } from "./sharks";
 import { setOut, SUMMON } from "./summon";
 
@@ -45,8 +45,27 @@ export type Direct = { key: string; to?: { x: number; y: number }; ms?: number; 
 export const DIRECT = "claude:direct";
 /** Asks where everyone is: the engine answers through `reply`, with each one's spot in page coordinates. */
 export const WHO = "claude:who";
-export type Who = { reply: (out: { key: string; look: string; x: number; y: number }[]) => void };
-type Bug = { key: string; x: number; y: number; ms: number; walking: boolean; facing: 1 | -1; blinking: boolean; face: Face; arms: boolean };
+export type Who = { reply: (out: { key: string; look: string; x: number; y: number; walking: boolean; facing: 1 | -1; lent: boolean }[]) => void };
+/**
+ * A moment's reaction that doesn't lend the Claude out: a face, its arms, a line, a hat to wear, a turn,
+ * a tilt (degrees, from its feet), a little move. After `ms` the face, arms, hat and tilt go back to what
+ * they were, or the face to `after`, unless something else has changed them since; `ms: 0` keeps them.
+ * One that arrives while the Claude is being pressed makes the press something other than a tap.
+ */
+export type Reaction = {
+  key: string;
+  face?: Face;
+  after?: Face;
+  arms?: boolean;
+  say?: string;
+  wear?: Outfit | null;
+  facing?: 1 | -1;
+  tilt?: number;
+  move?: "wriggle" | "jump" | "sit" | "wake";
+  ms?: number;
+};
+export const REACT = "claude:react";
+type Bug = { key: string; x: number; y: number; ms: number; walking: boolean; facing: 1 | -1; blinking: boolean; face: Face; arms: boolean; wear?: Outfit | null };
 type Said = { key: string; line: string; n: number; out: boolean };
 // Where each one stood (how far along its heading) and how far through its lines it got, so letting
 // them out again, even after a reload, picks up where they left off.
@@ -373,19 +392,66 @@ export default function Engine({
     update(d.key, { x: to.x, y: to.y, ms, walking: ms > 0, ...(facing && { facing }), ...look });
     if (ms) laterFor(d.key, ms, () => update(d.key, { walking: false }));
   };
+  const reactNow = useRef<(r: Reaction) => void>(() => {});
+  reactNow.current = (r) => {
+    const b = bugsNow.current.find((x) => x.key === r.key);
+    const n = nodes.current[r.key];
+    if (!b || !n?.squash || held.current.has(r.key)) return;
+    if (drag.current?.key === r.key && !drag.current.on) dragged.current = true;
+    if (r.say) speak(r.key, r.say);
+    const was = { face: b.face, arms: b.arms, wear: b.wear };
+    const set: Partial<Bug> = {
+      ...(r.face && { face: r.face }),
+      ...(r.arms !== undefined && { arms: r.arms }),
+      ...(r.wear !== undefined && { wear: r.wear }),
+      ...(r.facing && !b.walking && { facing: r.facing }),
+    };
+    update(r.key, set);
+    const sq = n.squash;
+    sq.style.transformOrigin = "50% 100%";
+    if (r.tilt !== undefined) {
+      sq.style.transition = still ? "" : "rotate 240ms cubic-bezier(0.23, 1, 0.32, 1)";
+      sq.style.rotate = r.tilt ? `${r.tilt}deg` : "";
+    }
+    const sat = "translateY(3px) scale(1.05, 0.86)";
+    const ease = "cubic-bezier(0.34, 1.56, 0.64, 1)";
+    if (r.move === "wake") sq.getAnimations().forEach((a) => a.cancel());
+    if (!still && r.move === "wriggle") sq.animate([{ transform: "none" }, { transform: "scale(1.1, 0.88)" }, { transform: "scale(0.96, 1.05)" }, { transform: "none" }], { duration: 520, easing: ease });
+    if (!still && r.move === "jump") sq.animate([{ transform: "none" }, { transform: "translateY(-8px)" }, { transform: "none" }], { duration: 380, easing: ease });
+    if (!still && r.move === "sit") sq.animate([{ transform: "none" }, { transform: sat }], { duration: 420, easing: ease, fill: "forwards" });
+    if (!still && r.move === "wake") sq.animate([{ transform: sat }, { transform: "translateY(-6px) scale(0.96, 1.06)" }, { transform: "none" }], { duration: 360, easing: ease });
+    const ms = r.ms ?? 1600;
+    if (!ms) return;
+    later(ms, () => {
+      const now = bugsNow.current.find((x) => x.key === r.key);
+      if (!now || held.current.has(r.key)) return;
+      update(r.key, {
+        ...(set.face && now.face === set.face && { face: r.after ?? was.face }),
+        ...(set.arms !== undefined && now.arms === set.arms && { arms: was.arms }),
+        ...(set.wear !== undefined && now.wear === set.wear && { wear: was.wear }),
+      });
+      if (r.tilt) sq.style.rotate = "";
+    });
+  };
+
   useEffect(() => {
     const direct = (e: Event) => directNow.current((e as CustomEvent<Direct>).detail);
+    const react = (e: Event) => reactNow.current((e as CustomEvent<Reaction>).detail);
     const who = (e: Event) =>
       (e as CustomEvent<Who>).detail.reply(
         bugsNow.current.flatMap((b) => {
           const r = nodes.current[b.key]?.wrap?.getBoundingClientRect();
-          return r && drag.current?.key !== b.key && !held.current.has(b.key) ? [{ key: b.key, look: member(b.key).look.id, x: r.left + scrollX, y: r.top + scrollY }] : [];
+          return r && drag.current?.key !== b.key && !held.current.has(b.key)
+            ? [{ key: b.key, look: member(b.key).look.id, x: r.left + scrollX, y: r.top + scrollY, walking: b.walking, facing: b.facing, lent: busy.current.has(b.key) }]
+            : [];
         }),
       );
     addEventListener(DIRECT, direct);
+    addEventListener(REACT, react);
     addEventListener(WHO, who);
     return () => {
       removeEventListener(DIRECT, direct);
+      removeEventListener(REACT, react);
       removeEventListener(WHO, who);
     };
   }, [member]);
@@ -748,7 +814,8 @@ export default function Engine({
         const screenX = b.x - scrollX;
         const bubbleLeft = Math.min(Math.max(screenX + 30, 12), vw - bubbleW - 12) - screenX;
         // A tall hat lifts the bubble; near the top of the screen it drops below instead.
-        const lift = reach(m.look.outfit) * (SIZE / 16);
+        const outfit = b.wear ?? m.look.outfit;
+        const lift = reach(outfit) * (SIZE / 16);
         const below = b.y - lift - scrollY < 150;
         const ref = (nodes.current[b.key] ??= { wrap: null, spin: null, squash: null });
         return (
@@ -760,6 +827,7 @@ export default function Engine({
           >
             <button
               type="button"
+              data-claude={b.key}
               aria-label={`${label(m.look)}, at ${where(m)}. Tap ${tap ? "for another look" : "for something about this page"}, or pick it up and throw it`}
               onPointerDown={(e) => down(b.key, e)}
               onPointerMove={move}
@@ -778,8 +846,8 @@ export default function Engine({
               <span ref={(el) => void (ref.spin = el)} className="block">
                 <span ref={(el) => void (ref.squash = el)} className="block">
                   {/* A new look pops on */}
-                  <span key={m.look.id} className="block transition-[scale] duration-300 ease-[cubic-bezier(0.34,1.5,0.64,1)] starting:scale-[0.7] motion-reduce:transition-none">
-                    <Critter size={SIZE} walking={b.walking} blinking={b.blinking} flip={b.facing < 0} outfit={m.look.outfit} face={b.face} arms={b.arms} />
+                  <span key={b.wear?.name ?? m.look.id} className="block transition-[scale] duration-300 ease-[cubic-bezier(0.34,1.5,0.64,1)] starting:scale-[0.7] motion-reduce:transition-none">
+                    <Critter size={SIZE} walking={b.walking} blinking={b.blinking} flip={b.facing < 0} outfit={outfit} face={b.face} arms={b.arms} />
                   </span>
                 </span>
               </span>

@@ -89,7 +89,7 @@ export function useGuided() {
  */
 export function whenSeen(els: Element[], f: (el: Element) => void) {
   const seen = () => {
-    const notch = document.querySelector("[data-notch] [class*=drop-shadow]")?.getBoundingClientRect();
+    const notch = document.querySelector("[data-notch-shape]")?.getBoundingClientRect();
     const top = notch && notch.height > 60 ? notch.bottom + 24 : 110;
     return els.find((el) => {
       const r = el.getBoundingClientRect();

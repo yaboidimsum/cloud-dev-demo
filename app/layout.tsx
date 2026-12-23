@@ -10,6 +10,7 @@ import { AsciiOcean } from "@/components/ascii-ocean/ascii-ocean";
 import Notch from "@/components/notch/notch";
 import Friends from "@/components/notch/friends/friends";
 import Everywhere from "@/components/claude-critters/everywhere/everywhere";
+import Reactions from "@/components/claude-critters/reactions";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -97,6 +98,7 @@ export default async function RootLayout({
             <Friends entries={searchIndex} />
             <BottomNavDock searchIndex={searchIndex} />
             <Everywhere entries={searchIndex} />
+            <Reactions />
             {/* With no footer to sit on, main clears the dock itself. */}
             <div className="flex min-w-0 flex-1 flex-col peer-data-dock:[&:not(:has(>footer))>main]:pb-[calc(7rem+env(safe-area-inset-bottom,0px))]">
               {/* Every page starts clear of the notch; Home leaves that room itself.
