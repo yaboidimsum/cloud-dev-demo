@@ -12,7 +12,7 @@ import "./chat.css";
 import { FIRST, TOPICS } from "@/components/notch/answers";
 import type { Chat, Kind, KumoState, LinkTo, TopicId } from "./store";
 
-export const icon = `relative grid size-9 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-lg text-muted-foreground transition-colors duration-150 before:absolute before:-inset-1 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring`;
+export const icon = `relative grid size-9 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-lg text-muted-foreground transition-[color,background-color,scale] duration-150 before:absolute before:-inset-1 hover:bg-muted hover:text-foreground active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-ring`;
 export const row = "min-h-11 gap-3 rounded-lg px-2.5 text-sm text-foreground data-[highlighted]:bg-muted [&_mark]:rounded-[2px] [&_mark]:bg-foreground/10 [&_mark]:text-foreground";
 export const titleOf = (chat: Chat) => chat.turns[0].q;
 const KINDS: Record<Kind, LucideIcon> = {
@@ -71,7 +71,7 @@ export function Turns({ chat, kumo, onAsk, onLeave, className = "" }: { chat?: C
   }, [last?.id, live]);
   if (!chat || !last)
     return (
-      <div ref={list} className={`grid place-items-center overflow-y-auto px-6 py-8 text-center ${className}`}>
+      <div ref={list} className={`grid place-items-center overflow-y-auto overscroll-contain px-6 py-8 text-center ${className}`}>
         <div>
           <Kumo lively className="mx-auto size-12" />
           <p className="mt-4 font-semibold">Ask about Awan</p>
@@ -212,7 +212,7 @@ export function Composer({ onAsk, onBack, placeholder, focus, className, ref }: 
           autoComplete="off"
           enterKeyHint="send"
           data-1p-ignore
-          className="h-13 w-full bg-transparent pr-12 text-base text-foreground outline-none placeholder:text-muted-foreground"
+          className="h-13 w-full bg-transparent pr-12 text-base text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground"
         />
       </label>
       <button

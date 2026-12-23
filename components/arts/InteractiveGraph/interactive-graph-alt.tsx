@@ -54,6 +54,10 @@ export default function InteractiveGraph() {
       ref={wrapperRef}
       className={`${InteractiveGraphStyle.wrapper} relative m-10`}
       onPointerMove={onPointerMove}
+      // Touch: a finger landing sets the position too, and horizontal drags scrub the graph
+      // instead of the page (vertical drags still scroll).
+      onPointerDown={onPointerMove}
+      style={{ touchAction: "pan-y" }}
       onPointerLeave={() => {
         setHover(false);
         timeoutRef.current = setTimeout(() => {

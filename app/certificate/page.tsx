@@ -7,7 +7,10 @@ import CertificateCard, {
   CertificateGrid,
 } from "@/components/certificate-card";
 
-export const metadata: Metadata = { title: "Certificates" };
+export const metadata: Metadata = {
+  title: "Certificates",
+  description: "Awards, courses, and competition certificates earned by Awan.",
+};
 
 export default async function Certificates() {
   const route = "certificate";

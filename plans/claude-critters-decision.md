@@ -189,3 +189,20 @@ Nine small things the Claudes notice, decided from an in-place prototype with a 
 - Reactions go through the engine's `claude:react`: a face, arms, a line, a hat, a turn or a tilt for a moment, without lending the Claude out, so one that's following the notch or cheering carries on.
 - Left behind: Quiet (faces and turns only: the copied email and the welcome had nothing to say), Chatty alone (lines without the hearts and sparks read slower), and the mood without lines (Pixel alone: hearts with no "one more" felt mute).
 - Left behind: fast-scroll "hold on" (8 in the list): it would fire all the time on a phone.
+
+## Page touches — decided in place, page by page
+
+Twelve small things on particular pages, from an in-place prototype with a switch, a mode and the numbers for each. All kept.
+
+- /projects, a search that finds nothing: the nearest Claude hops beside "No projects match…", a "?" rises, "Nothing by that name. Try ‘game’?" (a word the query doesn't already have). Results back, it hops home.
+- /projects and /resources, the list changes under them: a Claude whose row has gone hops (0.5s) onto a row that's still there; with none left, onto the title's line.
+- Project pages, reading along: the title's Claude hops to each heading as it reaches the top 40% of the screen, and at "Team and Credits" jumps with its arms up: "That's the team. Say hi to them." Rejected: a small Claude walking a dashed line along the bottom edge (a progress bar wearing a costume, and one more thing at the bottom of a phone).
+- /art, a piece played with and left alone for 1.8s: the nearest Claude jumps with a spark, "Again!" Once a piece.
+- Copying a prompt (/art) or an install command (/agent-skills): sparks, "Prompt copied. Make something weird with it." / "Installed? I felt that."
+- A blog post scrolled to the end, having read at least 60% of the way down: a Claude comes to the last thing you read, a heart, "You read all of it. Respect." Once a post.
+- /kaleidoscope, each year the first time it's reached: the camera Claude squints, a flash sprite, and a white flash at 0.85 fades off its first photos in 320ms. Rejected: photos developing from washed-out (lovely once, slow on every year).
+- /apple-dev: a 44px Claude rides on the truck's cab, 12px lower than the cab box's top.
+- Hovering a row or card with ↗ or an external-link icon: the icon moves 2px toward where it goes, 160ms.
+- Filter chip counts: the new number rolls in from the direction it changed (up from below when it grew), 220ms. Rejected: a blur fade (no direction).
+- Blog cards: the eye on the views count blinks once on hover, 240ms.
+- Project pages, "Built with": each tool can be hovered or focused; it and every mention of it on the page light up, with a "2 mentions ↓" button that scrolls to the first. Rejected: the light-up alone (you can't tell there's more further down).

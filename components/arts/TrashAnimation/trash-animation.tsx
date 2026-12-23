@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 import { TrashBack, TrashFront } from "./trash-assets";
 import clsx from "clsx";
 
-const IMAGES = ["japan", "jungle", "new-york", "desert"];
+// Local images: the originals were hotlinked from a preview deployment that no longer exists.
+const IMAGES = ["Libur.On", "Landing Nike", "Blender 3D Modern House", "Hoobank Landing"];
+const imageSrc = (name: string) => `/portfolio/${encodeURIComponent(name)}.png`;
 
 export default function TrashAnimation() {
   const [imagesToRemove, setImagesToRemove] = useState<string[]>([]);
@@ -107,9 +109,9 @@ export default function TrashAnimation() {
                     >
                       <motion.img
                         layoutId={`image-${image}`}
-                        className="cursor-pointer rounded-xl"
-                        alt="A guy"
-                        src={`https://animations-on-the-web-git-how-i-use-3066e1-emilkowalski-s-team.vercel.app/how-i-use-framer-motion/why-framer-motion/${image}.webp`}
+                        className="size-[100px] cursor-pointer rounded-xl object-cover"
+                        alt={image}
+                        src={imageSrc(image)}
                         height={100}
                         width={100}
                       />
@@ -244,9 +246,9 @@ export default function TrashAnimation() {
                   >
                     <motion.img
                       layoutId={`image-${image}`}
-                      alt="A guy"
-                      className="rounded"
-                      src={`https://animations-on-the-web-git-how-i-use-3066e1-emilkowalski-s-team.vercel.app/how-i-use-framer-motion/why-framer-motion/${image}.webp`}
+                      alt={image}
+                      className="size-[65px] rounded object-cover"
+                      src={imageSrc(image)}
                       height={65}
                       width={65}
                       style={{

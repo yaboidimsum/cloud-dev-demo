@@ -62,7 +62,9 @@ export function Beacon({ targets, open, onDone }: { targets: Element[]; open: bo
         });
         targets.forEach((el, i) => now[i] === "here" && seen.current.add(el));
         if (seen.current.size === targets.length && !now.includes("here")) return done.current();
-        setWhere(now);
+        setWhere((prev) =>
+          prev.length === now.length && prev.every((w, i) => w === now[i]) ? prev : now,
+        );
       });
     };
     read();

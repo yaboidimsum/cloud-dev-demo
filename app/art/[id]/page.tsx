@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { X } from "lucide-react";
+import { ArtStage } from "@/components/art-stage";
 import { ART_ITEMS } from "@/data/art-items";
 
 interface PageProps {
@@ -13,6 +15,22 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return Object.keys(ART_ITEMS).map((id) => ({ id }));
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { id } = await params;
+  const item = ART_ITEMS[id];
+  if (!item) return {};
+  const description = `Interactive UI experiment: ${item.title} (${item.tags.join(", ")}).`;
+  return {
+    title: item.title,
+    description,
+    openGraph: {
+      title: `${item.title} · Awan`,
+      description,
+      type: "article",
+    },
+  };
 }
 
 export default async function ArtDetailPage({ params }: PageProps) {
@@ -38,9 +56,7 @@ export default async function ArtDetailPage({ params }: PageProps) {
         </Link>
       </header>
 
-      <div className="relative mx-auto mb-10 flex aspect-[1344/620] w-full items-center justify-center overflow-hidden rounded-[12px] border border-zinc-200 bg-white select-none dark:border-zinc-800/80 dark:bg-zinc-950">
-        {item.component}
-      </div>
+      <ArtStage stageWidth={item.stageWidth}>{item.component}</ArtStage>
 
       <article className="flex min-w-0 flex-col gap-10 text-[15px] leading-[1.7]">
         {item.explanation}

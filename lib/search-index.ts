@@ -19,11 +19,12 @@ export type IndexEntry = {
 const PAGES: IndexEntry[] = [
   { value: "page:/", href: "/", title: "Home", group: "Pages", keywords: ["about", "awan"] },
   { value: "page:/projects", href: "/projects", title: "Projects", group: "Pages", keywords: ["work", "portfolio"] },
-  { value: "page:/art", href: "/art", title: "Art", group: "Pages", keywords: ["animation", "experiments"] },
+  { value: "page:/art", href: "/art", title: "Craft", group: "Pages", keywords: ["art", "craft", "lab", "animation", "experiments"] },
   { value: "page:/blogs", href: "/blogs", title: "Writing", group: "Pages", keywords: ["blog", "posts"] },
   { value: "page:/resources", href: "/resources", title: "Resources", group: "Pages", keywords: ["links", "bookmarks"] },
   { value: "page:/agent-skills", href: "/agent-skills", title: "Agent skills", group: "Pages", keywords: ["skills", "ai", "claude", "npx", "install", "prompts"] },
   { value: "page:/kaleidoscope", href: "/kaleidoscope", title: "Kaleidoscope", group: "Pages", keywords: ["memories", "memory lane", "photos", "years", "timeline"] },
+  { value: "page:/prototypes", href: "/prototypes", title: "Prototypes", group: "Pages", keywords: ["decisions", "variants", "design", "process", "linkedin"] },
   { value: "page:/card", href: "/card", title: "Contact card", group: "Pages", keywords: ["vcard", "contact", "qr"] },
 ];
 
@@ -61,6 +62,7 @@ export async function getSearchIndex(): Promise<IndexEntry[]> {
       title: a.title,
       group: "Art" as const,
       keywords: a.tags,
+      year: a.publishedOn.slice(0, 4),
     })),
   ];
 }

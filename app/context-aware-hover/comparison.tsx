@@ -84,7 +84,7 @@ export default function Comparison() {
   const ratio = FRAMES[frame];
   return (
     // Covers the page, background included, so a recording has nothing else in it.
-    <div className="fixed inset-0 z-[60] flex flex-col bg-background">
+    <div className="fixed inset-0 z-[60] flex flex-col bg-background pt-[env(safe-area-inset-top,0px)]">
       {bare && <style>{"nextjs-portal{display:none}"}</style>}
       <div className="grid min-h-0 flex-1 place-items-center [container-type:size]">
         <div

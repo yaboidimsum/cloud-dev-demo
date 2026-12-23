@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Check, ChevronDown, ListFilter, Search, X } from "lucide-react";
 import { Drawer } from "vaul";
 import { Radio, RadioGroup, RadioIndicator } from "@ui-sdk/react/radio";
@@ -68,6 +68,7 @@ export default function FilterBar({
   secondary?: FilterFacet;
 }) {
   const [open, setOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const active = options.find((o) => o.key === value);
   const things = shown === 1 ? noun[0] : noun[1];
   const at = BREAKPOINT[segmentedFrom];
@@ -102,7 +103,7 @@ export default function FilterBar({
           >
             {o.label}
             <span className="min-w-[2ch] text-start text-xs font-normal tabular-nums text-muted-foreground">
-              {countFor(o.key)}
+              <Count value={countFor(o.key)} />
             </span>
           </SegmentedControlItem>
         ))}
@@ -115,6 +116,7 @@ export default function FilterBar({
             className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
           />
           <input
+            ref={searchInputRef}
             type="search"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
@@ -124,14 +126,17 @@ export default function FilterBar({
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
-            className="h-10 w-full rounded-md bg-card pr-10 pl-9 text-ellipsis text-base text-foreground shadow-[var(--elevation-raised)] placeholder:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm [&::-webkit-search-cancel-button]:hidden"
+            className="h-11 w-full rounded-md bg-card pr-11 pl-9 text-ellipsis text-base text-foreground shadow-[var(--elevation-raised)] placeholder:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-fine:h-10 pointer-fine:text-sm [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
             <button
               type="button"
-              onClick={() => onQueryChange("")}
+              onClick={() => {
+                onQueryChange("");
+                searchInputRef.current?.focus();
+              }}
               aria-label="Clear search"
-              className="absolute top-1/2 right-0 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center text-muted-foreground transition-[color,scale] duration-150 ease-[var(--ease-smooth-out)] hover:text-foreground active:scale-[0.96] sm:h-10 sm:w-10"
+              className="absolute top-1/2 right-0 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center text-muted-foreground transition-[color,scale] duration-150 ease-[var(--ease-smooth-out)] hover:text-foreground active:scale-[0.96] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -142,7 +147,7 @@ export default function FilterBar({
 
         <Drawer.Root open={open} onOpenChange={setOpen}>
           <Drawer.Trigger
-            className={`inline-flex h-10 min-w-32 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md bg-card px-3 text-sm font-medium text-foreground shadow-[var(--elevation-raised)] transition-transform duration-150 ease-[var(--ease-smooth-out)] active:scale-[0.96] ${at.trigger} ${focusRing}`}
+            className={`inline-flex h-11 min-w-32 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md bg-card px-3 text-sm font-medium text-foreground shadow-[var(--elevation-raised)] transition-transform duration-150 ease-[var(--ease-smooth-out)] active:scale-[0.96] ${at.trigger} ${focusRing}`}
           >
             <ListFilter aria-hidden="true" className="h-4 w-4 text-muted-foreground" />
             {triggerLabel}
@@ -150,7 +155,7 @@ export default function FilterBar({
           </Drawer.Trigger>
           <Drawer.Portal>
             <Drawer.Overlay className="fixed inset-0 z-50 bg-black/30" />
-            <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-[1.75rem] bg-card px-3 pt-2.5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] shadow-2xl outline-none">
+            <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-[1.75rem] border-t border-border bg-card px-3 pt-2.5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] shadow-2xl outline-none dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1)]">
               <div aria-hidden="true" className="mx-auto h-1.5 w-10 shrink-0 rounded-full bg-muted-foreground/30" />
               <Drawer.Title className="px-3 pt-4 text-lg font-medium text-foreground">
                 {secondary ? "Filters" : label}
@@ -283,5 +288,25 @@ function FacetSelect({ facet, className }: { facet: FilterFacet; className: stri
         })}
       </SelectContent>
     </Select>
+  );
+}
+
+/** A count that rolls in from the way it changed: up from below when it grew, down from above when it shrank. */
+function Count({ value }: { value: number }) {
+  const el = useRef<HTMLSpanElement>(null);
+  const was = useRef(value);
+  useLayoutEffect(() => {
+    const from = was.current;
+    was.current = value;
+    if (from === value || !el.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.current.animate([{ transform: `translateY(${value > from ? 60 : -60}%)`, opacity: 0 }, { transform: "none", opacity: 1 }], {
+      duration: 220,
+      easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+    });
+  }, [value]);
+  return (
+    <span ref={el} className="inline-block">
+      {value}
+    </span>
   );
 }

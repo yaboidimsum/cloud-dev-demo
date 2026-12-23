@@ -19,7 +19,7 @@ interface Project {
 
 const CATEGORIES = [
   { key: "all", label: "All" },
-  { key: "mobile", label: "Mobile" },
+  { key: "mobile", label: "iOS" },
   { key: "game", label: "Games" },
   { key: "web", label: "Web" },
   { key: "software-engineer", label: "Software" },

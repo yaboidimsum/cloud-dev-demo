@@ -41,6 +41,7 @@ function Waveform({ isPlaying }: { isPlaying: boolean }) {
 
   useEffect(() => {
     if (!isPlaying) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let intervalId: ReturnType<typeof setInterval> | null = null;
 
     const start = () => {

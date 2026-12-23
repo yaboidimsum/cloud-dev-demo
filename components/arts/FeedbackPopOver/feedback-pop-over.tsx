@@ -15,6 +15,7 @@ export default function FeedbackPopOver() {
   useOnClickOutside(ref as React.RefObject<HTMLElement>, () => setOpen(false));
 
   function submit() {
+    if (formState !== "idle" || !feedback.trim()) return;
     setFormState("loading");
     setTimeout(() => {
       setFormState("success");
@@ -35,7 +36,8 @@ export default function FeedbackPopOver() {
         (event.ctrlKey || event.metaKey) &&
         event.key === "Enter" &&
         open &&
-        formState === "idle"
+        formState === "idle" &&
+        feedback.trim()
       ) {
         submit();
       }
@@ -43,7 +45,7 @@ export default function FeedbackPopOver() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, formState]);
+  }, [open, formState, feedback]);
 
   return (
     <div
@@ -84,13 +86,16 @@ export default function FeedbackPopOver() {
             <AnimatePresence mode="popLayout">
               {formState === "success" ? (
                 <motion.div
+                  role="status"
+                  aria-live="polite"
                   initial={{ opacity: 0, y: -25, filter: "blur(8px)" }}
                   animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ type: "spring", duration: 0.5, bounce: 0 }}
+                  transition={{ type: "spring", duration: 0.3, bounce: 0 }}
                   className={`${FeedbackPopOverStyle.successWrapper}`}
                   key="success"
                 >
                   <svg
+                    aria-hidden="true"
                     width="32"
                     height="32"
                     viewBox="0 0 32 32"
@@ -129,13 +134,14 @@ export default function FeedbackPopOver() {
                   className={`${FeedbackPopOverStyle.feedbackForm}`}
                 >
                   <textarea
+                    aria-label="Message"
                     autoFocus={
                       typeof window !== "undefined" &&
                       !window.matchMedia("(pointer: coarse)").matches
                     }
                     placeholder="Feedback"
                     onChange={(e) => setFeedback(e.target.value)}
-                    className={`${FeedbackPopOverStyle.textarea} text-base text-zinc-800 md:text-sm`}
+                    className={`${FeedbackPopOverStyle.textarea} text-base text-zinc-800 pointer-fine:text-sm`}
                     required
                   />
                   <div className={`${FeedbackPopOverStyle.feedbackFooter}`}>
@@ -218,7 +224,8 @@ export default function FeedbackPopOver() {
                       </button>
                       <button
                         type="submit"
-                        className={`${FeedbackPopOverStyle.submitButton} ease w-fit transform cursor-pointer px-2 duration-150 active:scale-[0.96]`}
+                        disabled={formState === "loading"}
+                        className={`${FeedbackPopOverStyle.submitButton} ease w-fit transform cursor-pointer px-2 duration-150 active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-70`}
                       >
                         {/* We already built this one in the animate presence part */}
                         <AnimatePresence mode="popLayout" initial={false}>

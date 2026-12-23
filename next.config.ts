@@ -25,6 +25,7 @@ const nextConfig: NextConfig = {
     "/blogs": ["./content/blogs"],
     "/blogs/[id]": ["./content/blogs"],
     "/certificate": ["./content/certificate"],
+    "/apple-dev": ["./content/projects"],
     "/apple-dev/[id]": ["./content/projects"],
   },
 };

@@ -27,6 +27,8 @@ interface ArtItem {
   tags: string[];
   publishedOn: string;
   explanation: React.ReactNode;
+  /** Width the piece needs to lay out. On narrower screens the stage scales it down to fit. */
+  stageWidth?: number;
 }
 
 const ART_ITEMS: Record<string, ArtItem> = {
@@ -517,6 +519,7 @@ export default function DivClipPathButton({ text, variant = "primary" }: DivClip
   "card-hover": {
     title: "Card Hover Pop-Up",
     component: <LazyCardPopHover />,
+    stageWidth: 360,
     tags: ["css", "transitions"],
     publishedOn: "2025-09-24",
     explanation: (
@@ -548,7 +551,7 @@ export default function DivClipPathButton({ text, variant = "primary" }: DivClip
 export default function CardPopHover() {
   return (
     <div className={\`\${cardPopHover.card}\`\}>
-      <h1 className="pt-2 font-medium text-zinc-800">Hover Me!</h1>
+      <h1 className="pt-2 font-medium text-zinc-800">Hover or tap me</h1>
       <div className={\`\${cardPopHover.cardDescription}\`\}>
         <h3 className={\`\${cardPopHover.cardTitle}\`\}>Project Title</h3>
         <p className={\`\${cardPopHover.cardSubtitle}\`\}>Hire me please!</p>
@@ -717,6 +720,7 @@ export default function SmoothButton() {
   "dynamic-drawer": {
     title: "Dynamic Swipe Drawer",
     component: <LazyDynamicDrawer />,
+    stageWidth: 320,
     tags: ["spring-animation", "framer-motion"],
     publishedOn: "2025-09-27",
     explanation: (
@@ -750,7 +754,7 @@ import useMeasure from "react-use-measure";
 
 export default function DynamicDrawer() {
   const [showExtraContent, setShowExtraContent] = useState(false);
-  const [ref, bounds] = useMeasure();
+  const [ref, bounds] = useMeasure({ offsetSize: true });
 
   return (
     <div className="flex flex-col items-center gap-4 text-zinc-800">
@@ -876,7 +880,7 @@ import useMeasure from "react-use-measure";
 
 export default function MultiStepComponent() {
   const [currentStep, setCurrentStep] = useState(0);
-  const [ref, bounds] = useMeasure();
+  const [ref, bounds] = useMeasure({ offsetSize: true });
 
   return (
     <MotionConfig transition={{ type: "spring", duration: 0.45, bounce: 0.1 }}>
@@ -1117,6 +1121,7 @@ export default function DynamicIsland() {
   "nav-searchbar": {
     title: "Nav Search Bar",
     component: <LazyNavSearchBar />,
+    stageWidth: 440,
     tags: ["spring-animation", "framer-motion"],
     publishedOn: "2025-10-29",
     explanation: (

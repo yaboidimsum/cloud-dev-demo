@@ -1,36 +1,41 @@
 import Image from "next/image";
 import { TESTIMONIALS } from "@/data/testimonials";
-import folder from "./folder/folder.module.css";
 
-/** One sentence from each person, set large, with the part worth remembering in folder blue. */
+const softInk = "text-quote-soft";
+
+/** Two-tone typographic quotes: muted lead-in receding so the key phrase carries the emphasis. */
 export default function Testimonials() {
   return (
-    <ul className="divide-y divide-border border-y border-border">
+    <ul className="grid grid-cols-1 gap-9 border-t border-border pt-6 sm:grid-cols-2 sm:gap-10">
       {TESTIMONIALS.map(({ name, role, photo, quote, highlight }) => {
-        const [before, after] = quote.split(highlight);
+        const idx = quote.indexOf(highlight);
+        const before = idx === -1 ? "" : quote.slice(0, idx);
+        const after = idx === -1 ? "" : quote.slice(idx + highlight.length);
         return (
-          <li key={name} className="py-7">
-            <figure>
-              <blockquote className="max-w-[34ch] text-[22px] leading-[1.4] font-medium tracking-[-0.018em] text-pretty text-foreground sm:text-2xl sm:leading-[1.4]">
-                {/* The opening quote hangs, so the words line up with the photo and the heading. */}
+          <li key={name} className="flex flex-col">
+            <figure className="flex h-full flex-col justify-between gap-5">
+              <blockquote className="text-[20px] leading-[1.38] font-medium tracking-[-0.018em] text-pretty">
+                {/* The opening quote hangs so the first letter aligns with the author and heading. */}
                 <p className="-indent-[0.42em]">
-                  “{before}
-                  <mark
-                    className={`${folder.folder} rounded-[0.2em] bg-(--f-front) box-decoration-clone in-data-ghost:bg-transparent px-[0.16em] py-[0.04em] text-(--f-ink)`}
-                  >
-                    {highlight}
-                  </mark>
-                  {after}”
+                  {idx === -1 ? (
+                    <span className="text-foreground">“{quote}”</span>
+                  ) : (
+                    <>
+                      <span className={softInk}>“{before}</span>
+                      <span className="text-foreground">{highlight}</span>
+                      <span className={softInk}>{after}”</span>
+                    </>
+                  )}
                 </p>
               </blockquote>
-              <figcaption className="mt-4 flex items-center gap-2.5 text-sm">
+              <figcaption className="flex items-center gap-2.5">
                 <span className="relative size-8 shrink-0 overflow-hidden rounded-full bg-muted">
                   <Image src={photo} alt="" fill sizes="32px" className="scale-[1.06] object-cover" />
                   <span className="absolute inset-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1)]" />
                 </span>
-                <span>
-                  <span className="block font-medium text-foreground">{name}</span>
-                  <span className="block text-muted-foreground">{role}</span>
+                <span className="min-w-0">
+                  <span className="block text-sm leading-snug font-medium text-foreground">{name}</span>
+                  <span className="block text-[13px] leading-snug text-pretty text-muted-foreground">{role}</span>
                 </span>
               </figcaption>
             </figure>

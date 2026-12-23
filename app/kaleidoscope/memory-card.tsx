@@ -72,7 +72,7 @@ export function MemoryCard({ memory: m, year, index }: { memory: Memory; year: n
           <Photo src={m.img} />
           {/* 18px card, 6px inset: the plate's radius is 12px. */}
           <figcaption
-            className={`absolute inset-x-1.5 bottom-1.5 rounded-[12px] bg-white/55 px-3 py-2 shadow-[inset_0_0.5px_0_rgb(255_255_255/0.8),0_2px_8px_-2px_rgb(0_0_0/0.2)] backdrop-blur-xl backdrop-saturate-[1.8] ${squircle} dark:bg-zinc-900/55 dark:shadow-[inset_0_0.5px_0_rgb(255_255_255/0.18)]`}
+            className={`absolute inset-x-1.5 bottom-1.5 rounded-[12px] bg-white/55 px-3 py-2 shadow-[inset_0_0.5px_0_rgb(255_255_255/0.8),0_2px_8px_-2px_rgb(0_0_0/0.2)] backdrop-blur-md backdrop-saturate-[1.8] ${squircle} dark:bg-zinc-900/55 dark:shadow-[inset_0_0.5px_0_rgb(255_255_255/0.18)]`}
           >
             <span aria-hidden={m.href ? true : undefined} className="line-clamp-2 text-[13px] leading-snug font-semibold tracking-[-0.005em] text-zinc-950 dark:text-white">
               {m.title}
@@ -85,7 +85,7 @@ export function MemoryCard({ memory: m, year, index }: { memory: Memory; year: n
           {m.href && (
             <Link
               href={m.href}
-              className={`absolute inset-0 rounded-[18px] ${squircle} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
+              className={`absolute inset-0 rounded-[18px] ${squircle} focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring`}
             >
               <span className="sr-only">{m.title}</span>
             </Link>

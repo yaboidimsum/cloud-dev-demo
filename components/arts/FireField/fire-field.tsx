@@ -63,7 +63,7 @@ export default function FireFieldComponent({ reduced }: FireFieldProps) {
       ref={containerRef}
       role="img"
       aria-label="Interactive pixel fire canvas"
-      className="relative flex h-full min-h-[220px] w-full cursor-crosshair items-center justify-center overflow-hidden rounded-[10px] bg-zinc-950"
+      className="relative flex h-full min-h-[220px] w-full cursor-crosshair touch-pan-y items-center justify-center overflow-hidden rounded-[10px] bg-zinc-950"
     />
   );
 }

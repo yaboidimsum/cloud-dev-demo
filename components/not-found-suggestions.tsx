@@ -56,8 +56,10 @@ function closest(path: string, entries: IndexEntry[]) {
     .map((match) => match.entry);
 }
 
-export default function NotFoundSuggestions({ entries }: { entries: IndexEntry[] }) {
-  const raw = usePathname();
+// `path` stands in for the address bar, for the /prototypes demo.
+export default function NotFoundSuggestions({ entries, path }: { entries: IndexEntry[]; path?: string }) {
+  const current = usePathname();
+  const raw = path ?? current;
   let pathname = raw;
   try {
     pathname = decodeURIComponent(raw);

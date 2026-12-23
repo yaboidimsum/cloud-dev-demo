@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { type ReactNode, useState } from "react";
 import { Copy, Check, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { ArtFrame } from "@/components/art-stage";
 
 interface ArtCardProps {
   title: string;
@@ -12,6 +13,8 @@ interface ArtCardProps {
   tags?: Array<string>;
   promptText?: string;
   id?: string;
+  /** Width the piece needs to lay out; narrower frames scale it down. */
+  stageWidth?: number;
 }
 
 export default function ArtCard({
@@ -20,6 +23,7 @@ export default function ArtCard({
   src,
   promptText,
   id,
+  stageWidth,
 }: ArtCardProps) {
   const [copied, setCopied] = useState(false);
 
@@ -45,7 +49,10 @@ export default function ArtCard({
   return (
     <article className="w-full">
       <div className="vault-card group rounded-[20px] bg-white p-2 shadow-[var(--elevation-raised)] transition-shadow duration-150 ease-out hover:shadow-[var(--elevation-raised-hover)] dark:bg-zinc-950">
-        <div className="relative mx-auto flex aspect-video w-full items-center justify-center overflow-hidden rounded-[12px] border border-zinc-100 bg-zinc-50/50 dark:border-zinc-900 dark:bg-zinc-900/50">
+        <ArtFrame
+          stageWidth={stageWidth}
+          className="relative mx-auto flex aspect-video w-full items-center justify-center overflow-hidden rounded-[12px] border border-zinc-100 bg-zinc-50/50 max-sm:aspect-[1/1.15] dark:border-zinc-900 dark:bg-zinc-900/50"
+        >
           {src}
 
           {promptText && (
@@ -82,7 +89,7 @@ export default function ArtCard({
               </button>
             </div>
           )}
-        </div>
+        </ArtFrame>
 
         <div className="flex items-center justify-between gap-3 px-2 pb-1 pt-2.5">
           {id ? (

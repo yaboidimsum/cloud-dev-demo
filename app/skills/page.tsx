@@ -21,7 +21,7 @@ import {
 
 function SkillBadge({ icon, name }: { icon: React.ReactNode; name: string }) {
   return (
-    <div className="inline-flex items-center gap-1.5 rounded-md bg-zinc-100 px-3 py-1.5 text-sm font-medium text-zinc-800 shadow-[var(--elevation-raised)] transition-transform duration-150 ease-out motion-safe:hover:-translate-y-0.5 dark:bg-zinc-900 dark:text-zinc-200">
+    <div className="inline-flex items-center gap-1.5 rounded-md bg-zinc-100 px-3 py-1.5 text-sm font-medium text-zinc-800 shadow-[var(--elevation-raised)] dark:bg-zinc-900 dark:text-zinc-200">
       <span className="text-lg" aria-hidden="true">
         {icon}
       </span>
@@ -38,7 +38,10 @@ function SectionTitle({ title }: { title: string }) {
   );
 }
 
-export const metadata: Metadata = { title: "Skills" };
+export const metadata: Metadata = {
+  title: "Skills",
+  description: "Languages, frameworks, and design tools Awan uses day-to-day.",
+};
 
 export default function Skills() {
   return (
@@ -129,7 +132,7 @@ export default function Skills() {
           <div className="flex flex-wrap gap-2">
             <SkillBadge
               icon={
-                <SiReact className="text-[#61DAFB]" />
+                <SiReact className="text-[#0b7ea4] dark:text-[#61DAFB]" />
               }
               name="React"
             />

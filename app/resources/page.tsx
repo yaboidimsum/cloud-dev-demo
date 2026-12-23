@@ -454,7 +454,8 @@ export default function Resources() {
         <p className="mb-8 max-w-[41rem] text-sm text-pretty text-muted-foreground">
           A curated collection of design guidelines, courses, and utilities that
           I learn from and use in daily engineering work. The agent skills I keep installed
-          live on <Link href="/agent-skills" className="text-foreground underline decoration-border underline-offset-4 transition-colors duration-150 hover:decoration-foreground">their own page</Link>.
+          live on <Link href="/agent-skills" className="text-foreground underline decoration-border underline-offset-4 transition-colors duration-150 hover:decoration-foreground">their own page</Link>,
+          and the UI I prototyped before building it is on <Link href="/prototypes" className="text-foreground underline decoration-border underline-offset-4 transition-colors duration-150 hover:decoration-foreground">Prototypes</Link>.
         </p>
 
         <FilterBar

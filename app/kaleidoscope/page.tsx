@@ -18,7 +18,7 @@ export default function Kaleidoscope() {
         <p className="mt-2 max-w-[60ch] text-pretty text-muted-foreground">A memory lane, from 2026 back to 2021.</p>
       </header>
       {YEARS.map((y) => (
-        <section key={y.year} aria-labelledby={`year-${y.year}`} className="relative mt-10 pb-10">
+        <section key={y.year} aria-labelledby={`year-${y.year}`} className="relative mt-10 overflow-x-clip pb-10">
           {/* The year, huge and faint behind the prints. Centred and sized to fit the viewport. */}
           <p
             aria-hidden="true"
@@ -35,7 +35,7 @@ export default function Kaleidoscope() {
               <li
                 key={m.title + m.img}
                 // Earlier prints sit on top; the one being opened rises above its neighbours.
-                className="relative z-(--z) hover:z-50 focus-within:z-50"
+                className="relative z-(--z) hover:z-20 focus-within:z-20"
                 style={{ marginTop: i % 2 ? NUDGE[i % NUDGE.length] : undefined, "--z": y.memories.length - i } as React.CSSProperties}
               >
                 <MemoryCard memory={m} year={y.year} index={i} />

@@ -7,11 +7,12 @@ import DynamicDrawerStyle from "./dynamic-drawer.module.css";
 
 export default function DynamicDrawer() {
   const [showExtraContent, setShowExtraContent] = useState(false);
-  const [ref, bounds] = useMeasure();
+  // offsetSize: layout size, unaffected by the stage scaling the piece down on phones.
+  const [ref, bounds] = useMeasure({ offsetSize: true });
 
   return (
     <div
-      className="flex h-[212px] flex-col items-center justify-start gap-4 pt-3 text-zinc-800"
+      className="flex h-[240px] flex-col items-center justify-start gap-4 pt-3 text-zinc-800"
     >
       <button
         type="button"
@@ -33,7 +34,7 @@ export default function DynamicDrawer() {
       </button>
       <motion.div
         layoutId="text-card"
-        className={`${DynamicDrawerStyle.element} `}
+        className={`${DynamicDrawerStyle.element} shrink-0`}
         initial={false}
         animate={{ height: bounds.height > 0 ? bounds.height : "auto" }}
         transition={{ type: "spring", duration: 0.25, bounce: 0.2 }}

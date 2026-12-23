@@ -10,6 +10,7 @@ import Engine, { DIRECT, WHO, type Direct, type Member, type Turf, type Who } fr
 import { SPOTS } from "../lines";
 import { comment, labelOf, themeOf } from "./looks";
 import { ledges, perches, spotOn, useGuided, whenSeen } from "./page";
+import { PageTouches } from "./pages";
 
 const direct = (d: Direct) => dispatchEvent(new CustomEvent(DIRECT, { detail: d }));
 /** Where everyone is right now, in page coordinates. The engine answers on the spot. */
@@ -158,9 +159,55 @@ export function Troupe({ path, entries }: { path: string; entries: IndexEntry[] 
   );
   useFollow(off && roster.length > 0, turfOf);
 
+  // A list that changes under them (a filter, a search): one whose row has gone hops onto a row
+  // that's still there, or onto the title's line when there's none. Ones still on their row stay.
+  const moved = useRef<string[]>([]);
+  useEffect(() => {
+    if ((path !== "/projects" && path !== "/resources") || !els.length) return;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const shown = (el: Element) => el.isConnected && el.getBoundingClientRect().height > 0;
+    const reseat = () => {
+      const all = perches();
+      if (!all.length) return;
+      const title = all[0].el;
+      const rows = all.slice(1).map((p) => p.el);
+      const next = [...els];
+      const taken = new Set(next.filter((el, i) => i > 0 && el !== title && shown(el)));
+      const keys: string[] = [];
+      for (let i = 1; i < next.length; i++) {
+        if (next[i] !== title && shown(next[i])) continue;
+        const free = rows.filter((r) => !taken.has(r));
+        const to = free.length ? free[Math.min(free.length - 1, Math.floor((free.length * (i - 1)) / Math.max(1, next.length - 1)))] : title;
+        if (to === next[i]) continue;
+        next[i] = to;
+        taken.add(to);
+        keys.push(`p${i}`);
+      }
+      if (!keys.length) return;
+      moved.current = keys;
+      setSpots({ path, els: next });
+    };
+    const watch = new MutationObserver(() => {
+      clearTimeout(t);
+      t = setTimeout(reseat, 150);
+    });
+    watch.observe(document.querySelector("main")!, { subtree: true, childList: true });
+    return () => {
+      watch.disconnect();
+      clearTimeout(t);
+    };
+  }, [els, path]);
+  // Once the engine knows their new spots, over they hop.
+  useEffect(() => {
+    for (const key of moved.current) direct({ key, home: "hop" });
+    moved.current = [];
+  }, [els]);
+
   if (!off || !roster.length) return null;
   return (
-    <Engine
+    <>
+      <PageTouches path={path} />
+      <Engine
       key={path}
       roster={roster}
       store={`claude-critters:${path}`}
@@ -169,6 +216,7 @@ export function Troupe({ path, entries }: { path: string; entries: IndexEntry[] 
       ledges={ledges}
       where={(m) => labelOf(els[index(m.spot)] ?? document.body)}
       line={(m, n) => theme.lines[(n + index(m.key)) % theme.lines.length]}
-    />
+      />
+    </>
   );
 }

@@ -109,11 +109,15 @@ export default function CommandPalette({ entries, triggerClassName, children }: 
 
   const show = (id: string) => {
     setPicked(id);
-    requestAnimationFrame(() => composer.current?.focus({ preventScroll: true }));
+    if (matchMedia("(pointer: fine)").matches) {
+      requestAnimationFrame(() => composer.current?.focus({ preventScroll: true }));
+    }
   };
   const fold = () => {
     setPicked(null);
-    document.querySelector<HTMLInputElement>("[data-slot=dialog-content][data-open] [data-slot=command-input]")?.focus();
+    if (matchMedia("(pointer: fine)").matches) {
+      document.querySelector<HTMLInputElement>("[data-slot=dialog-content][data-open] [data-slot=command-input]")?.focus();
+    }
   };
   const run = (value: string) => {
     if (value === "new") return show("new");

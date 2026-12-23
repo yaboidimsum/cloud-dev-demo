@@ -1,13 +1,25 @@
+"use client";
+
+import { useState } from "react";
 import cardPopHover from "./card-pop-hover.module.css";
 
+// Hover on a mouse; on touch there is no hover, so a tap toggles the description instead.
 export default function CardPopHover() {
+  const [open, setOpen] = useState(false);
   return (
-    <a href="#" className={`${cardPopHover.card}`}>
-      <h1 className="pt-2 font-medium text-zinc-800">Hover Me!</h1>
+    <button
+      type="button"
+      aria-expanded={open}
+      className={`${cardPopHover.card} cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
+      data-open={open ? "" : undefined}
+      onClick={() => setOpen((o) => !o)}
+    >
+      <p className="pt-2 font-medium text-zinc-800">Hover or tap me</p>
       <div className={`${cardPopHover.cardDescription}`}>
-        <h3 className={`${cardPopHover.cardTitle}`}>Project Title</h3>
+        <p className={`${cardPopHover.cardTitle}`}>Project Title</p>
         <p className={`${cardPopHover.cardSubtitle}`}>Hire me please!</p>
         <svg
+          aria-hidden="true"
           width="11"
           height="11"
           viewBox="0 0 11 11"
@@ -22,6 +34,6 @@ export default function CardPopHover() {
           />
         </svg>
       </div>
-    </a>
+    </button>
   );
 }

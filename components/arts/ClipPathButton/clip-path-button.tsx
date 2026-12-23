@@ -40,17 +40,18 @@ export default function ClipPathButton({
 
   return (
     <button
-  className={`${clipPath.button} relative flex h-10 w-fit items-center gap-2 rounded-full bg-[#f6f5f5] px-6 font-medium text-[#21201c] transition-transform duration-150 hover:cursor-pointer`}
->
-  <div
-    className={`${clipPath.holdOverlay} absolute inset-0 flex items-center justify-center gap-2 rounded-full ${bg} ${textColor} active:duration-[2000ms]`}
-  >
-    {logo}
-    {textAfter ? textAfter : textBefore}
-  </div>
-  {logo}
-  {textBefore}
-</button>
-
+      type="button"
+      className={`${clipPath.button} relative flex min-h-11 w-fit items-center gap-2 rounded-full bg-[#f6f5f5] px-6 font-medium text-[#21201c] transition-transform duration-150 hover:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:bg-secondary dark:text-foreground`}
+    >
+      <div
+        aria-hidden="true"
+        className={`${clipPath.holdOverlay} absolute inset-0 flex items-center justify-center gap-2 rounded-full ${bg} ${textColor} active:duration-[2000ms]`}
+      >
+        {logo}
+        {textAfter ? textAfter : textBefore}
+      </div>
+      {logo}
+      {textBefore}
+    </button>
   );
 }

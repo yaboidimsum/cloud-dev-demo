@@ -23,7 +23,7 @@ export function CoverImage({
         aria-hidden
         fill
         sizes="64px"
-        className="scale-125 object-cover opacity-70 blur-2xl"
+        className="scale-125 object-cover opacity-70 blur-lg"
       />
       <Image
         src={src}

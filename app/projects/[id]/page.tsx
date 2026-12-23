@@ -6,6 +6,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import Link from "next/link";
 import rehypeHighlight from "rehype-highlight";
 import { getBlogPostList, loadBlogPost } from "@/app/helpers/file-helpers";
+import { BuiltWith } from "@/components/built-with";
 import ClientContent from "@/components/client-content";
 import { CoverImage } from "@/components/cover-image";
 import CopyablePre from "@/components/copyable-pre";
@@ -152,7 +153,7 @@ async function ProjectContent({ id }: { id: string }) {
   const type = TYPE_LABEL[frontmatter.category] ?? "Project";
   const stack: string[] = frontmatter.stack ?? [];
   const properties: [string, React.ReactNode][] = [
-    ...(stack.length ? [["Built with", stack.join(", ")] as [string, string]] : []),
+    ...(stack.length ? [["Built with", <BuiltWith key="stack" stack={stack} />] as [string, React.ReactNode]] : []),
     [
       "Published",
       <time key="published" dateTime={frontmatter.publishedOn}>
