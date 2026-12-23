@@ -2,10 +2,12 @@
 
 // When a visitor changes the Book a call sentence, every Claude that's out runs over and cheers on top
 // of it. When the visitor wanders off, they wait a few seconds, then trudge home glum. It borrows the
-// Claudes through the engine's DIRECT and WHO events, so it never touches their own state.
+// Claudes through the engine's DIRECT and WHO events, so it never touches their own state. It tells
+// anyone else who wants to join in (Codex and the swift, on Home) through PARTY, and keeps the talking
+// down to three at a time, never two bubbles on top of each other, while it's on.
 import { useEffect } from "react";
 import { line as says } from "./cheer-lines";
-import { DIRECT, SIZE, TALL, WHO, type Direct, type Who } from "./engine";
+import { DIRECT, QUIET, SIZE, TALL, WHO, type Direct, type Who } from "./engine";
 
 const SPEED = 700; // px/s, running over
 const WAIT = 3000; // ms after the visitor leaves before they go home
@@ -15,6 +17,13 @@ const BUBBLE = 320; // a bubble's width and a bit: two talking closer than this 
 const SENTENCE = ".text-\\[25px\\]";
 
 type Here = { key: string; look: string; x: number; y: number; facing: 1 | -1 };
+
+/** The party, for anyone joining in: it starts (who's there, and when they'll all have arrived), gets another cheer, and ends. */
+export const PARTY = "claude:party";
+export type Party = { phase: "start"; here: Here[]; arrive: number } | { phase: "more" | "end" };
+const announce = (d: Party) => dispatchEvent(new CustomEvent<Party>(PARTY, { detail: d }));
+const TALKERS = 3; // talking at once while the party's on, Codex included
+const quiet = (n: number | null) => dispatchEvent(new CustomEvent<number | null>(QUIET, { detail: n }));
 
 const tell = (d: Direct) => dispatchEvent(new CustomEvent<Direct>(DIRECT, { detail: d }));
 /** Everyone out and free to borrow: not in the visitor's hands, not mid-throw. */
@@ -52,6 +61,7 @@ export default function Cheer() {
     let leave: ReturnType<typeof setTimeout> | undefined;
     let touched = 0; // when the visitor last pressed or typed in the section
     let party = 0; // when they all got there; 0 while they're still on their way
+    let loud: ReturnType<typeof setTimeout> | undefined;
     const talking: { x: number; until: number }[] = [];
     const later = (ms: number, f: () => void) => timers.push(setTimeout(f, ms));
     const clear = () => {
@@ -75,7 +85,7 @@ export default function Cheer() {
       // thrown and isn't back yet sits this one out.
       const ok = free();
       const order = here.filter((h) => ok.has(h.key)).sort((a, b) => a.x - b.x);
-      const speakers = first ? [order[0], order.at(-1), order[Math.floor(order.length / 2)]] : [order[Math.floor(Math.random() * order.length)]];
+      const speakers = first ? [order[0], order.at(-1)] : [order[Math.floor(Math.random() * order.length)]];
       [...new Set(speakers)].forEach((h, i) => h && later(i * 500, () => say(h, says(h.look, first ? "yay" : "more"), { face: "happy" })));
     };
 
@@ -97,13 +107,23 @@ export default function Cheer() {
       if (!all.length) return;
       // The sentence rolls through a word or two on its way to the new one: only a change after the
       // party has started, and not one right on top of the last, gets another cheer.
-      if (here.length) return void (party && Date.now() - party > 1200 && ((party = Date.now()), cheer(false)));
+      if (here.length) {
+        if (party && Date.now() - party > 1200) {
+          party = Date.now();
+          cheer(false);
+          announce({ phase: "more" });
+        }
+        return;
+      }
+      quiet(TALKERS);
+      clearTimeout(loud);
       if (still) {
         // No running about: the ones already in view cheer where they are, and come back there if thrown.
         here = all.map((b) => ({ ...b, facing: 1 }));
         here.forEach((h) => tell({ key: h.key, post: { x: h.x, y: h.y } }));
         party = Date.now();
         for (const h of here.slice(0, 2)) say(h, says(h.look, "yay"), { face: "happy", arms: true });
+        announce({ phase: "start", here, arrive: 0 });
         return;
       }
       // The nearest get the nearest spots, so nobody runs through the crowd.
@@ -118,6 +138,7 @@ export default function Cheer() {
         tell({ key: b.key, to: { x: p.x, y: p.y }, ms, face: "wide", post: p });
         return { key: b.key, look: b.look, x: p.x, y: p.y, facing: p.facing };
       });
+      announce({ phase: "start", here, arrive });
       // Faced the right way once they're all there, then the party.
       later(arrive + 50, () => {
         party = Date.now();
@@ -133,6 +154,9 @@ export default function Cheer() {
       here = [];
       party = 0;
       clear();
+      announce({ phase: "end" });
+      // Talking as usual once they're on their way home.
+      loud = setTimeout(() => quiet(null), 4000);
       const ok = free();
       const order = gone.filter((h) => ok.has(h.key)).sort((a, b) => a.x - b.x);
       [order[0], order.at(-1)].filter((h, i, xs) => h && xs.indexOf(h) === i).forEach((h, i) => later(i * 400, () => say(h!, says(h!.look, "aw"), { face: "shut", arms: false })));
@@ -192,7 +216,10 @@ export default function Cheer() {
       sec.removeEventListener("pointerleave", exit as EventListener);
       clearTimeout(settle);
       clearTimeout(leave);
+      clearTimeout(loud);
       clear();
+      if (here.length) announce({ phase: "end" });
+      quiet(null);
       for (const h of here) tell({ key: h.key, home: "walk" });
     };
   }, []);

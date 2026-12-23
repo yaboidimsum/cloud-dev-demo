@@ -8,6 +8,7 @@
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { createFlag, EggButton, logo as mark } from "../egg-button";
 import { SIZE, TALL } from "../engine";
+import { HOLD, type Hold } from "../hold";
 import { pageLayer } from "../overlay";
 import { claudes, direct, inView, pick, react, rise, still, type C } from "../reactions";
 import { isOut } from "../summon";
@@ -28,11 +29,11 @@ export function CodexToggle({ children }: { children: ReactNode }) {
 }
 
 const WALK = 110; // px/s
-const TYPE = 26; // ms a letter
-const LINGER = 1500; // ms a line stays once it's typed
+export const TYPE = 26; // ms a letter
+export const LINGER = 1500; // ms a line stays once it's typed
 const GAP = 2000; // ms between one Claude and the next
 
-const INK: Record<string, string> = {
+export const INK: Record<string, string> = {
   B: "oklch(0.27 0.004 100)", // the case
   T: "oklch(0.52 0.004 100)", // its title bar
   S: "oklch(0.17 0.003 100)", // the screen
@@ -90,7 +91,7 @@ const clampX = (x: number) => Math.max(scrollX + 8, Math.min(scrollX + innerWidt
 const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
 
 /** Codex on the page layer: walks, hops, types into its own bubble, and makes faces on its screen. */
-class CodexSprite {
+export class CodexSprite {
   x: number;
   y: number;
   facing: 1 | -1 = 1;
@@ -163,7 +164,8 @@ class CodexSprite {
       let left = t.side === "left" ? this.x + SIZE / 2 + 18 - w : this.x + SIZE / 2 - 18;
       left = Math.max(scrollX + 8, Math.min(scrollX + innerWidth - w - 8, left));
       const top = t.below ? this.y + TALL + 8 : this.y - h - 10;
-      t.el.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+      // Placed with translate, so its own scale-in and scale-out stay put instead of sliding towards the page's corner.
+      t.el.style.translate = `${left}px ${top}px`;
     }
   }
   private go(hop: boolean, x1: number, y1: number, ms: number, h = 0) {
@@ -248,15 +250,15 @@ const LAPTOP = [
   "..SSSSSSSSSS..",
   "BBBBBBBBBBBBBB",
 ];
-const LAPTOP_SVG = (() => {
+export const LAPTOP_SVG = (() => {
   const ink: Record<string, string> = { S: "oklch(0.55 0.004 100)", g: "oklch(0.22 0.01 150)", W: "oklch(0.8 0.17 150)", B: "oklch(0.42 0.004 100)" };
   const by = new Map<string, string>();
   LAPTOP.forEach((r, y) => [...r].forEach((ch, x) => ch !== "." && by.set(ch, (by.get(ch) ?? "") + `M${x} ${y}h1.02v1.02h-1.02z`)));
   return `<svg width="42" height="21" viewBox="0 0 14 7" shape-rendering="crispEdges" style="display:block">${[...by].map(([c, d]) => `<path d="${d}" fill="${ink[c]}"/>`).join("")}</svg>`;
 })();
-const TICK = ["...g", "..g.", "g.g.", ".g.."];
+export const TICK = ["...g", "..g.", "g.g.", ".g.."];
 const CROSS = ["r..r", ".rr.", ".rr.", "r..r"];
-function pip(rows: string[], color: string) {
+export function pip(rows: string[], color: string) {
   const d = rows.flatMap((r, y) => [...r].flatMap((ch, x) => (ch === "." ? [] : [`M${x} ${y}h1.02v1.02h-1.02z`]))).join("");
   return `<svg width="12" height="12" viewBox="0 0 4 4" shape-rendering="crispEdges" style="display:block"><path d="${d}" fill="${color}"/></svg>`;
 }
@@ -435,10 +437,39 @@ export default function Codex() {
         letOut();
       }
     };
+    // Held: it lets go of its Claude and hides where it stands, then goes on from where it's put back.
+    let held = false;
+    const onHold = (e: Event) => {
+      const d = (e as CustomEvent<Hold>).detail;
+      if (d.on) {
+        if (!k || !layer || !flag.get() || held) return;
+        held = true;
+        gen++;
+        session.clear();
+        k.hush();
+        k.up = false;
+        const m = k.move;
+        k.move = null;
+        k.walking = k.airborne = false;
+        m?.done();
+        layer.style.visibility = "hidden";
+        d.reply("codex", { x: k.x, y: k.y });
+      } else if (held) {
+        held = false;
+        if (!k || !layer || !flag.get()) return;
+        if (d.at?.codex) [k.x, k.y] = [d.at.codex.x, d.at.codex.y];
+        k.face = "prompt";
+        layer.style.visibility = "";
+        const my = ++gen;
+        session.loop(k, () => my === gen && !!k, layer);
+      }
+    };
     addEventListener(CODEX, toggle);
+    addEventListener(HOLD, onHold);
     return () => {
       gen++;
       removeEventListener(CODEX, toggle);
+      removeEventListener(HOLD, onHold);
       cancelAnimationFrame(raf);
       session.clear();
       k?.remove();
