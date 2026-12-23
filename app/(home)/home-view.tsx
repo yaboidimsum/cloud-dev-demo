@@ -9,6 +9,7 @@ import Critters from "@/components/claude-critters/critters";
 import { Door } from "@/components/claude-critters/door";
 import { Summon } from "@/components/claude-critters/summon";
 import ContactSheet from "@/components/contact-sheet";
+import HomeCraft from "@/components/home-craft";
 import PressCards from "@/components/press-cards";
 import { Passes } from "@/components/education/passes";
 import { Folders } from "@/components/previously-at/folders";
@@ -16,6 +17,7 @@ import SelectedWork, { type WorkItem } from "@/components/selected-work/selected
 import Testimonials from "@/components/testimonials";
 import experienceData from "@/data/experience.json";
 import { places } from "@/data/places";
+import { PROTOTYPES } from "@/lib/prototypes";
 
 const PROFILES = [
   { label: "GitHub", href: "https://github.com/yaboidimsum", icon: Github },
@@ -72,8 +74,8 @@ function SectionHeading({
   aside?: React.ReactNode;
 }) {
   return (
-    <div className="mb-3 flex items-baseline justify-between gap-4">
-      <h2 id={id} className="text-sm font-semibold text-foreground">
+    <div className="mb-2 flex items-baseline justify-between gap-4">
+      <h2 id={id} className="text-base leading-[1.35] font-semibold tracking-normal text-foreground">
         {children}
       </h2>
       {aside}
@@ -132,16 +134,19 @@ export default function HomeView({
           </nav>
         </div>
 
-        <p className="mt-4 max-w-[52ch] text-[17px] leading-[1.7] text-pretty text-muted-foreground">
-          Jakarta-based design engineer, 3&nbsp;years in. I use{" "}
-          <Summon>
-            <Tool icon={SiClaude} color="#d97757">Claude</Tool>
-          </Summon>
-          ,{" "}
-          <Tool icon={SiOpenai} color="#161615">Codex</Tool> and other AI tools to design systems and
-          interfaces, and to ship them in <Tool icon={SiReact} color="#0b7ea4">React</Tool> and{" "}
-          <Tool icon={SiSwift} color="#f05138" tiled>SwiftUI</Tool>.
-        </p>
+        <div className="mt-4 max-w-[60ch] space-y-1.5 text-[17px] leading-[1.6] text-pretty">
+          <p className="font-medium tracking-[-0.012em] text-foreground">
+            iOS &amp; design engineer in Jakarta, 3&nbsp;years shipping native and web interfaces.
+          </p>
+          <p className="text-muted-foreground">
+            I build in <Tool icon={SiSwift} color="#f05138" tiled>SwiftUI</Tool> and{" "}
+            <Tool icon={SiReact} color="#0b7ea4">React</Tool>, working alongside{" "}
+            <Summon>
+              <Tool icon={SiClaude} color="#d97757">Claude</Tool>
+            </Summon>{" "}
+            and <Tool icon={SiOpenai} color="#161615">Codex</Tool>.
+          </p>
+        </div>
 
         <ContactSheet />
 
@@ -167,6 +172,24 @@ export default function HomeView({
           <SelectedWork items={work} />
         </section>
       )}
+
+      <section aria-labelledby="craft-heading" className="mb-12">
+        <SectionHeading
+          id="craft-heading"
+          aside={
+            <Link
+              href="/art"
+              className={`inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground ${focusRing}`}
+            >
+              All 16 demos
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          }
+        >
+          Craft
+        </SectionHeading>
+        <HomeCraft prototypeCount={PROTOTYPES.length} />
+      </section>
 
       {games.length > 0 && (
         <section aria-labelledby="games-heading" className="mb-12">

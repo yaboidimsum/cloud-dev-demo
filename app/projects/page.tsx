@@ -4,7 +4,10 @@ import { getBlogPostList } from "@/app/helpers/file-helpers";
 import { ArrowLeft } from "lucide-react";
 import ProjectsList from "@/components/projects-list";
 
-export const metadata: Metadata = { title: "Projects" };
+export const metadata: Metadata = {
+  title: "Projects",
+  description: "iOS apps, web interfaces, ML research, and game-jam entries by Awan.",
+};
 
 export default async function Projects() {
   const projects = await getBlogPostList("projects");

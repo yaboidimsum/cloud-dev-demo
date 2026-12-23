@@ -199,13 +199,7 @@ export default function DynamicIsland() {
               // 4. USE the safely resolved bounceValue
               bounce: bounceValue,
             }}
-            initial={{
-              scale: 0.9,
-              opacity: 0,
-              filter: "blur(5px)",
-              originX: 0.5,
-              originY: 0.5,
-            }}
+            initial={false}
             animate={{
               scale: 1,
               opacity: 1,
@@ -222,7 +216,11 @@ export default function DynamicIsland() {
           </motion.div>
         </motion.div>
 
-        <div className="pointer-events-none absolute left-1/2 top-0 flex h-[200px] w-full -translate-x-1/2 items-start justify-center">
+        <div
+          aria-hidden="true"
+          inert
+          className="pointer-events-none absolute left-1/2 top-0 flex h-[200px] w-full -translate-x-1/2 items-start justify-center"
+        >
           <AnimatePresence
             mode="popLayout"
             // 5. USE the safely resolved custom animation object
@@ -242,7 +240,7 @@ export default function DynamicIsland() {
           {["idle", "music", "battery", "call", "call2"].map((v) => (
             <button
               type="button"
-              className="h-10 min-w-0 flex-1 max-w-16 cursor-pointer rounded-full bg-white px-2 py-1.5 text-sm font-medium capitalize text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300/50 transition-[background-color,transform] duration-150 ease-out hover:bg-gray-50 active:scale-[0.96]"
+              className="h-10 min-w-0 flex-1 max-w-16 cursor-pointer rounded-full bg-card px-2 py-1.5 text-sm font-medium capitalize text-foreground shadow-[var(--elevation-raised)] transition-[background-color,transform] duration-150 ease-out hover:bg-secondary active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               onClick={() => {
                 // Set the variant key to be 'oldView-newView'
                 setVariantKey(`${view}-${v}`);

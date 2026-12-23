@@ -1,6 +1,10 @@
+import { notFound } from "next/navigation";
 import SpotifyTimelineCard from "@/components/arts/SpotifyTimelineCard/spotify-timeline-card";
 
+export const metadata = { title: "Experimental", robots: { index: false, follow: false } };
+
 export default function Experimental() {
+  if (process.env.NODE_ENV !== "development") notFound();
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center">
       <div className="overflow-hidden rounded-4xl">

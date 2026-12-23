@@ -10,7 +10,7 @@ import { CloseIcon } from "./icons";
 export default function FamilyDrawer() {
   const [isOpen, setIsOpen] = useState(false);
   const [view, setView] = useState("default");
-  const [elementRef, bounds] = useMeasure();
+  const [elementRef, bounds] = useMeasure({ offsetSize: true });
   const previousHeightRef = useRef<number | null>(null);
 
   const content = useMemo(() => {
@@ -52,7 +52,8 @@ export default function FamilyDrawer() {
   return (
     <>
       <button
-        className="focus-visible:shadow-focus-ring-button cursor-pointer rounded-full border border-gray-200 bg-white px-4 py-2 font-medium text-black antialiased transition-colors hover:bg-[#F9F9F8] md:font-medium"
+        type="button"
+        className="cursor-pointer rounded-full border border-border bg-card px-4 py-2 font-medium text-foreground antialiased transition-[background-color,scale] duration-150 ease-out hover:bg-secondary active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:font-medium"
         onClick={() => setIsOpen(true)}
       >
         Dynamic Drawer
@@ -60,13 +61,12 @@ export default function FamilyDrawer() {
       <Drawer.Root open={isOpen} onOpenChange={setIsOpen}>
         <Drawer.Portal>
           <Drawer.Overlay
-            className="fixed inset-0 z-10 bg-black/30"
+            className="fixed inset-0 z-50 bg-black/30"
             onClick={() => setIsOpen(false)}
           />
-          <Drawer.Title>Vaul Drawer</Drawer.Title>
           <Drawer.Content
             asChild
-            className="fixed inset-x-4 bottom-4 z-10 mx-auto max-w-[361px] overflow-hidden rounded-[36px] bg-[#FEFFFE] outline-none md:mx-auto md:w-full"
+            className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-50 mx-auto max-w-[361px] overflow-hidden rounded-[36px] bg-[#FEFFFE] outline-none md:mx-auto md:w-full"
           >
             <motion.div
               animate={{
@@ -77,10 +77,13 @@ export default function FamilyDrawer() {
                 },
               }}
             >
+              <Drawer.Title className="sr-only">Wallet options</Drawer.Title>
               <Drawer.Close asChild>
                 <button
+                  type="button"
+                  aria-label="Close drawer"
                   data-vaul-no-drag=""
-                  className="focus-visible:shadow-focus-ring-button absolute right-8 top-7 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#F7F8F9] text-[#949595] transition-transform focus:scale-95 active:scale-75"
+                  className="absolute right-8 top-7 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#F7F8F9] text-[#666666] transition-transform before:absolute before:-inset-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.96]"
                 >
                   <CloseIcon />
                 </button>

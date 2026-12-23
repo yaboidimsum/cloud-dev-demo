@@ -17,7 +17,7 @@ export default function ContributionGraph({ data }: { data: ContributionDay[] })
       role="region"
       aria-label="GitHub contribution calendar"
       tabIndex={0}
-      className={`${fromNewest} min-h-[174px] overflow-x-auto rounded-md pb-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-[152px]`}
+      className={`${fromNewest} min-h-[174px] overflow-x-auto overscroll-x-contain rounded-md pb-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-[152px]`}
     >
       <ActivityCalendar
         data={data}

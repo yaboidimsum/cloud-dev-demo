@@ -5,7 +5,10 @@ import { getBlogPostList } from "@/app/helpers/file-helpers";
 import { ArrowLeft } from "lucide-react";
 import ProjectCard from "@/components/project-card";
 
-export const metadata: Metadata = { title: "Writing" };
+export const metadata: Metadata = {
+  title: "Writing",
+  description: "Yearly reflections and engineering notes by Awan.",
+};
 
 export default async function Blogs() {
   const route = "blogs";

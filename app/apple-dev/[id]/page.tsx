@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type React from "react";
 import { Suspense } from "react";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { getBlogPostList, loadBlogPost } from "@/app/helpers/file-helpers";
@@ -84,8 +85,14 @@ export async function generateMetadata({
     metadataBase: new URL("https://cloudev.netlify.app/"),
     title: `${frontmatter.title}`,
     description: `${frontmatter.abstract}`,
+    alternates: {
+      canonical: `/projects/${id}`,
+    },
     openGraph: {
-      images: `${frontmatter.src}`,
+      title: `${frontmatter.title} · Awan`,
+      description: `${frontmatter.abstract}`,
+      type: "article",
+      ...(frontmatter.src ? { images: [frontmatter.src] } : {}),
     },
   };
 }
@@ -94,7 +101,7 @@ async function AppleDevContent({ id }: { id: string }) {
   const projectData = await loadBlogPost(id, route);
 
   if (!projectData) {
-    return <div>Challenge not found</div>;
+    notFound();
   }
 
   const { frontmatter, content } = projectData;

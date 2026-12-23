@@ -106,7 +106,7 @@ function Pass({ s }: { s: School }) {
       onKeyDown={key}
       className="relative cursor-pointer touch-manipulation rounded-[18px] transition-[scale] duration-150 ease-out select-none [perspective:1100px] [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]"
     >
-      <motion.div aria-hidden="true" className="absolute inset-x-[5%] top-[55%] -bottom-[3%] bg-black/30 blur-[18px]" style={{ scaleX: shadow }} />
+      <motion.div aria-hidden="true" className="pointer-events-none absolute inset-x-[5%] top-[55%] -bottom-[3%] bg-black/30 blur-[18px]" style={{ scaleX: shadow }} />
       <motion.div className="relative [transform-style:preserve-3d]" style={{ rotateY: rotation, height }}>
         {SLICES.map((z) => (
           <div key={z} aria-hidden="true" className="absolute inset-0 rounded-[18px]" style={{ transform: `translateZ(${z}px)`, background: look.edge }} />

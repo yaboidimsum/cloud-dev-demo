@@ -13,12 +13,12 @@ import type { IndexEntry } from "@/lib/search-index";
 const NAV_ITEMS = [
   { name: "Home", href: "/", icon: Home },
   { name: "Projects", href: "/projects", icon: LayoutGrid },
-  { name: "Art", href: "/art", icon: Palette },
+  { name: "Craft", href: "/art", icon: Palette },
   { name: "Resources", href: "/resources", icon: Bookmark },
 ] as const;
 
 const itemClass =
-  "t-tab group relative flex h-11 w-11 items-center justify-center rounded-full active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "t-tab group relative flex h-11 w-11 items-center justify-center rounded-full select-none [-webkit-touch-callout:none] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 // Shows at once, with the lens. Touch never sees it (labels are aria-label). Esc hides labels
 // until the pointer or focus leaves the dock (WCAG 1.4.13).
@@ -60,7 +60,7 @@ export default function BottomNavDock({ searchIndex }: { searchIndex: IndexEntry
   return (
     <div
       data-dock
-      className="peer fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-1/2 z-50 -translate-x-1/2 sm:bottom-8"
+      className="peer fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-1/2 z-50 -translate-x-1/2 sm:bottom-[calc(2rem+env(safe-area-inset-bottom,0px))]"
     >
       <nav
         ref={dock}

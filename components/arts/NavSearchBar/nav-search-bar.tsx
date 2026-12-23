@@ -137,8 +137,9 @@ export default function NavSearchBar() {
                 </div>
               </motion.div>
             ) : (
-              <motion.div
+              <motion.form
                 key="search-bar"
+                onSubmit={(e) => e.preventDefault()}
                 initial={{ opacity: 0, y: 5 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 5 }}
@@ -147,13 +148,14 @@ export default function NavSearchBar() {
               >
                 <input
                   type="search"
+                  aria-label="Search navigation"
                   enterKeyHint="search"
                   placeholder="Search…"
                   spellCheck="false"
                   autoFocus={!isCoarsePointer}
-                  className="w-full rounded-full px-4 text-base text-zinc-900 focus:outline-none md:text-sm"
+                  className="w-full rounded-full px-4 text-base text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-fine:text-sm [&::-webkit-search-cancel-button]:appearance-none"
                 />
-              </motion.div>
+              </motion.form>
             )}
           </AnimatePresence>
         </motion.div>
@@ -167,16 +169,16 @@ export default function NavSearchBar() {
         >
           <motion.div
             key={isSearching ? "x-icon" : "search-icon"}
-            initial={{ opacity: 0, scale: 0.95 }}
+            initial={false}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
             transition={{
-              ease: "easeInOut",
+              duration: 0.15,
+              ease: "easeOut",
             }}
-            whileTap={{ scale: 0.9 }}
+            whileTap={{ scale: 0.95 }}
             className="pr-4 text-black"
           >
-            {isSearching ? <X size={20} /> : <Search size={20} />}
+            {isSearching ? <X size={20} aria-hidden="true" /> : <Search size={20} aria-hidden="true" />}
           </motion.div>
         </motion.button>
       </div>

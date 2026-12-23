@@ -16,7 +16,11 @@
   background: white;
   padding: 0 12px;
   font-weight: 500;
-  outline: none;
+}
+
+.feedbackButton:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
 .feedbackButton span {
@@ -85,8 +89,19 @@
   resize: none;
   border-radius: 8px 0;
   padding: 12px;
-  font-size: 14px;
-  outline: none;
+  /* 16px on touch screens: iOS zooms the page into any field smaller than that. */
+  font-size: 16px;
+}
+
+.textarea:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+@media (pointer: fine) {
+  .textarea {
+    font-size: 14px;
+  }
 }
 
 .textarea::placeholder {

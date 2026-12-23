@@ -22,30 +22,30 @@ export default function ArtDetailError({
         <AlertCircle className="h-6 w-6" />
       </div>
 
-      <h2 className="font-semibold text-base text-zinc-900 dark:text-zinc-50 mb-2">
-        Error Loading Showcase
+      <h2 className="mb-2 text-base font-semibold text-foreground">
+        Could not load this demo
       </h2>
-      
-      <p className="max-w-md text-sm text-muted-foreground mb-8 leading-relaxed">
-        The interactive showcase encountered a runtime rendering exception. This can occur due to local audio hardware blockages, canvas context initializations, or browser sandbox constraints.
+
+      <p className="mb-8 max-w-md text-sm leading-relaxed text-pretty text-muted-foreground">
+        Something went wrong while rendering this interactive piece. Try reloading it or return to the gallery.
       </p>
 
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={() => reset()}
-          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 shadow-sm transition-[background-color,color,scale] duration-150 ease-out hover:bg-zinc-50 active:scale-[0.96] dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card px-3.5 text-sm font-medium text-foreground shadow-[var(--elevation-raised)] transition-[background-color,color,scale] duration-150 ease-out hover:bg-secondary active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Retry Loading</span>
+          <span>Try again</span>
         </button>
 
         <Link
           href="/art"
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-zinc-900 px-3 text-xs font-medium text-zinc-50 shadow-sm transition-[background-color,color,scale] duration-150 ease-out hover:bg-zinc-800 active:scale-[0.96] dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-foreground px-3.5 text-sm font-medium text-background transition-[opacity,scale] duration-150 ease-out hover:opacity-90 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Back to Art Vault</span>
+          <span>Back to Craft</span>
         </Link>
       </div>
     </div>

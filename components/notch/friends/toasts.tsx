@@ -29,13 +29,13 @@ const surface = "bg-white/92 text-zinc-900 shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_4
 
 function List({ notes }: { notes: Note[] }) {
   const still = !!useReducedMotion();
-  const now = useNow(500);
+  const now = useNow(500, notes.length > 0);
   const live = notes.filter((n) => now - n.when < 4000).slice(-3);
   // Made-up comings and goings: nothing a screen reader needs to hear.
   return (
     // Every card is one line, so exactly 40px tall. They're stacked by transform, newest at the bottom, so a card
     // arriving or leaving moves the others without moving anything in layout.
-    <ol aria-hidden="true" className="pointer-events-none fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] left-3 z-40 w-[min(18rem,calc(100vw-1.5rem))] sm:bottom-8 sm:left-6">
+    <ol aria-hidden="true" className="pointer-events-none fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] left-3 z-40 w-[min(18rem,calc(100vw-1.5rem))] sm:bottom-[calc(2rem+env(safe-area-inset-bottom,0px))] sm:left-6">
       <AnimatePresence initial={false}>
         {live.map((n, i) => (
           <motion.li
@@ -55,11 +55,19 @@ function List({ notes }: { notes: Note[] }) {
   );
 }
 
-function useNow(every: number) {
+function useNow(every: number, active: boolean) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), every);
-    return () => clearInterval(t);
-  }, [every]);
+    if (!active) return;
+    const tick = () => {
+      if (!document.hidden) setNow(Date.now());
+    };
+    const t = setInterval(tick, every);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [every, active]);
   return now;
 }

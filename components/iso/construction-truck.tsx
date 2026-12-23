@@ -147,7 +147,7 @@ export default function ConstructionTruck() {
     const tBedItems = el("g", {}, gTruck);
     const tBedFront = el("g", {}, gTruck);
     const tFly = el("g", {}, gTruck); // the hop happens while the truck is parked at x = 0
-    const tCab = el("g", {}, gTruck);
+    const tCab = el("g", { "data-cab": "" }, gTruck); // a Claude rides on this (claude-critters/everywhere/pages.tsx)
     const tWheels = el("g", {}, gTruck);
 
     el("path", { d: pathOf([P([-160, -12, 0]), P([260, -12, 0])], false), class: s.dash }, gRoad);

@@ -111,7 +111,7 @@ function Wheel({ field, done }: { field: Field; done: (index: number, how: How) 
         onScroll={bend}
         onKeyDown={onKeyDown}
         style={{ height: ROW * (SIDE * 2 + 1), paddingBlock: ROW * SIDE }}
-        className={`${folder.folder} relative snap-y snap-mandatory overflow-y-auto overscroll-contain rounded-2xl text-(--f-ink) outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+        className={`${folder.folder} relative snap-y snap-mandatory overflow-y-auto overscroll-contain rounded-2xl text-(--f-ink) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
       >
         {field.options.map(({ value, text }, i) => (
           <div

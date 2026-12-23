@@ -24,7 +24,7 @@ export default function TableOfContents({
   if (headings.length === 0) return null;
 
   return (
-    <nav className="relative pl-1 select-none">
+    <nav aria-label="Table of contents" className="relative pl-1 select-none">
       <div className="mb-3 flex items-center gap-2 text-xs font-medium text-muted-foreground">
         <List className="h-3.5 w-3.5" aria-hidden="true" />
         <span>On this page</span>
@@ -54,8 +54,8 @@ export default function TableOfContents({
                   className={cn(
                     "block w-full py-0.5 transition-colors duration-200 truncate max-w-full text-left font-sans pointer-coarse:py-2.5",
                     isActive
-                      ? "text-zinc-950 dark:text-zinc-50"
-                      : "text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-300"
+                      ? "text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
                   )}
                   title={cleanTitle}
                 >

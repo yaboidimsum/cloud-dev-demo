@@ -1,6 +1,7 @@
 import type React from "react";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./touches.css";
 import BottomNavDock from "@/components/bottom-nav-dock";
 import { getSearchIndex } from "@/lib/search-index";
 import { ThemeProvider } from "@/context/theme-context";
@@ -41,6 +42,9 @@ export const metadata: Metadata = {
     },
     type: "website",
   },
+  twitter: {
+    card: "summary_large_image",
+  },
 };
 
 const themeInitScript = `
@@ -57,6 +61,11 @@ const themeInitScript = `
       document.documentElement.classList.remove('dark');
       document.documentElement.classList.add('light');
     }
+    document.documentElement.style.colorScheme = theme;
+    var tc = theme === 'dark' ? '#0e0e0d' : '#fafaf8';
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function(m) {
+      m.setAttribute('content', tc);
+    });
   } catch (e) {}
 })();
 `;

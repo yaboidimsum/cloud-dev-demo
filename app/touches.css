@@ -1,0 +1,32 @@
+/* Small touches across pages, decided in plans/claude-critters-decision.md ("Page touches"). */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* An outward arrow leans toward where it goes while its row or card is hovered. */
+  :is(a, .group) :is(svg.lucide-external-link, svg.lucide-arrow-up-right) {
+    transition:
+      translate 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 150ms ease,
+      opacity 150ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(a, .group):hover :is(svg.lucide-external-link, svg.lucide-arrow-up-right) {
+      translate: 2px -2px;
+    }
+    /* The views eye on a blog card blinks once. */
+    .group:hover svg.lucide-eye {
+      animation: touches-blink 240ms cubic-bezier(0.45, 0, 0.55, 1) 1;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+  }
+}
+@keyframes touches-blink {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+  45%,
+  55% {
+    scale: 1 0.12;
+  }
+}

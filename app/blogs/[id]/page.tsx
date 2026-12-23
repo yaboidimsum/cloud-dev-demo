@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type React from "react";
 import { Suspense } from "react";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import rehypeHighlight from "rehype-highlight";
@@ -92,7 +93,10 @@ export async function generateMetadata({
     title: `${frontmatter.title}`,
     description: `${frontmatter.abstract}`,
     openGraph: {
-      images: `${frontmatter.src}`,
+      title: `${frontmatter.title} · Awan`,
+      description: `${frontmatter.abstract}`,
+      type: "article",
+      ...(frontmatter.src ? { images: [frontmatter.src] } : {}),
     },
   };
 }
@@ -101,7 +105,7 @@ async function BlogContent({ id }: { id: string }) {
   const blogData = await loadBlogPost(id, route);
 
   if (!blogData) {
-    return <div>Blog not found</div>;
+    notFound();
   }
 
   const { frontmatter, content } = blogData;

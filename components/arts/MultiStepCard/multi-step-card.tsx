@@ -8,7 +8,7 @@ import MultiStepCardStyle from "./multi-step-card.module.css";
 export default function MultiStepComponent() {
   const [currentStep, setCurrentStep] = useState(0);
   const [directionForward, setDirectionForward] = useState(true);
-  const [ref, bounds] = useMeasure();
+  const [ref, bounds] = useMeasure({ offsetSize: true });
 
   const content = useMemo(() => {
     switch (currentStep) {
@@ -169,7 +169,7 @@ export default function MultiStepComponent() {
                 setCurrentStep((prev) => prev + 1);
               }}
             >
-              Continue
+              <span>Continue</span>
             </button>
           </div>
         </div>

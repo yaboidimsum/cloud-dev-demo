@@ -8,9 +8,9 @@ export default function BlogDetailSkeleton() {
       {/* Back link */}
       <Link
         href="/blogs/"
-        className="mb-8 inline-flex items-center  text-zinc-400 hover:text-white"
+        className="mb-8 inline-flex min-h-11 items-center text-muted-foreground transition-colors duration-150 hover:text-foreground"
       >
-        <ArrowLeft className="mr-2 h-4 w-4" /> Back to Projects
+        <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" /> Back
       </Link>
 
       {/* Cover image skeleton */}

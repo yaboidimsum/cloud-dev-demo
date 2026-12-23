@@ -32,21 +32,21 @@ const LINES = {
   dock: ["Ooh. That’ll leave a mark.", "The dock’s fine. Probably."],
   notch: ["Sorry, Kumo!"],
 };
-const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
-const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const react = (r: Reaction) => dispatchEvent(new CustomEvent(REACT, { detail: r }));
-const direct = (d: Direct) => dispatchEvent(new CustomEvent(DIRECT, { detail: d }));
+export const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
+export const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const react = (r: Reaction) => dispatchEvent(new CustomEvent(REACT, { detail: r }));
+export const direct = (d: Direct) => dispatchEvent(new CustomEvent(DIRECT, { detail: d }));
 
-type C = Parameters<Who["reply"]>[0][number] & { cx: number; cy: number };
+export type C = Parameters<Who["reply"]>[0][number] & { cx: number; cy: number };
 /** Everyone out right now, with their middles on screen. Ones in a hand aren't listed. */
-function claudes(): C[] {
+export function claudes(): C[] {
   let out: Parameters<Who["reply"]>[0] = [];
   dispatchEvent(new CustomEvent<Who>(WHO, { detail: { reply: (o) => (out = o) } }));
   return out.map((c) => ({ ...c, cx: c.x - scrollX + SIZE / 2, cy: c.y - scrollY + TALL / 2 }));
 }
-const inView = (c: C) => c.cy > 130 && c.cy < innerHeight - 130;
+export const inView = (c: C) => c.cy > 130 && c.cy < innerHeight - 130;
 const standing = () => claudes().filter((c) => !c.walking && inView(c));
-const nearest = (cs: C[], x = innerWidth / 2, y = innerHeight / 2) => [...cs].sort((a, b) => Math.hypot(a.cx - x, a.cy - y) - Math.hypot(b.cx - x, b.cy - y))[0];
+export const nearest = (cs: C[], x = innerWidth / 2, y = innerHeight / 2) => [...cs].sort((a, b) => Math.hypot(a.cx - x, a.cy - y) - Math.hypot(b.cx - x, b.cy - y))[0];
 const toward = (c: C, x: number): 1 | -1 => (x < c.cx ? -1 : 1);
 
 // ——— Sprites, drawn here on the Claudes' own grid, 3px a pixel ———
@@ -57,6 +57,7 @@ const SPRITES = {
   spark: ["..y..", "..y..", "yy.yy", "..y..", "..y.."],
   ask: [".kkk.", "k...k", "...k.", "..k..", ".....", "..k.."],
   bang: ["k", "k", "k", ".", "k"],
+  flash: ["y...y", ".y.y.", "..w..", ".y.y.", "y...y"],
 };
 const svg = (rows: string[]) => {
   const w = Math.max(...rows.map((r) => r.length));
@@ -75,7 +76,7 @@ function layer() {
   return l;
 }
 /** A sprite rising from above a Claude's head, `dx` off its middle. */
-function rise(kind: keyof typeof SPRITES, c: C | { cx: number; cy: number }, dx = 0, delay = 0, up = 22) {
+export function rise(kind: keyof typeof SPRITES, c: C | { cx: number; cy: number }, dx = 0, delay = 0, up = 22) {
   const el = document.createElement("div");
   el.style.cssText = `position:absolute;left:${c.cx + scrollX - 9 + dx}px;top:${c.cy + scrollY - TALL / 2 - 22}px;opacity:0`;
   el.innerHTML = svg(SPRITES[kind]);

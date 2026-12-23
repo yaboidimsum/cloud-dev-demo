@@ -5,6 +5,7 @@ import { X, Trash } from "lucide-react";
 import ArtCard from "@/components/art-card";
 import ArtViewportGate from "@/components/art-viewport-gate";
 import { FIRE_FIELD_PROMPT } from "@/data/art-prompts";
+import { ART_ITEMS } from "@/data/art-items";
 
 const FireField = dynamic(() => import("@/components/arts/FireField/fire-field"));
 const IsoTapCard = dynamic(() => import("@/components/arts/IsoTapCard/iso-tap-card"));
@@ -49,15 +50,23 @@ const NavSearchBar = dynamic(
   () => import("@/components/arts/NavSearchBar/nav-search-bar")
 );
 
-export const metadata: Metadata = { title: "Art" };
+export const metadata: Metadata = {
+  title: "Craft",
+  description: "Interactive UI experiments in React, CSS, and spring physics.",
+};
 
 export default function Arts() {
   return (
     <div className="mx-auto max-w-2xl px-6 pb-24 pt-12 sm:px-4">
-      <header className="mb-8 flex items-center justify-between gap-4">
-        <h1 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
-          Arts
-        </h1>
+      <header className="mb-8 flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+            Craft
+          </h1>
+          <p className="mt-1 text-sm text-pretty text-muted-foreground">
+            Interactive UI experiments in React, CSS, and spring physics.
+          </p>
+        </div>
         <Link
           href="/"
           aria-label="Close"
@@ -67,7 +76,8 @@ export default function Arts() {
         </Link>
       </header>
 
-      <div className="grid grid-cols-1 gap-y-6">
+      {/* Phones: cards widen into the page padding so demos get the room (art-card-decision). */}
+      <div className="grid grid-cols-1 gap-y-6 max-sm:-mx-6">
         <ArtCard
           id="iso-tap-card"
           publishedOn="2026-12-08T12:00:00+0700"
@@ -130,6 +140,7 @@ export default function Arts() {
         />
         <ArtCard
           id="card-hover"
+          stageWidth={ART_ITEMS["card-hover"].stageWidth}
           publishedOn="2025-09-24T12:00:00-0400"
           title="Card Hover"
           src={
@@ -163,6 +174,7 @@ export default function Arts() {
         />
         <ArtCard
           id="dynamic-drawer"
+          stageWidth={ART_ITEMS["dynamic-drawer"].stageWidth}
           publishedOn="2025-09-27T12:00:00-0400"
           title="Dynamic Drawer"
           src={
@@ -240,6 +252,7 @@ export default function Arts() {
         />
         <ArtCard
           id="nav-searchbar"
+          stageWidth={ART_ITEMS["nav-searchbar"].stageWidth}
           publishedOn="2025-10-29T12:00:00-0400"
           title="NavSearchBar"
           src={

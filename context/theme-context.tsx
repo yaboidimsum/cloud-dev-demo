@@ -23,6 +23,7 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 const THEME_COLOR: Record<Theme, string> = { light: "#fafaf8", dark: "#0e0e0d" };
 
 function syncThemeColor(theme: Theme) {
+  document.documentElement.style.colorScheme = theme;
   document
     .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
     .forEach((meta) => meta.setAttribute("content", THEME_COLOR[theme]));

@@ -13,7 +13,8 @@
   overflow: hidden;
 }
 
-.card:focus-visible .cardDescription {
+.card:focus-visible .cardDescription,
+.card[data-open] .cardDescription {
   transform: translateY(0%);
 }
 
