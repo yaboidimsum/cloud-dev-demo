@@ -5,6 +5,7 @@
 // plans/swift-bird-decision.md (Resident+).
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { EggButton, logo } from "../egg-button";
+import { HOLD, type Hold } from "../hold";
 import { SIZE } from "../engine";
 import { claudes, direct, inView, react } from "../reactions";
 import { anywhere, BH, Bird, BW, head, pick, safe, watcher, watching } from "./bird";
@@ -135,6 +136,24 @@ export default function Swift() {
       mode = "home";
     };
     const toggle = () => ((still() ? sitter : b && mode !== "home") ? sendHome() : letOut());
+    // Held: it lets go of its Claude and hides where it is, then flies on from where it's put back.
+    let held = false;
+    const onHold = (e: Event) => {
+      const d = (e as CustomEvent<Hold>).detail;
+      if (d.on) {
+        if (!b || mode === "home" || held) return;
+        held = true;
+        release();
+        root.style.visibility = "hidden";
+        d.reply("swift", { x: b.x, y: b.y });
+      } else if (held) {
+        held = false;
+        root.style.visibility = "";
+        if (!b) return;
+        if (d.at?.swift) [b.x, b.y] = [d.at.swift.x, d.at.swift.y];
+        takeOff(performance.now());
+      }
+    };
 
     const step = (dt: number, now: number) => {
       if (sitter) {
@@ -143,7 +162,7 @@ export default function Swift() {
         if (r) sitter.sit(r.left + r.width * 0.62, r.top - 6, 1);
         sitter.draw();
       }
-      if (!b) return;
+      if (!b || held) return;
       const c = who ? find(who) : undefined;
       // The Claude it's with got picked up, sent home or scrolled away: it's off.
       if (who && (!c || !inView(c))) takeOff(now, !!c);
@@ -251,6 +270,7 @@ export default function Swift() {
     };
     raf = requestAnimationFrame(tick);
     addEventListener(SWIFT, toggle);
+    addEventListener(HOLD, onHold);
     // Out before a reload: it flies out again once the Claudes are back.
     try {
       if (sessionStorage.getItem(KEEP) === "1") timers.push(setTimeout(letOut, 900));
@@ -258,6 +278,7 @@ export default function Swift() {
     return () => {
       cancelAnimationFrame(raf);
       removeEventListener(SWIFT, toggle);
+      removeEventListener(HOLD, onHold);
       timers.forEach(clearTimeout);
       release();
       b?.remove();

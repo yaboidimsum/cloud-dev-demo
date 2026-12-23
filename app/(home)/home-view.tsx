@@ -9,6 +9,7 @@ import Critters from "@/components/claude-critters/critters";
 import { Door } from "@/components/claude-critters/door";
 import { Summon } from "@/components/claude-critters/summon";
 import Codex, { CodexToggle } from "@/components/claude-critters/codex/codex";
+import JoinIn from "@/components/claude-critters/join-in";
 import Highlight, { ReactToggle } from "@/components/claude-critters/highlight/highlight";
 import Swift, { SwiftToggle } from "@/components/claude-critters/swift/swift";
 import ContactSheet from "@/components/contact-sheet";
@@ -272,6 +273,7 @@ export default function HomeView({
       <Swift />
       <Highlight />
       <Codex />
+      <JoinIn />
     </>
   );
 }

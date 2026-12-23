@@ -65,6 +65,23 @@ export type Reaction = {
   ms?: number;
 };
 export const REACT = "claude:react";
+/** At most this many talking at once (null: no limit). Lines over it go unsaid. */
+export const QUIET = "claude:quiet";
+
+// While something asks for quiet: who's talking, and where. Anyone with a bubble (Codex too) asks for the
+// floor first, so there are never more than a few at once and no two bubbles land on each other.
+const NEAR = 320; // px apart, about a bubble's width
+let cap: number | null = null;
+let floor: { key: string; x: number; until: number }[] = [];
+/** May this one, standing at x (page), talk for ms? If so, it has the floor for that long. */
+export function room(key: string, x: number, ms: number) {
+  if (cap === null) return true;
+  const now = performance.now();
+  floor = floor.filter((f) => f.until > now && f.key !== key);
+  if (floor.length >= cap || floor.some((f) => Math.abs(f.x - x) < NEAR)) return false;
+  floor.push({ key, x, until: now + ms });
+  return true;
+}
 type Bug = { key: string; x: number; y: number; ms: number; walking: boolean; facing: 1 | -1; blinking: boolean; face: Face; arms: boolean; wear?: Outfit | null };
 type Said = { key: string; line: string; n: number; out: boolean };
 // Where each one stood (how far along its heading) and how far through its lines it got, so letting
@@ -241,10 +258,12 @@ export default function Engine({
   const speak = useCallback(
     (key: string, text: string) => {
       const words = text.split(/\s+/).length;
+      const ms = THINK + words * STREAM + Math.max(HOLD, words * WORD);
+      if (!room(key, bugsNow.current.find((b) => b.key === key)?.x ?? 0, ms)) return;
       hush(saidNow.current.filter((x) => x.key === key && !x.out).map((x) => x.n));
       const n = ++seq.current;
       put((s) => [...s, { key, line: text, n, out: false }]);
-      later(THINK + words * STREAM + Math.max(HOLD, words * WORD), () => hush([n]));
+      later(ms, () => hush([n]));
     },
     [hush, later, put],
   );
@@ -446,15 +465,23 @@ export default function Engine({
             : [];
         }),
       );
+    // Asked for quiet, it starts from silence: whatever was being said stops.
+    const hushed = (e: Event) => {
+      cap = (e as CustomEvent<number | null>).detail;
+      floor = [];
+      if (cap !== null) hush(saidNow.current.filter((x) => !x.out).map((x) => x.n));
+    };
     addEventListener(DIRECT, direct);
     addEventListener(REACT, react);
     addEventListener(WHO, who);
+    addEventListener(QUIET, hushed);
     return () => {
       removeEventListener(DIRECT, direct);
       removeEventListener(REACT, react);
       removeEventListener(WHO, who);
+      removeEventListener(QUIET, hushed);
     };
-  }, [member]);
+  }, [member, hush]);
 
   /** Lands, says how that went, and sits a while if it landed on something, before hopping home. */
   const settle = (key: string, x: number, y: number, hit: number, on: Perch | null) => {
