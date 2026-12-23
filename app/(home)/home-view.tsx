@@ -8,6 +8,9 @@ import BookCall from "@/components/book-call/book-call";
 import Critters from "@/components/claude-critters/critters";
 import { Door } from "@/components/claude-critters/door";
 import { Summon } from "@/components/claude-critters/summon";
+import Codex, { CodexToggle } from "@/components/claude-critters/codex/codex";
+import Highlight, { ReactToggle } from "@/components/claude-critters/highlight/highlight";
+import Swift, { SwiftToggle } from "@/components/claude-critters/swift/swift";
 import ContactSheet from "@/components/contact-sheet";
 import HomeCraft from "@/components/home-craft";
 import PressCards from "@/components/press-cards";
@@ -139,12 +142,23 @@ export default function HomeView({
             iOS &amp; design engineer in Jakarta, 3&nbsp;years shipping native and web interfaces.
           </p>
           <p className="text-muted-foreground">
-            I build in <Tool icon={SiSwift} color="#f05138" tiled>SwiftUI</Tool> and{" "}
-            <Tool icon={SiReact} color="#0b7ea4">React</Tool>, working alongside{" "}
+            I build in{" "}
+            <SwiftToggle>
+              <Tool icon={SiSwift} color="#f05138" tiled>SwiftUI</Tool>
+            </SwiftToggle>{" "}
+            and{" "}
+            <ReactToggle>
+              <Tool icon={SiReact} color="#0b7ea4">React</Tool>
+            </ReactToggle>
+            , working alongside{" "}
             <Summon>
               <Tool icon={SiClaude} color="#d97757">Claude</Tool>
             </Summon>{" "}
-            and <Tool icon={SiOpenai} color="#161615">Codex</Tool>.
+            and{" "}
+            <CodexToggle>
+              <Tool icon={SiOpenai} color="#161615">Codex</Tool>
+            </CodexToggle>
+            .
           </p>
         </div>
 
@@ -255,6 +269,9 @@ export default function HomeView({
         <BookCall />
       </section>
       <Critters />
+      <Swift />
+      <Highlight />
+      <Codex />
     </>
   );
 }

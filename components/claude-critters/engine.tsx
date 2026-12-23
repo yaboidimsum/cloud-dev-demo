@@ -804,7 +804,7 @@ export default function Engine({
   const vw = innerWidth;
   const bubbleW = Math.min(300, vw - 80);
   return createPortal(
-    <div className="pointer-events-none absolute top-0 left-0 z-30 w-full overflow-clip select-none" style={{ height }}>
+    <div data-critters="" className="pointer-events-none absolute top-0 left-0 z-30 w-full overflow-clip select-none" style={{ height }}>
       <p aria-live="polite" className="sr-only">
         {heard}
       </p>
