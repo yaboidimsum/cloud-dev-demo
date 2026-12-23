@@ -113,9 +113,11 @@ export default function Critters() {
       />
       <Cheer />
       {out && (
+        // Beside the notch there's only room from md up. Narrower, it hangs under the notch instead,
+        // small enough to fit the gap between the notch and Home's header.
         <p
           aria-live="polite"
-          className="fixed top-4 left-4 z-30 flex h-9 items-center gap-2 rounded-full bg-background/90 pr-3.5 pl-2.5 text-[13px] font-medium text-foreground tabular-nums shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_4px_12px_-4px_rgb(0_0_0/0.18)] backdrop-blur transition-[opacity,scale] duration-200 ease-out starting:scale-95 starting:opacity-0 max-sm:top-[calc(env(safe-area-inset-top,0px)+12px)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1)]"
+          className="pointer-events-none fixed top-4 left-4 z-30 flex h-9 items-center gap-2 rounded-full bg-background/90 pr-3.5 pl-2.5 text-[13px] font-medium text-foreground tabular-nums shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_4px_12px_-4px_rgb(0_0_0/0.18)] backdrop-blur transition-[opacity,scale] duration-200 ease-out starting:scale-95 starting:opacity-0 max-md:top-[calc(env(safe-area-inset-top,0px)+40px)] max-md:left-1/2 max-md:h-[22px] max-md:-translate-x-1/2 max-md:gap-1.5 max-md:pr-2.5 max-md:pl-2 max-md:text-[12px] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1)]"
         >
           <Critter size={20} walking={false} blinking={false} flip={false} />
           Met {met.length} of {LOOKS.length}
