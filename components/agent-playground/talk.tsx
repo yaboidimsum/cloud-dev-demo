@@ -5,10 +5,11 @@
 // one speaking.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { STREAM, THINK } from "@/components/claude-critters/bubble";
+import { TYPE } from "./codex";
 import type { Said } from "./house";
 
 /** Someone who can talk: where the top of their head is, and which way their bubble should open. */
-export type Speaker = { key: string; name: string; x: number; top: number; dir: 1 | -1 };
+export type Speaker = { key: string; name: string; x: number; top: number; dir: 1 | -1; codex?: boolean };
 
 const SPIN = ["·", "✢", "✳", "✶", "✻", "✽"];
 
@@ -66,6 +67,36 @@ function SmallBubble({ line }: { line: string }) {
         </span>
         <span className="min-w-0 text-pretty">
           <Words line={line} words={words} shown={shown} />
+        </span>
+      </p>
+    </div>
+  );
+}
+
+/** Codex types, a letter at a time, into a bubble already as big as the whole line. */
+function CodexBubble({ line }: { line: string }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setN(line.length);
+    let i = 0;
+    const t = setInterval(() => {
+      i += 1;
+      setN(i);
+      if (i >= line.length) clearInterval(t);
+    }, TYPE);
+    return () => clearInterval(t);
+  }, [line]);
+  return (
+    <div className="max-w-[160px] rounded-lg bg-zinc-950 px-[0.75em] py-[0.55em] font-mono text-[10px] leading-[1.45] text-zinc-100 shadow-[0_0_0_1px_rgb(255_255_255/0.1),0_6px_16px_-6px_rgb(0_0_0/0.45)]">
+      <p className="flex gap-[0.6em]">
+        <span aria-hidden="true" className="w-[1ch] shrink-0 text-[oklch(0.8_0.17_150)]">›</span>
+        <span className="grid min-w-0 text-pretty">
+          <span className="sr-only">{line}</span>
+          <span aria-hidden="true" className="invisible [grid-area:1/1]">{line}</span>
+          <span aria-hidden="true" className="[grid-area:1/1]">
+            {line.slice(0, n)}
+            {n < line.length && "▍"}
+          </span>
         </span>
       </p>
     </div>
@@ -136,7 +167,7 @@ function Bubbles({ lines, width }: { lines: { s: Said; who: Speaker }[]; width: 
           style={{ transformOrigin: `${tailX}px 100%` }}
           className="transition-[opacity,scale] duration-200 ease-out starting:scale-90 starting:opacity-0 data-out:scale-95 data-out:opacity-0 data-out:duration-150 data-out:ease-in motion-reduce:transition-opacity"
         >
-          <SmallBubble line={s.line} />
+          {who.codex ? <CodexBubble line={s.line} /> : <SmallBubble line={s.line} />}
           {stem > GAP && <div aria-hidden="true" className="absolute top-full w-0.5 bg-zinc-950" style={{ left: tailX - 1, height: stem }} />}
         </div>
       </div>
