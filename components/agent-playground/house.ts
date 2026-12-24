@@ -2,6 +2,7 @@
 
 // /agent-playground: the Claudes' home. Eight rooms of an ordinary house, and on
 // top of it an event (Christmas for now) that renames, redecorates and rewrites what happens in them.
+// Codex lives here too: it takes seats like everyone else, and has an attic of its own to go home to.
 import { useEffect, useRef, useState } from "react";
 import { STREAM, THINK } from "@/components/claude-critters/bubble";
 import type { Face } from "@/components/claude-critters/critter";
@@ -20,7 +21,7 @@ export type Agent = { key: string; look: Look; name: string; room: Room; seat: n
 export type Said = { key: string; line: string; n: number; out: boolean };
 export type EventId = "everyday" | "christmas";
 
-type Act = "food" | "drinks" | "play" | "presents";
+export type Act = "food" | "drinks" | "play" | "presents";
 export type HouseEvent = {
   id: EventId;
   name: string;
@@ -159,10 +160,39 @@ export const EVENTS: Record<EventId, HouseEvent> = {
 /** Which event is on: Christmas from the first of December to the twenty-sixth. */
 export { eventToday } from "./today";
 
-// Hat-only looks, so a mug or a scarf never fights a prop they already carry.
-const CAST = ["top", "crown", "pirate", "viking", "flowers", "education-heading", "book-heading", "cat", "party", "hardhat"];
-export const FOOD = 8;
+/** Codex's attic, over the games room, is one more spot in the house: seat 2 there is the hatch up to it. */
+export const ATTIC: Spot = { room: "games", seat: 2 };
+export const upstairs = (a: { room: Room; seat: number }) => a.room === "games" && a.seat === 2;
+const CODEX_ATTIC = ["Home. The tests are running.", "Back in the attic. Best Wi‑Fi in the house.", "Merging. Don’t touch anything.", "Up here if anyone needs a review."];
+const CODEX_ATTIC_XMAS = ["Wrapping presents up here. Don’t look.", "Home. The tests are running.", "Snow on the skylight. Tests green."];
 
+// Hat-only looks, so a mug or a scarf never fights a prop they already carry; and Codex, who carries nothing.
+const CAST = ["top", "crown", "pirate", "viking", "flowers", "education-heading", "book-heading", "cat", "party", "hardhat", "codex"];
+export const FOOD = 8;
+/** The chance Codex goes home to its attic when it gets up. */
+const HOME = 0.85;
+
+// Codex's own: what it does in each room, as a face the house understands (read as its screen), and its lines.
+const CODEX_FACE: Partial<Record<Room, Agent["face"]>> = { kitchen: "dizzy", dining: "happy", games: "squint", bath: "wide", living: "open", lobby: "open", terrace: "happy" };
+const CODEX_SAYS: Record<Room, string[]> = {
+  lobby: ["Checking the post. Forty unread newsletters.", "Holding the door. It’s a feature."],
+  kitchen: ["Brewing. ETA two minutes, plus or minus a rebuild.", "I don’t drink coffee. I review it."],
+  living: ["Watching the loading spinner with you.", "Is this the one where they refactor?"],
+  dining: ["I don’t eat. I’m here for the code review.", "This slice has a nit: too much cheese."],
+  bedroom: ["Sleep mode. Wake me if a test fails."],
+  bath: ["I’m waterproof. Probably.", "Explaining my diff to the duck."],
+  games: ["Speedrun. Any percent, no tests.", "Player two? I’ll go easy. I won’t."],
+  terrace: ["Kickabout? I’ll keep score.", "Linting the ball first."],
+};
+const CODEX_XMAS: Partial<Record<Room, string[]>> = {
+  kitchen: ["Cocoa’s brewing. I added a unit test for the marshmallows."],
+  dining: ["Reviewing the cookies. All green. Crumbs everywhere."],
+  living: ["Hanging a bauble. It’s a semicolon.", "The star is 2px off. Leaving it."],
+  terrace: ["Snowball incoming. I compiled it."],
+};
+const CLAUDE_TO_CODEX = ["Codex! Review my PR?", "Oh hey, Codex.", "Codex, your screen’s on.", "Did you bring the laptop?"];
+
+/** Codex lives in the attic, goes home now and then, and leaves the bedroom to the Claudes. */
 export function useHouse(travel: (a: Agent, to: Spot) => number, event: HouseEvent) {
   const [agents, setAgents] = useState<Agent[]>([]);
   const [said, setSaid] = useState<Said[]>([]);
@@ -204,7 +234,7 @@ export function useHouse(travel: (a: Agent, to: Spot) => number, event: HouseEve
       const words = text.split(/\s+/).length;
       later(THINK + words * STREAM + Math.max(3200, words * 220), () => hush([n]));
     };
-    const here = (room: Room, not?: string) => A.current.filter((a) => a.room === room && a.key !== not);
+    const here = (room: Room, not?: string) => A.current.filter((a) => a.room === room && a.key !== not && !upstairs(a));
     const freeSpots = () => ROOMS.flatMap((room) => Array.from({ length: SEATS[room] }, (_, seat) => ({ room, seat })).filter((s) => !A.current.some((a) => a.room === s.room && a.seat === s.seat)));
 
     const converse = (a: string, b: string) => {
@@ -238,6 +268,7 @@ export function useHouse(travel: (a: Agent, to: Spot) => number, event: HouseEve
 
     /** What happens on getting somewhere. `quiet` for the first placing, when nobody's arrived yet. */
     const arrive = (key: string, quiet = false) => {
+      if (key === "codex") return arriveCodex(quiet);
       const a = get(key);
       const E = ev.current;
       const talk = !quiet && Math.random() < TUNE.talk;
@@ -307,6 +338,34 @@ export function useHouse(travel: (a: Agent, to: Spot) => number, event: HouseEve
       set(key, patch);
     };
 
+    /** Codex doesn't eat the food, hold a mug or take a present; it says so, and a Claude in the room might say hi. */
+    const arriveCodex = (quiet: boolean) => {
+      const a = get("codex");
+      const E = ev.current;
+      if (upstairs(a)) {
+        until.current.codex = Date.now() + TUNE.stay * 2000 * (0.75 + Math.random() * 0.5);
+        set("codex", { walking: false, ms: 0, held: null, face: "squint", asleep: false });
+        doze("codex", 14000 + Math.random() * 10000, "games");
+        if (!quiet && Math.random() < TUNE.talk) later(400, () => say("codex", pick(E.id === "christmas" ? CODEX_ATTIC_XMAS : CODEX_ATTIC)));
+        return;
+      }
+      until.current.codex = Date.now() + TUNE.stay * 1000 * (0.75 + Math.random() * 0.5) * (a.room === "bedroom" ? 1.6 : 1);
+      set("codex", { walking: false, ms: 0, held: null, face: CODEX_FACE[a.room] ?? "open", asleep: false });
+      if (a.room === "bedroom") doze("codex", 3000, "bedroom");
+      if (quiet || Math.random() >= TUNE.talk) return;
+      const lines = (E.id === "christmas" && CODEX_XMAS[a.room]) || CODEX_SAYS[a.room];
+      const partner = here(a.room, "codex").find((p) => !p.walking && !p.asleep && !chatting.current.has(p.key));
+      if (partner && Math.random() < 0.6) {
+        chatting.current.add("codex").add(partner.key);
+        later(400, () => say(partner.key, pick(CLAUDE_TO_CODEX), true));
+        later(2600, () => say("codex", pick(lines), true));
+        later(5200, () => {
+          chatting.current.delete("codex");
+          chatting.current.delete(partner.key);
+        });
+      } else later(400, () => say("codex", pick(lines)));
+    };
+
     const move = (key: string, to: Spot) => {
       const ms = Math.max(0, Math.round(travelNow.current(get(key), to)));
       const from = get(key);
@@ -355,8 +414,9 @@ export function useHouse(travel: (a: Agent, to: Spot) => number, event: HouseEve
       const ready = A.current.filter((a) => !a.walking && !chatting.current.has(a.key) && (until.current[a.key] ?? 0) < now);
       if (!ready.length) return;
       const a = pick(ready);
+      if (a.key === "codex" && !upstairs(a) && Math.random() < HOME) return move("codex", ATTIC);
       // Somewhere else, rather somewhere one Claude is already waiting for company.
-      const spots = freeSpots().filter((s) => s.room !== a.room);
+      const spots = freeSpots().filter((s) => s.room !== a.room && !(a.key === "codex" && s.room === "bedroom"));
       const weight = (s: Spot) => (s.room === "dining" && foodNow.current === 0 ? 0.2 : s.room === "bath" ? 0.5 : 1) * (SEATS[s.room] > 1 && here(s.room).length === 1 ? 3 : 1);
       let r = Math.random() * spots.reduce((t, s) => t + weight(s), 0);
       const to = spots.find((s) => (r -= weight(s)) < 0) ?? spots[0];
@@ -366,8 +426,8 @@ export function useHouse(travel: (a: Agent, to: Spot) => number, event: HouseEve
     const start = () => {
       const spots = ROOMS.flatMap((room) => Array.from({ length: SEATS[room] }, (_, seat) => ({ room, seat }))).sort(() => Math.random() - 0.5);
       const cast: Agent[] = CAST.map((id, i) => {
-        const l = look(id);
-        return { key: id, look: l, name: label(l), ...spots[i], from: null, walking: false, ms: 0, since: 0, face: "open", held: null, blinking: false, asleep: false };
+        const l: Look = id === "codex" ? { id, home: "", line: "" } : look(id);
+        return { key: id, look: l, name: id === "codex" ? "Codex" : label(l), ...(id === "codex" ? ATTIC : spots[i]), from: null, walking: false, ms: 0, since: 0, face: "open", held: null, blinking: false, asleep: false };
       });
       A.current = cast;
       setAgents(cast);
@@ -399,7 +459,9 @@ export function useHouse(travel: (a: Agent, to: Spot) => number, event: HouseEve
       tap: (key: string) => {
         const a = get(key);
         if (a.asleep) set(key, { asleep: false, face: "open" });
-        say(key, pick(ev.current.tap[a.room]), true);
+        const xmas = ev.current.id === "christmas";
+        const codex = upstairs(a) ? (xmas ? CODEX_ATTIC_XMAS : CODEX_ATTIC) : (xmas && CODEX_XMAS[a.room]) || CODEX_SAYS[a.room];
+        say(key, pick(key === "codex" ? codex : ev.current.tap[a.room]), true);
       },
     };
   }
@@ -425,7 +487,6 @@ export function useHouse(travel: (a: Agent, to: Spot) => number, event: HouseEve
   return { agents, said, food, presents, ...api.current };
 }
 
-/** Who's actually in a room, not still on the way. */
 export const at = (agents: Agent[], room: Room) => agents.filter((a) => a.room === room && !a.walking);
 
 /** One line on what's going on in a room. */

@@ -3,16 +3,55 @@
 // /agent-playground: the house from the street. You see the Claudes
 // through their windows, a window goes dark when its room empties, and tapping one takes you inside.
 import { useReducedMotion } from "framer-motion";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { reach } from "@/components/claude-critters/outfits";
+import { CodexWalker } from "./codex";
 import { Actions, climb, flight, section, STACK, Toy, where, type Section } from "./condo";
-import { CozyFacade, headroom } from "./cozy";
+import { CozyFacade, headroom, plan as cozyPlan, type Front } from "./cozy";
 import { Furniture, Lights, Sky, Snow, SEATS_AT, Sprite, Tree, WINDOW, Window } from "./decor";
 import { clean, type HouseConfig } from "./house-config";
 import { SAVED } from "./saved-house";
-import { at, EVENTS, ROOMS, status, TUNE, useHouse, type Agent, type EventId, type HouseEvent, type Room, type Said, type Spot } from "./house";
+import { at, EVENTS, ROOMS, status, TUNE, upstairs, useHouse, type Act, type Agent, type EventId, type HouseEvent, type Room, type Said, type Spot } from "./house";
+import { usePals } from "./pals";
 import { Talk, type Speaker } from "./talk";
 import { legs, RoomLabel, Walker, type Pt, type Route } from "./walker";
+
+type Rect = { x: number; y: number; w: number; h: number };
+/** Everything Codex and the swift (./pals.tsx) can see of the street. Positions in the building's box unless they say otherwise. */
+export type Scene = {
+  L: Section;
+  F: Front;
+  u: number;
+  /** The whole stage's width, and where the building starts in it. */
+  W: number;
+  Wb: number;
+  bx: number;
+  height: number;
+  E: HouseEvent;
+  xmas: boolean;
+  still: boolean;
+  house: HouseConfig;
+  agents: Agent[];
+  said: Said[];
+  act: (a: Act) => void;
+  tap: (key: string) => void;
+  look: string | null;
+};
+/** One room close up, to draw into. Positions in the panel. */
+export type View = { room: Room; u: number; W: number; H: number; floor: number; cx: number; door: Pt; speed: number; still: boolean; seat: (r: Room, i: number) => { x: number; y: number; face: 1 | -1 } };
+/** A place of their own to look into, like the rooms: Codex's attic. */
+export type Extra = { id: string; rect: Rect; label: string; name: string; status: string; render: (v: { u: number; W: number; H: number; floor: number; cx: number; still: boolean }) => { node: ReactNode; speakers?: Speaker[]; bg?: string } };
+export type Pals = {
+  /** Behind the front wall, seen through the windows. */
+  inside?: ReactNode;
+  /** In front of the house: the roof, the porch, the street. */
+  front?: ReactNode;
+  said?: Said[];
+  /** In the whole stage's coordinates. */
+  speakers?: Speaker[];
+  room?: (v: View) => { node?: ReactNode; speakers?: Speaker[] };
+  extras?: Extra[];
+};
 
 /** The front of the house: a window for each room but the terrace, and the front door. */
 function front(L: Section) {
@@ -55,6 +94,14 @@ function useDark() {
 }
 
 /** In the lab, `onHouse` makes the whole house one button (a new seed) and hides the street's own controls. */
+/** The house's geometry, with the hatch under the middle of the main gable. */
+function withHatch(L: Section, house: HouseConfig): Section {
+  // Under the middle of the main gable, kept inside the games room.
+  const g = L.center("games");
+  const x = Math.min(g + L.UW / 2 - 6 * L.u, Math.max(g - L.UW / 2 + 6 * L.u, cozyPlan(house, L).main.cx));
+  return { ...L, seat: (room: Room, i: number) => (room === "games" && i === 2 ? { x, y: L.feet(3), f: 3, up: 0, face: 1 as const } : L.seat(room, i)) };
+}
+
 export default function Street({ event: id, house = HOUSE, onHouse }: { event: EventId; house?: HouseConfig; onHouse?: () => void }) {
   const E = EVENTS[id];
   const xmas = id === "christmas";
@@ -69,7 +116,7 @@ export default function Street({ event: id, house = HOUSE, onHouse }: { event: E
   // The sky grows to fit whatever roof the house has.
   const fit = Math.max((wide ? 40 : 34) * u, Math.ceil(headroom(house, section(Wb, u, 0, 40)) / u) * u + 10 * u);
   const sky = Math.max(fit, room(W) - section(Wb, u, 0, 40).bottom - 28 * u);
-  const L = useMemo(() => section(Wb, u, sky, 40), [Wb, sky]);
+  const L = useMemo(() => withHatch(section(Wb, u, sky, 40), house), [Wb, sky, house]);
   const F = useMemo(() => front(L), [L]);
   const bx = (W - Wb) / 2;
   const height = L.bottom + 28 * u;
@@ -77,13 +124,15 @@ export default function Street({ event: id, house = HOUSE, onHouse }: { event: E
   now.current = L;
   const life = useHouse((a, to) => (still ? 0 : climb(now.current, { room: a.room, seat: a.seat }, to).ms), E);
   const { agents, said, food, presents } = life;
+  // Everyone the house can see: Codex up in its attic isn't in any room.
+  const down = agents.filter((a) => !upstairs(a));
 
   // Looking in at one room. `look` holds it through the closing animation; `shown` is whether it's open.
-  const [look, setLook] = useState<Room | null>(null);
+  const [look, setLook] = useState<string | null>(null);
   const [shown, setShown] = useState(false);
   const opener = useRef<HTMLButtonElement | null>(null);
   const shut = useRef<number>(0);
-  const open = (room: Room, el: HTMLButtonElement) => {
+  const open = (room: string, el: HTMLButtonElement) => {
     clearTimeout(shut.current);
     opener.current = el;
     setLook(room);
@@ -113,7 +162,9 @@ export default function Street({ event: id, house = HOUSE, onHouse }: { event: E
     return () => watch.disconnect();
   }, []);
 
-  const rect = (room: Room) => (room === "terrace" ? F.terrace : F.win(room));
+  const pals = usePals({ L, F, u, W, Wb, bx, height, E, xmas, still, house, agents, said, act: life.act, tap: life.tap, look });
+  const extra = pals.extras?.find((x) => x.id === look) ?? null;
+  const rect = (room: string) => pals.extras?.find((x) => x.id === room)?.rect ?? (room === "terrace" ? F.terrace : F.win(room as Room));
   const origin = look ? rect(look) : null;
   return (
     <div>
@@ -140,29 +191,40 @@ export default function Street({ event: id, house = HOUSE, onHouse }: { event: E
                 </>
               )}
 
-              <div className="absolute top-0" style={{ left: bx, width: Wb, height: L.bottom }}>
+              <div data-building className="absolute top-0" style={{ left: bx, width: Wb, height: L.bottom }}>
                 {/* Inside, behind the front wall: every room, the stairs, the Claudes */}
-                <Inside L={L} E={E} agents={agents} food={food} presents={presents} />
+                <Inside L={L} E={E} agents={down} food={food} presents={presents} />
                 {agents.map((a) => {
                   const s = L.seat(a.room, a.seat);
                   return (
-                    <Walker
-                      key={a.key}
-                      a={a}
-                      u={u}
-                      spot={s}
-                      face={s.face}
-                      plan={(from, to) => climb(now.current, from, to)}
-                      event={id}
-                      said={said}
-                      width={Wb}
-                      bubbles={false}
-                      label={a.name}
-                    />
+                    // Up the hatch: Codex fades out at the top of the games room and back in when it comes down.
+                    <div key={a.key} data-agent={a.key} className={a.key === "codex" ? "transition-opacity duration-200 ease-out" : "contents"} style={a.key === "codex" ? { opacity: upstairs(a) && !a.walking ? 0 : 1 } : undefined}>
+                      {a.key === "codex" ? (
+                        <CodexWalker a={a} u={u} spot={s} face={s.face} plan={(from, to) => climb(now.current, from, to)} event={id} label={a.name} />
+                      ) : (
+                        <Walker a={a} u={u} spot={s} face={s.face} plan={(from, to) => climb(now.current, from, to)} event={id} said={said} width={Wb} bubbles={false} label={a.name} />
+                      )}
+                    </div>
                   );
                 })}
-                <Toy L={L} snow={xmas} players={at(agents, "terrace").map((p) => p.seat)} />
-                <CozyFacade cfg={house} L={L} F={F} xmas={xmas} dark={dark} lit={Object.fromEntries(ROOMS.map((r) => [r, at(agents, r).length > 0]))} />
+                <div className="pointer-events-none absolute inset-0" style={{ zIndex: 805 }}>
+                  {pals.inside}
+                </div>
+                <Toy L={L} snow={xmas} players={at(down, "terrace").map((p) => p.seat)} />
+                <CozyFacade cfg={house} L={L} F={F} xmas={xmas} dark={dark} lit={Object.fromEntries(ROOMS.map((r) => [r, at(down, r).length > 0]))} />
+                <div className="pointer-events-none absolute inset-0" style={{ zIndex: 930 }}>
+                  {pals.front}
+                </div>
+                {pals.extras?.map((x) => (
+                  <button
+                    key={x.id}
+                    type="button"
+                    aria-label={x.label}
+                    onClick={(e) => open(x.id, e.currentTarget)}
+                    className="absolute cursor-pointer rounded-[2px] transition-[background-color] duration-150 ease-out before:absolute before:-inset-2 hover:bg-[oklch(0.95_0.08_90/0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    style={{ left: x.rect.x, top: x.rect.y, width: x.rect.w, height: x.rect.h, zIndex: 950 }}
+                  />
+                ))}
                 {onHouse ? (
                   <button type="button" aria-label="Draw a new house" onClick={onHouse} className="absolute -inset-x-24 inset-y-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" style={{ zIndex: 950 }} />
                 ) : (
@@ -172,7 +234,7 @@ export default function Street({ event: id, house = HOUSE, onHouse }: { event: E
                     <button
                       key={room}
                       type="button"
-                      aria-label={`Look in the ${E.rooms[room].name.toLowerCase()}: ${status(room, agents, food, presents, E)}`}
+                      aria-label={`Look in the ${E.rooms[room].name.toLowerCase()}: ${status(room, down, food, presents, E)}`}
                       onClick={(e) => open(room, e.currentTarget)}
                       className="absolute cursor-pointer rounded-[2px] transition-[background-color] duration-150 ease-out before:absolute before:inset-y-0 before:left-1/2 before:w-11 before:-translate-x-1/2 hover:bg-[oklch(0.95_0.08_90/0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                       style={{ left: r.x, top: r.y, width: r.w, height: r.h, zIndex: 950 }}
@@ -182,12 +244,16 @@ export default function Street({ event: id, house = HOUSE, onHouse }: { event: E
                 )}
               </div>
               <Talk
-                said={said}
+                said={[...said, ...(pals.said ?? [])]}
                 width={W}
-                speakers={agents.filter((a) => !a.walking).map((a) => {
-                  const p = L.seat(a.room, a.seat);
-                  return { key: a.key, name: a.name, x: bx + p.x, top: p.y - 10 * u - reach(a.look.outfit) * u, dir: SEATS_AT[a.room][a.seat].x < 0 ? -1 : 1 };
-                })}
+                speakers={[
+                  ...down.filter((a) => !a.walking).map((a) => {
+                    const p = L.seat(a.room, a.seat);
+                    const codex = a.key === "codex";
+                    return { key: a.key, name: a.name, x: bx + p.x, top: p.y - 10 * u - (codex ? 0 : reach(a.look.outfit)) * u, dir: SEATS_AT[a.room][a.seat].x < 0 ? (-1 as const) : (1 as const), codex };
+                  }),
+                  ...(pals.speakers ?? []),
+                ]}
               />
               {xmas && (
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ zIndex: 940 }}>
@@ -196,13 +262,17 @@ export default function Street({ event: id, house = HOUSE, onHouse }: { event: E
               )}
             </div>
 
-            {look && origin && (
+            {look && origin && extra && (
+              <Extra1 x={extra} W={W} H={height} close={close} shown={shown} still={still} said={[...said, ...(pals.said ?? [])]} origin={{ x: bx + origin.x + origin.w / 2, y: origin.y + origin.h / 2, scale: origin.w / W }} />
+            )}
+            {look && origin && !extra && (
               <Inside1
-                room={look}
+                pals={pals}
+                room={look as Room}
                 E={E}
                 W={W}
                 H={height}
-                agents={agents}
+                agents={down}
                 said={said}
                 food={food}
                 presents={presents}
@@ -212,7 +282,7 @@ export default function Street({ event: id, house = HOUSE, onHouse }: { event: E
                 still={still}
                 origin={{ x: bx + origin.x + origin.w / 2, y: origin.y + origin.h / 2, scale: origin.w / W }}
                 step={(d) => {
-                  const i = (ROOMS.indexOf(look) + d + ROOMS.length) % ROOMS.length;
+                  const i = (ROOMS.indexOf(look as Room) + d + ROOMS.length) % ROOMS.length;
                   setLook(ROOMS[i]);
                 }}
               />
@@ -278,6 +348,7 @@ function Inside({ L, E, agents, food, presents }: { L: Section; E: HouseEvent; a
 
 /** One room, close up, grown out of its window. */
 function Inside1({
+  pals,
   room,
   E,
   W,
@@ -293,6 +364,7 @@ function Inside1({
   origin,
   step,
 }: {
+  pals: Pals;
   room: Room;
   E: HouseEvent;
   W: number;
@@ -343,17 +415,24 @@ function Inside1({
     };
 
   const inView = agents.flatMap((a) => {
+    // On its way down from the attic, Codex is still above the ceiling.
+    if (a.walking && a.from && upstairs(a.from)) return [];
     const coming = a.room === room;
     const going = a.walking && a.from?.room === room && !coming;
     if (!coming && !going) return [];
     return [a];
   });
-  const speakers: Speaker[] = inView
-    .filter((a) => !a.walking)
-    .map((a) => {
-      const p = seat(a.room, a.seat);
-      return { key: a.key, name: a.name, x: p.x, top: p.y - 10 * u - reach(a.look.outfit) * u, dir: SEATS_AT[a.room][a.seat].x < 0 ? -1 : 1 };
-    });
+  const mine = pals.room?.({ room, u, W, H, floor, cx, door, speed, still, seat }) ?? {};
+  const speakers: Speaker[] = [
+    ...inView
+      .filter((a) => !a.walking)
+      .map((a) => {
+        const p = seat(a.room, a.seat);
+        const codex = a.key === "codex";
+        return { key: a.key, name: a.name, x: p.x, top: p.y - 10 * u - (codex ? 0 : reach(a.look.outfit)) * u, dir: SEATS_AT[a.room][a.seat].x < 0 ? (-1 as const) : (1 as const), codex };
+      }),
+    ...(mine.speakers ?? []),
+  ];
   const style: CSSProperties = still
     ? { opacity: shown ? 1 : 0, transition: "opacity 150ms ease-out" }
     : {
@@ -381,23 +460,17 @@ function Inside1({
       {inView.map((a) => {
         const s = a.room === room ? seat(a.room, a.seat) : { ...door, face: -1 as const };
         return (
-          <Walker
-            key={a.key}
-            a={a}
-            u={u}
-            spot={s}
-            face={s.face}
-            plan={plan(a.ms)}
-            event={E.id}
-            said={said}
-            width={W}
-            bubbles={false}
-            onTap={() => tap(a.key)}
-            label={`${a.name}, ${E.rooms[a.room].doing}`}
-          />
+          <div key={a.key} data-agent={a.key} className="contents">
+            {a.key === "codex" ? (
+              <CodexWalker a={a} u={u} spot={s} face={s.face} plan={plan(a.ms)} event={E.id} onTap={() => tap(a.key)} label={`${a.name}, ${E.rooms[a.room].doing}`} />
+            ) : (
+              <Walker a={a} u={u} spot={s} face={s.face} plan={plan(a.ms)} event={E.id} said={said} width={W} bubbles={false} onTap={() => tap(a.key)} label={`${a.name}, ${E.rooms[a.room].doing}`} />
+            )}
+          </div>
         );
       })}
-      <Talk said={said} speakers={speakers} width={W} />
+      {mine.node}
+      <Talk said={[...said, ...(pals.said ?? [])]} speakers={speakers} width={W} />
       <RoomLabel night={open && xmas} name={E.rooms[room].name} status={status(room, agents, food, presents, E)} className="text-[13px]" style={{ left: 16, top: xmas && !open ? 14 + 3 * u : 16, maxWidth: W - 168 }} />
       <div className="absolute right-3 flex gap-1.5" style={{ top: floor + (12 * u - 40) / 2 }}>
         {([-1, 1] as const).map((d) => (
@@ -412,6 +485,42 @@ function Inside1({
           </button>
         ))}
       </div>
+      <div className="absolute top-3 right-3">
+        <button
+          ref={back}
+          type="button"
+          onClick={close}
+          className="relative inline-flex h-10 cursor-pointer items-center rounded-full bg-background/90 px-4 before:absolute before:inset-x-0 before:-inset-y-0.5 text-sm font-medium text-foreground shadow-[var(--elevation-raised)] transition-[scale,background-color] duration-150 ease-out hover:bg-background active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          Back outside
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Codex's attic, close up: grown out of its window on the house, like a room. */
+function Extra1({ x, W, H, close, shown, still, said, origin }: { x: Extra; W: number; H: number; close: () => void; shown: boolean; still: boolean; said: Said[]; origin: { x: number; y: number; scale: number } }) {
+  const u = Math.max(3, Math.floor(Math.min(W / 68, H / 56)));
+  const floor = H - 12 * u;
+  const back = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (shown) back.current?.focus({ preventScroll: true });
+  }, [shown]);
+  const r = x.render({ u, W, H, floor, cx: W / 2, still });
+  const style: CSSProperties = still
+    ? { opacity: shown ? 1 : 0, transition: "opacity 150ms ease-out" }
+    : {
+        transformOrigin: `${origin.x}px ${origin.y}px`,
+        transform: shown ? "none" : `scale(${Math.max(0.2, origin.scale)})`,
+        opacity: shown ? 1 : 0,
+        transition: shown ? "transform 320ms cubic-bezier(0.23, 1, 0.32, 1), opacity 180ms ease-out" : "transform 200ms cubic-bezier(0.23, 1, 0.32, 1), opacity 200ms ease-in",
+      };
+  return (
+    <div role="dialog" aria-label={x.name} className="absolute inset-0 z-[1000] overflow-hidden" style={{ ...style, background: r.bg }}>
+      {r.node}
+      <Talk said={said} speakers={r.speakers ?? []} width={W} />
+      <RoomLabel night name={x.name} status={x.status} className="text-[13px]" style={{ left: 16, top: 16, maxWidth: W - 168 }} />
       <div className="absolute top-3 right-3">
         <button
           ref={back}

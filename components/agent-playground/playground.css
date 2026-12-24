@@ -238,3 +238,153 @@
     min-height: max(520px, round(down, 520px + (min(100cqw - 144px, 600px) - 388px) * 0.284, 2px));
   }
 }
+
+/* Codex: two legs that take turns, three lines of code, a cursor. */
+.ap-step-a {
+  animation: ap-codex-a 300ms steps(1) infinite;
+}
+.ap-step-b {
+  animation: ap-codex-b 300ms steps(1) infinite;
+}
+@keyframes ap-codex-a {
+  0% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ap-codex-b {
+  0% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+.ap-code-a,
+.ap-code-b,
+.ap-code-c {
+  animation: 540ms steps(1) infinite;
+}
+.ap-code-a {
+  animation-name: ap-third-a;
+}
+.ap-code-b {
+  animation-name: ap-third-b;
+}
+.ap-code-c {
+  animation-name: ap-third-c;
+}
+@keyframes ap-third-a {
+  0% {
+    opacity: 1;
+  }
+  33.33%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ap-third-b {
+  0%,
+  33.32% {
+    opacity: 0;
+  }
+  33.33% {
+    opacity: 1;
+  }
+  66.66%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ap-third-c {
+  0%,
+  66.65% {
+    opacity: 0;
+  }
+  66.66%,
+  100% {
+    opacity: 1;
+  }
+}
+.ap-blink {
+  animation: ap-codex-b 1060ms steps(1) infinite;
+}
+
+/* Codex's attic: the server lights and their restart, the soldering iron's wisp, the helper's hop. */
+.ap-led {
+  animation: ap-led 1.6s steps(1) infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes ap-led {
+  50% {
+    opacity: 0.25;
+  }
+}
+.ap-boot {
+  animation: ap-boot 1.2s steps(3) both;
+  animation-delay: var(--d, 0s);
+}
+@keyframes ap-boot {
+  0% {
+    background: oklch(0.66 0.2 28);
+  }
+  50% {
+    background: oklch(0.82 0.14 85);
+  }
+  100% {
+    background: oklch(0.78 0.17 150);
+  }
+}
+.ap-wisp {
+  animation: ap-wisp 2.4s steps(6) infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes ap-wisp {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  100% {
+    translate: 0 calc(var(--u) * -6);
+    opacity: 0;
+  }
+}
+.ap-hop {
+  animation: ap-hop 700ms steps(7) 1;
+}
+@keyframes ap-hop {
+  30% {
+    translate: 0 calc(var(--u) * -3);
+  }
+  60% {
+    translate: 0 0;
+  }
+  75% {
+    translate: 0 calc(var(--u) * -1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-step-a,
+  .ap-code-a,
+  .ap-blink,
+  .ap-led,
+  .ap-wisp,
+  .ap-hop {
+    animation: none;
+  }
+  .ap-step-b,
+  .ap-code-b,
+  .ap-code-c {
+    display: none;
+  }
+  .ap-boot {
+    animation-duration: 1ms;
+  }
+}
