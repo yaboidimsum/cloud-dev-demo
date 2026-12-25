@@ -9,6 +9,7 @@ type Asked = { id: number; question: string };
 
 export const WORD = 170; // ms a tapped question takes per word, as if it were spoken
 const SCROLLED = 24; // px
+const SANDEVISTAN = /^\s*sandevistan[.!]*\s*$/i;
 
 /** What the notch is doing. Any of it can be cut short: a new question, or closing, cancels what was coming. */
 export function useAssistant(available: boolean, entries: IndexEntry[], path: string) {
@@ -41,7 +42,15 @@ export function useAssistant(available: boolean, entries: IndexEntry[], path: st
     const listening = how === "tapped" && !still ? question.split(" ").length * WORD + 350 : 0;
     setPhase(listening ? "listening" : "thinking");
     if (listening) after(listening, () => setPhase("thinking"));
+    // Asked on its own, it isn't a question: everyone out overclocks. Loaded while Kumo thinks.
+    const overclock = SANDEVISTAN.test(question) && import("@/components/claude-critters/sandevistan/sandevistan");
     after(listening + 1000 + Math.random() * 1000, () => {
+      if (overclock) {
+        setShown({ ...next, reply: { say: "Overclocking everyone for a few seconds. Try to keep up.", next: [] } });
+        setPhase("answer");
+        void overclock.then((m) => m.sandevistan());
+        return;
+      }
       setShown({ ...next, reply: answer(question, pageOf(path, entries), entries, available) });
       setPhase("answer");
       setGuide(next.id);
