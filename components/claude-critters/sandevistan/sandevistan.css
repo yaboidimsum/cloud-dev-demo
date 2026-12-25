@@ -1,0 +1,36 @@
+/* Sandevistan: the copies, and the page under them. Decided in plans/sandevistan-decision.md. */
+
+/* A copy holds still: its legs, blinks and pop-ins stop, and it takes its trail colour. */
+.sandy-ghosts,
+.sandy-ghost,
+.sandy-ghost * {
+  pointer-events: none !important;
+}
+.sandy-ghost * {
+  animation-play-state: paused !important;
+  transition: none !important;
+}
+.sandy-ghost svg {
+  filter: none !important;
+}
+.sandy-ghost svg * {
+  fill: var(--ghost) !important;
+  stroke: none !important;
+}
+
+/* Under the sprites and the notch, over the rest of the page: grey first, then one green multiplied over it. */
+.sandy-world,
+.sandy-wash {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  pointer-events: none;
+  opacity: 0;
+}
+.sandy-world {
+  -webkit-backdrop-filter: grayscale(1);
+  backdrop-filter: grayscale(1);
+}
+.sandy-wash {
+  mix-blend-mode: multiply;
+}
