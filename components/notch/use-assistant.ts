@@ -10,6 +10,7 @@ type Asked = { id: number; question: string };
 export const WORD = 170; // ms a tapped question takes per word, as if it were spoken
 const SCROLLED = 24; // px
 const SANDEVISTAN = /^\s*sandevistan[.!]*\s*$/i;
+const STAR_WARS = /^\s*star\s*wars[.!]*\s*$/i;
 
 /** What the notch is doing. Any of it can be cut short: a new question, or closing, cancels what was coming. */
 export function useAssistant(available: boolean, entries: IndexEntry[], path: string) {
@@ -42,9 +43,17 @@ export function useAssistant(available: boolean, entries: IndexEntry[], path: st
     const listening = how === "tapped" && !still ? question.split(" ").length * WORD + 350 : 0;
     setPhase(listening ? "listening" : "thinking");
     if (listening) after(listening, () => setPhase("thinking"));
-    // Asked on its own, it isn't a question: everyone out overclocks. Loaded while Kumo thinks.
+    // Asked on its own, it isn't a question: everyone out overclocks, or the Claudes are attacked from orbit.
+    // Loaded while Kumo thinks.
     const overclock = SANDEVISTAN.test(question) && import("@/components/claude-critters/sandevistan/sandevistan");
+    const raid = STAR_WARS.test(question) && import("@/components/claude-critters/star-wars/star-wars");
     after(listening + 1000 + Math.random() * 1000, () => {
+      if (raid) {
+        setShown({ ...next, reply: { say: "Incoming! Something big just dropped out of hyperspace.", next: [] } });
+        setPhase("answer");
+        void raid.then((m) => m.starWars());
+        return;
+      }
       if (overclock) {
         setShown({ ...next, reply: { say: "Overclocking everyone for a few seconds. Try to keep up.", next: [] } });
         setPhase("answer");

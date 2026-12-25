@@ -1,0 +1,41 @@
+# Star Wars — decided from the in-place picker, triggered from the notch
+
+Type "Star Wars" into the notch, on its own, and the Claudes are attacked from orbit. Kumo answers "Incoming! Something big just dropped out of hyperspace." Whoever isn't out yet is summoned first (Home's Claude icon, or the troupe on any other page), and the battle starts 1.4s later. About 50s.
+
+- Framing: **Episode** (round one). The page turns to space at 0.92 dim, black bars come in, an original title card shows (no film quotes, no opening crawl), and the camera pushes in for the big moments (zoom 2.2).
+- The fight: **Squadron** (round two).
+  - The moon and the destroyer drop out of hyperspace over the Claudes.
+  - The destroyer fires 8 volleys (bolts at 900px/s, 35% miss) and lowers 6 troopers on ropes. Each trooper lands over a Claude and talks: one line at a time, 0.6 chance per beat.
+  - The 3 Claudes nearest the troopers take up blades, alternating blue and green. The next 4 put on rebel fleet trooper helmets and vests and shoot back.
+  - The destroyer launches 4 interceptors. Three fighters with orange, teal and yellow stripes shoot them down in crossing tail chases, 1700ms per pass. One wingman is hit and trails smoke.
+  - One fighter runs the trench and the moon goes up (flash 0.7, shake 5, ring, 20 debris). The two still flying take the destroyer's engines from behind, and it breaks apart over 1600ms.
+  - Everyone cheers. Codex and the swift come back for it.
+- Art (round three): drawn from scratch on a pixel grid as a homage to the original trilogy, without copying any image. The moon with its dish and trench, the twin-wing interceptors, the X-wing fighters, the white-armoured troopers, and the rebels' fleet trooper helmets.
+- The destroyer: **Executor**, the fleet's flagship (round six). 104 cells long, thin as a dagger, its deck a city of lights.
+- After a kill, the hunter flies on out of view. Each craft in a chase gets its whole path, and the ones behind start later (round three, after feedback).
+- How a TIE goes down: **Spiral+** (rounds four and five).
+  - The killing shot lands 60% of the way across the screen (±7%, never past 25–85%). Bolts fly at 2.6× the target's speed or more, so the lead point is always on screen.
+  - The hit knocks both wings off. They spin away in the direction the TIE was flying, fading over the last third of 1300ms.
+  - The ball goes on ahead along its line of flight. It tumbles down for 1150ms, turning over twice, smoking, with sparks of fire.
+  - It crashes on the page beside the Claude nearest where it was heading that is below it and ahead, preferring one with a blade or a blaster. It lands short by 0.65 × the crash size + 34px, so the 64px fireball doesn't cover the Claude. A scorch mark fades over 2600ms.
+  - That Claude reacts. A Jedi swings their blade ("Saw that one coming."), a rebel jumps ("Shot down and dropped on us. Rude."), anyone else jumps with "That was close!" or similar.
+- Reduced motion: nothing flies. The ships fade in, two troopers stand beside the Claudes, blades and blasters appear, the ships fade out and three Claudes cheer.
+- Asked again while it plays, it starts over.
+- Seed 7 and speed 1.05: the battle plays the same every time, the one that was tuned and checked at 1280×900 and 390×844.
+- The battle loads only when someone asks, while Kumo thinks.
+- Left behind:
+  - Raid (the battle on the page as it is, about 18s). It covered the hero text, and the flash was weak on the light page.
+  - Trench (the visitor fires the last shot at the glinting port). Someone who missed the tip waited up to 14s.
+  - Wingman (one pilot, one kill per pass, a tail chase). Fine, but the sky was thin next to Squadron.
+  - Crossfire (the ground shoots interceptors down, the moon's wreckage hits the destroyer). The fighters did less, and the destroyer's end was less of a duel.
+  - The first ships, which didn't look like the trilogy's.
+  - The Wedge, the classic destroyer, in favour of the Executor.
+  - Pop, the kill burst the dogfight had: too small to notice at fighter speed.
+  - Breakup, the wings coming off with the ball going up in the air a beat later. The crash on the page replaces that.
+  - Hit-stop, freezing white then a big burst, with a tally of kills. The loudest, and four big bursts in a row repeat.
+  - Plain Spiral, without the wings coming off on the hit.
+  - The "jump to the dogfight" knob, which was only for tuning.
+- Known costs:
+  - With no Claude below and ahead of a falling TIE, it crashes on empty page and no one reacts.
+  - On a phone there's little room ahead of a hit, so a crash often lands at the screen edge.
+  - It's long (about 50s), and the page underneath can't be used until it ends.
